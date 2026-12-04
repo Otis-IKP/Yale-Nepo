@@ -4,7 +4,7 @@
 to hear about. It finds the friend best placed to help, explains why, and drafts the message for you to
 send.
 
-[Website](https://yalenepo.xyz) · [App](https://app.yalenepo.xyz) · [How it works in detail](PROJECT.md)
+**[Try the live demo](https://app.yalenepo.xyz/demo)** · [Website](https://yalenepo.xyz) · [App](https://app.yalenepo.xyz) · [How it works in detail](PROJECT.md)
 
 <p align="center">
   <img src="docs/screenshots/home.png" alt="Home screen asking which club or company you are aiming for" width="250">
@@ -12,6 +12,15 @@ send.
   <img src="docs/screenshots/ask.png" alt="A drafted message to a friend, with buttons to copy it or send it through NEPO" width="250">
 </p>
 <p align="center"><sub>Search, the warm paths, and the drafted ask. The students shown are made up.</sub></p>
+
+## Try it
+
+**[app.yalenepo.xyz/demo](https://app.yalenepo.xyz/demo)** opens the real app with no sign-in. You are Maya, a
+sophomore with a few dozen friends, on a campus of 6,000 students who all use NEPO. Search any club or
+company, see who can get you in, and have the ask drafted.
+
+Every student in the demo is made up; the clubs and companies are real. Try "YSIG", "the Dramat" or
+"Bain".
 
 ## The problem
 
@@ -33,9 +42,10 @@ nobody has a map of which friend is in which club, or which friend of a friend i
 | | |
 |---|---|
 | Clubs and societies | 545, each with a description |
-| Companies | About 780, built from the summer work Yale students shared with the career office |
+| Companies | About 750, built from the summer work Yale students shared with the career office |
 | Sign-in | A 6-digit code emailed to an `@yale.edu` address, then a NetID checked against the Yale directory |
-| Tests | 195 automated tests, including one for every privacy rule |
+| Live demo | [A made-up campus of 6,000 students](https://app.yalenepo.xyz/demo), open to anyone, showing only invented people |
+| Tests | 201 automated tests, including one for every privacy rule |
 
 ## Design decisions worth a look
 
