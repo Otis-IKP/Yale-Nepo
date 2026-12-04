@@ -4,10 +4,10 @@ import { people, users } from "@/server/db/schema";
 import { env } from "@/server/env";
 
 /**
- * Demo sign-in: a way into a deployed NEPO without Yale CAS, for showing the
+ * Demo sign-in: a way into a deployed NEPO without a Yale email, for showing the
  * app. It exists only while DEMO_LOGIN_CODE is set, needs that code, and can
  * only ever sign in as a seeded demo account (`people.is_demo`), never as a
- * real NetID. Real accounts stay behind CAS.
+ * real NetID. Real accounts stay behind email sign-in.
  */
 export function demoLoginCode(): string | null {
   return env().DEMO_LOGIN_CODE ?? null;

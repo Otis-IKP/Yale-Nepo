@@ -17,9 +17,11 @@ sends that message themselves.
 
 - **NEPO drafts; the student sends.** The app writes the message and hands it over, either copied into the
   student's own Messages app or placed in the friend's NEPO inbox. NEPO never sends a text, email or push
-  notification, and it cannot be texted. Do not add SMS, iMessage, a chat bot, a phone number field or any
+  notification to anyone about an intro, and it cannot be texted. The one email it sends is a sign-in code
+  to the person signing in. Do not add SMS, iMessage, a chat bot, a phone number field or any
   other outbound or inbound messaging.
-- **Yale only.** Everything past sign-in needs a Yale NetID session.
+- **Yale only.** Sign-in is by a code emailed to an @yale.edu address, then a NetID that the Yale directory
+  ties to that address. Everything past sign-in needs that session.
 - **Privacy rules are requirements**, not preferences. They are listed in [section 3](#3-privacy-rules)
   and enforced by tests. A change that weakens one needs the owner's say-so.
 - **Only Claude.** Every model call goes to Claude through the Anthropic API. Do not add another provider.
@@ -56,8 +58,8 @@ Other documents:
 
 ### The story
 
-1. **Maya signs in** to the app with her Yale NetID. Her name, college and class year come from the Yale
-   directory, so she types nothing.
+1. **Maya signs in** with her @yale.edu email: she types the 6-digit code NEPO emails her and, the first
+   time, her NetID. Her name, college and class year come from the Yale directory, so she types nothing else.
 2. **She adds friends.** She searches the directory for Jordan and Priya and adds them. Jordan accepts.
 3. **She adds her clubs**, by pasting her LinkedIn URL, uploading LinkedIn's "Save to PDF" export, or
    typing them in. Background agents check each club against public sources and badge it "Verified",
@@ -79,7 +81,7 @@ flowchart LR
     app -- "research agents<br/>web search" --> claude["Claude<br/>(Anthropic API)"]
     app -- "intro drafts" --> claude
     app -- "directory" --> yalies["Yalies API"]
-    app -- "sign-in" --> cas["Yale CAS"]
+    app -- "sign-in codes" --> resend["Resend<br/>(email)"]
     website["Website<br/>yalenepo.xyz"] -- "path graph<br/>(share token)" --> app
 ```
 
@@ -102,8 +104,8 @@ parse, authorise and call them.
 
 | Piece | How it works |
 |---|---|
-| **Sign-in** | Yale CAS (`secure.its.yale.edu/cas`). The NetID only ever comes from CAS's `serviceValidate` response, and the session is an encrypted cookie (iron-session). For local work, `DEV_LOGIN_ENABLED=1` adds a "sign in as NetID" box; it is always off in production. |
-| **Demo sign-in** | For a deployed demo, where CAS is not available until Yale ITS registers the app's callback URL. Setting `DEMO_LOGIN_CODE` (8+ characters) adds a "Demo sign-in" box to the login page. With that code a visitor can sign in as one of the seeded demo students (`demo_maya`, `demo_jordan`, `demo_priya`) and as nobody else; real NetIDs stay behind CAS. Attempts are rate-limited. Unset the variable to switch it off. |
+| **Sign-in** | By Yale email (`src/server/auth/emailLogin.ts`). The student enters an address, which must be exactly `name@yale.edu`; a 6-digit code is emailed through Resend (`RESEND_API_KEY`, sender `EMAIL_FROM`); it lasts 10 minutes and allows five tries. On a first sign-in they then enter their NetID, and the Yale directory (Yalies) entry for that NetID must carry the same email. If it does not, they are not let in, so nobody can claim someone else's NetID; this also excludes people who are not in the directory. Later sign-ins need only the code. NEPO does not store the address: codes and users are keyed by a keyed hash of it (`users.email_hash`). The session is an encrypted cookie (iron-session). Yale CAS is not used, because it needs Yale's permission. For local work, `DEV_LOGIN_ENABLED=1` adds a "sign in as NetID" box; it is always off in production. |
+| **Demo sign-in** | For showing a deployed app without a Yale mailbox. Setting `DEMO_LOGIN_CODE` (8+ characters) adds a "Demo sign-in" box to the login page. With that code a visitor can sign in as one of the seeded demo students (`demo_maya`, `demo_jordan`, `demo_priya`) and as nobody else; real NetIDs stay behind email sign-in. Attempts are rate-limited. Unset the variable to switch it off. |
 | **Profile** | On first sign-in, the person's name, college, class year and photo come from the [Yalies](https://yalies.io) directory API. The client drops the phone, address, birthday and friend data Yalies returns before anything is stored. |
 
 ### 2.2 The friend graph
@@ -280,7 +282,7 @@ and `/admin` (job queue, agent runs, roster names to match). It can be installed
 NEPO stores who knows whom and researches students who haven't signed up, so these rules are requirements.
 They are tested in `tests/unit/privacy*.test.ts`, `jobs.test.ts` and `regressions.test.ts`.
 
-1. **Yale only.** Every page and API route needs a CAS session or the cron secret. The
+1. **Yale only.** Every page and API route needs a signed-in session or the cron secret. The
    exceptions are sign-in and the token-gated graph endpoint. A test fails the build if a route skips its
    guard.
 2. **Minimal data on non-users:** name, college, year, photo, club memberships with evidence, and summer
@@ -375,7 +377,7 @@ crons. On a paid plan you can set it back to every minute.
 
 | Part | Variables |
 |---|---|
-| App | `DATABASE_URL` (Neon), `APP_URL` (the app's https origin; Yale CAS redirects back here), `SESSION_SECRET` (32+ random characters), `CRON_SECRET`, `ADMIN_NETIDS`, `YALIES_API_KEY`, `ANTHROPIC_API_KEY`, optionally `CLAUDE_MODEL`, `MOCK_EXTERNAL=0`, `WEBSITE_ORIGIN=https://yalenepo.xyz`. Leave `DEV_LOGIN_ENABLED` unset. For a demo without CAS, set `DEMO_LOGIN_CODE` and run `pnpm db:seed` against the database (section 2.1). With `NODE_ENV=production` the app refuses to run on the example secrets from `.env.example`, on secrets that are too short, or with a non-https `APP_URL`. |
+| App | `DATABASE_URL` (Neon), `APP_URL` (the app's https origin), `RESEND_API_KEY` (set by the Vercel Resend integration), optionally `EMAIL_FROM`, `SESSION_SECRET` (32+ random characters), `CRON_SECRET`, `ADMIN_NETIDS`, `YALIES_API_KEY`, `ANTHROPIC_API_KEY`, optionally `CLAUDE_MODEL`, `MOCK_EXTERNAL=0`, `WEBSITE_ORIGIN=https://yalenepo.xyz`. Leave `DEV_LOGIN_ENABLED` unset. For a demo without CAS, set `DEMO_LOGIN_CODE` and run `pnpm db:seed` against the database (section 2.1). With `NODE_ENV=production` the app refuses to run on the example secrets from `.env.example`, on secrets that are too short, or with a non-https `APP_URL`. |
 | Website | `PUBLIC_APP_URL` (the app's origin), optionally `PUBLIC_GRAPH_SHARE_TOKEN`. |
 
 **Production today.** One Vercel project (`website`, team `spectral6`) deploys from the `main` branch:
@@ -396,7 +398,7 @@ src/
   app/(app)/…            signed-in screens          app/api/…   route handlers (thin)
   server/
     api/route.ts         route wrappers: appRoute, adminRoute, cronRoute, publicRoute
-    auth/  yalies/       CAS, sessions, guards; the directory client
+    auth/  yalies/       email sign-in, sessions, guards; the directory client
     friends/ memberships/ clubs/ people/
     paths/               findPaths, score (weights), explain (why sentences)
     intros/service.ts    the only writer for intros; drafts the ask
@@ -410,21 +412,22 @@ tests/                   app tests (Vitest, in-memory Postgres, no network) and 
 
 | Suite | Command | Covers |
 |---|---|---|
-| App | `pnpm test` | Path finding and scoring cases, every privacy rule, memberships, jobs and agents with fixtures, the App API, CAS parsing |
+| App | `pnpm test` | Path finding and scoring cases, every privacy rule, memberships, jobs and agents with fixtures, the App API, email sign-in |
 | App e2e | `pnpm test:e2e` | The demo story in a phone-sized browser |
 
 ---
 
 ## 7. Known gaps
 
-- **Not yet tried with real credentials:** Yale CAS sign-in, the Claude research agents (the app has only run
+- **Not yet tried with real credentials:** the Claude research agents (the app has only run
   in mock mode), and the "Copy and open Messages" `sms:` link on a real iPhone. Yalies has been checked
   against the live API.
 - **Nothing tells the requester an answer has arrived.** They find out when they next open the app.
   Solving this must not break the rule that NEPO sends no messages.
 - **Phone numbers used in an earlier demo are still in git history.** They are gone from the code; removing
   them from history needs a history rewrite and a force-push.
-- **Yale CAS is not registered yet.** Until Yale ITS registers the app's callback URL, the deployed app
-  relies on demo sign-in (section 2.1).
+- **Email sign-in depends on the sending domain.** Codes go out from `yalenepo.xyz` through Resend; until
+  that domain is verified there, real students cannot receive a code and only demo sign-in works.
+- **People outside the Yale College directory cannot sign in**, because their NetID cannot be confirmed.
 - **The cron runs once a day** on the current Vercel plan, so jobs that are not picked up right after
   their request can wait until 09:00 UTC.

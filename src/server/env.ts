@@ -36,6 +36,10 @@ const schema = z.object({
         .filter(Boolean),
     ),
   CRON_SECRET: optionalString,
+  /** Resend API key, for emailing sign-in codes. Set by the Vercel Resend integration. */
+  RESEND_API_KEY: optionalString,
+  /** Sender of sign-in codes. The domain must be verified with the email provider. */
+  EMAIL_FROM: z.string().default("NEPO <signin@yalenepo.xyz>"),
   WEBSITE_ORIGIN: optionalString,
   MOCK_EXTERNAL: flag,
   DEV_LOGIN_ENABLED: flag,
@@ -73,7 +77,7 @@ function assertProductionConfig(e: z.infer<typeof schema>): void {
   }
   const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(e.APP_URL);
   if (!e.APP_URL.startsWith("https://") && !local) {
-    problems.push("APP_URL must be the https origin of the app (the session cookie and Yale CAS depend on it)");
+    problems.push("APP_URL must be the https origin of the app (the session cookie depends on it)");
   }
   if (e.DEMO_LOGIN_CODE && e.DEMO_LOGIN_CODE.length < 8) {
     problems.push("DEMO_LOGIN_CODE must be at least 8 characters (or unset to switch demo sign-in off)");

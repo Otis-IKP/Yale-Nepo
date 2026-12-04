@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { fullNameMatchesPerson, pickRosterMatch, type RosterCandidate } from "@/lib/names";
-import { casLoginUrl, casServiceUrl, parseCasResponse, safeNext } from "@/server/auth/cas";
+import { safeNext } from "@/server/auth/next";
 import { normalizeClubName } from "@/server/clubs/aliases";
 import { classifySource, filterCited, isCited } from "@/server/claude/evidence";
 import { yaliesPeople } from "@/server/yalies/client";
@@ -61,30 +61,12 @@ describe("club name normalisation (section 7.5)", () => {
   });
 });
 
-describe("CAS (section 6.1)", () => {
+describe("the post-sign-in redirect", () => {
   test("next must be a same-origin relative path", () => {
     expect(safeNext("/clubs/ysig?x=1")).toBe("/clubs/ysig?x=1");
     for (const bad of [null, "", "//evil.example", "https://evil.example", "/\\evil.example", "clubs", "/a\nb"]) {
       expect(safeNext(bad)).toBe("/");
     }
-  });
-
-  test("the service URL is identical for login and validation and never contains the ticket", () => {
-    const service = casServiceUrl("/i/abc");
-    expect(service).toBe("http://localhost:3000/api/auth/cas/callback?next=%2Fi%2Fabc");
-    expect(casLoginUrl("/i/abc")).toBe(`https://secure.its.yale.edu/cas/login?service=${encodeURIComponent(service)}`);
-    expect(service).not.toContain("ticket");
-  });
-
-  test("parses success and failure XML strictly", () => {
-    const ok = `<cas:serviceResponse xmlns:cas="http://www.yale.edu/tp/cas"><cas:authenticationSuccess><cas:user>ABC123</cas:user></cas:authenticationSuccess></cas:serviceResponse>`;
-    expect(parseCasResponse(ok)).toEqual({ ok: true, netid: "abc123" });
-    const fail = `<cas:serviceResponse><cas:authenticationFailure code="INVALID_TICKET">Ticket not recognized</cas:authenticationFailure></cas:serviceResponse>`;
-    expect(parseCasResponse(fail)).toEqual({ ok: false, code: "INVALID_TICKET" });
-    expect(parseCasResponse("<html>hello</html>")).toEqual({ ok: false, code: "MALFORMED_RESPONSE" });
-    // A user element outside authenticationSuccess is not a sign-in.
-    expect(parseCasResponse("<cas:user>abc123</cas:user>").ok).toBe(false);
-    expect(parseCasResponse("<cas:authenticationSuccess><cas:user>a b</cas:user></cas:authenticationSuccess>").ok).toBe(false);
   });
 });
 

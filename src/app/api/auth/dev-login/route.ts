@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
 import { parseBody, publicRoute } from "@/server/api/route";
-import { safeNext } from "@/server/auth/cas";
+import { safeNext } from "@/server/auth/next";
 import { getSession } from "@/server/auth/session";
 import { signInNetid } from "@/server/auth/signIn";
 import { env } from "@/server/env";
@@ -15,7 +15,7 @@ const body = z.object({
   next: z.string().optional(),
 });
 
-/** "Sign in as NetID" without CAS. Local development only; always refused in production. */
+/** "Sign in as NetID" with no email check. Local development only; always refused in production. */
 export const POST = publicRoute(async ({ req, db }) => {
   if (!env().DEV_LOGIN_ENABLED) throw new AppError("dev_login_disabled", "Dev login is disabled.");
   const { netid, next } = await parseBody(req, body);

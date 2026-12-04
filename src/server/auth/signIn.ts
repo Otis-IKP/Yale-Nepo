@@ -4,7 +4,8 @@ import { people, users, type Person, type User } from "@/server/db/schema";
 import { ensurePerson } from "@/server/people/service";
 
 /**
- * Called after CAS (or dev login) has proven a NetID. Upserts the `people`
+ * Dev and demo sign-in only: the NetID is taken as given. Real sign-in goes
+ * through auth/emailLogin.ts, which confirms the NetID against the directory. Upserts the `people`
  * row from Yalies and the `users` row. People missing from Yalies can still
  * sign in: they get a `self` row and are asked for their name in onboarding.
  */

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { AppError } from "@/lib/errors";
 import { rateLimit } from "@/lib/rateLimit";
 import { parseBody, publicRoute } from "@/server/api/route";
-import { safeNext } from "@/server/auth/cas";
+import { safeNext } from "@/server/auth/next";
 import { demoLoginCode, isDemoAccount } from "@/server/auth/demo";
 import { constantTimeEquals } from "@/server/auth/guards";
 import { getSession } from "@/server/auth/session";
@@ -19,7 +19,7 @@ const body = z.object({
 });
 
 /**
- * Sign in as a seeded demo account with the demo code, without CAS. Works on a
+ * Sign in as a seeded demo account with the demo code, with no email check. Works on a
  * deployed app, unlike dev login. Off unless DEMO_LOGIN_CODE is set; a wrong
  * code and a NetID that is not a demo account get the same answer.
  */
@@ -39,7 +39,7 @@ export const POST = publicRoute(async ({ req, db }) => {
   const session = await getSession();
   session.userId = user.id;
   session.netid = user.netid;
-  session.via = "dev"; // signing out returns to the sign-in page, not to Yale's logout
+  session.via = "dev";
   await session.save();
   const target = safeNext(next);
   return { ok: true, redirect: !user.onboardingDoneAt && target === "/" ? "/onboarding" : target };

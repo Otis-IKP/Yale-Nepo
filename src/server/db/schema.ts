@@ -68,6 +68,8 @@ export const users = pgTable("users", {
     .notNull()
     .unique()
     .references(() => people.netid),
+  /** Keyed hash of the @yale.edu address the person signs in with. The address itself is never stored. */
+  emailHash: text("email_hash").unique(),
   onboardingDoneAt: ts("onboarding_done_at"),
   allowAsConnector: boolean("allow_as_connector").notNull().default(true),
   shareConnections: boolean("share_connections").notNull().default(true),
@@ -77,6 +79,17 @@ export const users = pgTable("users", {
   lastSeenAt: ts("last_seen_at"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
+});
+
+/** One pending sign-in code per email address, by keyed hash. Short-lived; five tries. */
+export const emailLoginCodes = pgTable("email_login_codes", {
+  id: id(),
+  emailHash: text("email_hash").notNull(),
+  codeHash: text("code_hash").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  expiresAt: ts("expires_at").notNull(),
+  usedAt: ts("used_at"),
+  createdAt: createdAt(),
 });
 
 // A friendship is one row. requester added addressee.

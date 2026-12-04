@@ -13,7 +13,8 @@ async function signIn(browser: Browser, netid: string): Promise<Page> {
 test("signed-out visitors are sent to sign in, and can read the privacy page", async ({ page }) => {
   await page.goto("/clubs/ysig");
   await expect(page).toHaveURL(/\/login\?next=/);
-  await expect(page.getByRole("link", { name: "Sign in with Yale" })).toHaveAttribute("href", /\/api\/auth\/cas\/login/);
+  await expect(page.getByLabel("Your Yale email")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Email me a sign-in code" })).toBeVisible();
   await page.getByRole("link", { name: /What NEPO knows/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /how to remove yourself/i })).toBeVisible();
 });

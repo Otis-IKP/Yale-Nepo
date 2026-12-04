@@ -28,7 +28,9 @@ export const ERROR_CODES = {
   invalid_state: 409,
   nothing_to_confirm: 409,
   share_expired: 404,
-  cas_failed: 401,
+  invalid_email: 400,
+  invalid_code: 400,
+  identity_not_confirmed: 403,
   dev_login_disabled: 403,
   demo_login_disabled: 403,
 } as const;
