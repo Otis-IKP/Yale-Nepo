@@ -3,8 +3,7 @@
 The marketing site at **https://yalenepo.xyz**. Two pages: a short welcome page (`/`) and a longer
 "how it works" page (`/how`). Sign-in, friends, clubs, drafting and the inbox live in the app.
 
-Built with [Astro](https://docs.astro.build) as a static site and hosted on Vercel. This is a rebuild of
-Arden's Next.js site from its README ([`docs/website-readme.md`](../docs/website-readme.md)).
+Built with [Astro](https://docs.astro.build) as a static site and hosted on Vercel.
 
 ## Run it
 

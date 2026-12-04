@@ -37,9 +37,6 @@ Other documents:
 - [website/README.md](website/README.md) covers the website and its domain setup.
 - [AGENTS.md](AGENTS.md) holds the Next.js version warning. This Next.js has breaking changes; read the
   guides in `node_modules/next/dist/docs/` before writing Next.js code.
-- `Grokathon-Otis-App.md`, `docs/yale-nepo-hackathon-plan.md`, `docs/yale-warm-intros-plan.md` and
-  `docs/website-readme.md` are old planning documents. They describe features that do not exist. Do not
-  treat them as requirements.
 
 ## Contents
 
