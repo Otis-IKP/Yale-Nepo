@@ -210,8 +210,8 @@ and small:
   does. The lines live in `scripts/data/employers.json` (written once from a web search of each name)
   and `syncEmployers` copies them onto the companies. An employer that could not be identified, or that
   names a private person, has no line.
-- People are not companies. Some students typed a professor's or supervisor's name as their employer.
-  Those entries are listed in `scripts/data/hidden-employers.json` and `syncEmployers` skips them, so they
+- People are not companies. Some students typed a professor's or supervisor's name as their employer,
+  and a couple typed a sentence saying they had no employer. Those entries are listed in `scripts/data/hidden-employers.json` and `syncEmployers` skips them, so they
   get no page and no internship links. The repository is public, so the file holds a SHA-256 fingerprint
   of each employer key (`employerFingerprint`), never the name.
 - Clubs stay clubs. Resolving a typed or LinkedIn club name only matches `kind = 'club'`; only a path
