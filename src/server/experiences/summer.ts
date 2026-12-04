@@ -211,6 +211,9 @@ export function employerKey(name: string): string {
   return s;
 }
 
+/** What students type when there was no employer. These never become a company. */
+const NOT_AN_EMPLOYER = new Set(["na", "n a", "none", "no", "nil", "tbd", "unknown", "various", "not applicable", "self", "self employed", "myself"]);
+
 /** The peer list's "Type of Position" as the short title shown beside a person, e.g. "Summer intern, 2025". */
 export function summerTitle(kind: string | null, year: number): string {
   const k = kind?.toLowerCase() ?? "";
@@ -248,7 +251,7 @@ export async function syncEmployers(db: Db): Promise<{ employers: number; member
   const groups = new Map<string, Group>();
   for (const { e } of rows) {
     const key = employerKey(e.employer);
-    if (!key) continue;
+    if (!key || NOT_AN_EMPLOYER.has(key)) continue;
     const g: Group = groups.get(key) ?? { spellings: new Map(), rows: [] };
     g.spellings.set(e.employer, (g.spellings.get(e.employer) ?? 0) + 1);
     g.rows.push(e);

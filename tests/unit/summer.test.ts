@@ -4,7 +4,7 @@ import type { Db } from "@/server/db/client";
 import { listClubMembers, listClubs } from "@/server/clubs/service";
 import { resolveClub } from "@/server/clubs/resolve";
 import { clubs, jobs, memberships, people, summerExperiences } from "@/server/db/schema";
-import { employerKey, importSummerExperiences, parseCsv, peerListRows, type DirectoryByEmail } from "@/server/experiences/summer";
+import { employerKey, syncEmployers, importSummerExperiences, parseCsv, peerListRows, type DirectoryByEmail } from "@/server/experiences/summer";
 import { createIntro, draftIntro } from "@/server/intros/service";
 import { createSelfReport, listMyMemberships } from "@/server/memberships/service";
 import { searchPaths } from "@/server/paths/service";
@@ -94,6 +94,11 @@ describe("summer peer list", () => {
 
   test("each employer becomes an organisation that works like a club: search, why, draft and intro", async () => {
     expect(employerKey("The Smith, Jones & Co.")).toBe(employerKey("smith jones and co"));
+    // "N/A" typed into the employer box is not a company.
+    await db.insert(summerExperiences).values({ netid: "ai1", summerYear: 2025, employer: "N/A", source: "test" });
+    await syncEmployers(db);
+    expect(await db.select().from(clubs).where(eq(clubs.name, "N/A"))).toHaveLength(0);
+    await db.delete(summerExperiences).where(eq(summerExperiences.source, "test"));
     // Found by a path search, never when resolving a club someone typed or listed on LinkedIn.
     expect((await resolveClub(db, "Smith, Jones & Co")).club).toBeNull();
     const org = (await resolveClub(db, "smith jones and co", { kind: "any" })).club!;
