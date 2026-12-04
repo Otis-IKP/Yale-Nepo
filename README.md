@@ -6,6 +6,13 @@ send.
 
 [Website](https://yalenepo.xyz) · [App](https://app.yalenepo.xyz) · [How it works in detail](PROJECT.md)
 
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home screen asking which club or company you are aiming for" width="250">
+  <img src="docs/screenshots/paths.png" alt="Search results for YSIG showing two friends who can help, best first" width="250">
+  <img src="docs/screenshots/ask.png" alt="A drafted message to a friend, with buttons to copy it or send it through NEPO" width="250">
+</p>
+<p align="center"><sub>Search, the warm paths, and the drafted ask. The students shown are made up.</sub></p>
+
 ## The problem
 
 Getting into a selective club, or learning what a summer at a company was really like, usually comes down
@@ -36,7 +43,7 @@ NEPO never messages anyone on your behalf. It drafts; you send.
 
 The app and website are deployed. NEPO has not yet been opened to students at large.
 
-## Decisions I'd point a reviewer to
+## Design decisions worth a look
 
 **Facts come from code, not from the model.** Who knows whom, who is in which club and why a path was
 chosen are computed from the database and written from templates. Claude is used for two things only:
