@@ -1,3 +1,5 @@
+> **Historical.** This was written when NEPO was a text bot. The bot, the Bot API and phone linking were removed in December 2026; NEPO now drafts the message in the app and the student sends it. See the [README](../README.md).
+
 Title: Yale NEPO warm intros
 
 A built in application in web and imessages application.

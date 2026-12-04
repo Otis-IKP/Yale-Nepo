@@ -5,7 +5,6 @@ import { Page, SectionTitle } from "@/components/app/Page";
 import { PersonAvatar, personMeta } from "@/components/app/PersonAvatar";
 import { DeleteAccount } from "@/components/me/DeleteAccount";
 import { LinkedinAndClubs } from "@/components/me/LinkedinAndClubs";
-import { PhoneLink } from "@/components/me/PhoneLink";
 import { ProfileForm } from "@/components/me/ProfileForm";
 import { SettingsToggles } from "@/components/me/SettingsToggles";
 import { Button } from "@/components/ui/button";
@@ -42,7 +41,7 @@ export default async function MePage() {
           href="/onboarding"
           className="mt-4 flex min-h-14 items-center gap-2 rounded-2xl bg-muted px-4 py-3 font-medium"
         >
-          <span className="flex-1">Finish setting up: phone, clubs and friends</span>
+          <span className="flex-1">Finish setting up: clubs and friends</span>
           <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
         </Link>
       ) : null}
@@ -54,12 +53,6 @@ export default async function MePage() {
         lastName={profile.last_name}
         needsName={profile.needs_name}
       />
-
-      <SectionTitle>Phone</SectionTitle>
-      <p className="mb-2 text-sm text-muted-foreground">
-        Linking your phone lets you text the NEPO bot at {profile.bot_phone}.
-      </p>
-      <PhoneLink linked={profile.phone.linked} masked={profile.phone.masked} verifiedAt={profile.phone_verified_at} />
 
       <LinkedinAndClubs
         linkedin={linkedin}

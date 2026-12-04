@@ -56,7 +56,7 @@ async function queueResearch(db: Db, club: Club, results: PathResult[], friendNe
 /** Run a path search, save it, and queue the research that could improve it. */
 export async function searchPaths(
   db: Db,
-  input: { requesterNetid: string; clubId: string; channel: "app" | "bot"; limit?: number },
+  input: { requesterNetid: string; clubId: string; channel: "app"; limit?: number },
 ): Promise<PathSearchResponse> {
   const club = await getClubById(db, input.clubId);
   const found = await findPaths(db, input.requesterNetid, club.id, input.limit ?? 3);

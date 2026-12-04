@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 
 /**
- * Privacy rule 1: every API route requires a CAS session (or the bot / cron
+ * Privacy rule 1: every API route requires a CAS session (or the cron
  * secret), except the CAS routes and the token-gated graph endpoint. This
  * scans every route file so a new unguarded handler fails the build.
  */
@@ -28,7 +28,6 @@ const PUBLIC_ALLOWLIST = new Set([
 ]);
 
 const REQUIRED_WRAPPER: [RegExp, string][] = [
-  [/^bot\//, "botRoute"],
   [/^admin\//, "adminRoute"],
   [/^internal\//, "cronRoute"],
   [/^(auth|public)\//, "publicRoute"],
@@ -39,7 +38,7 @@ describe("every API route is guarded", () => {
   const routes = walk(API_DIR, "route.ts");
 
   test("there are routes to check", () => {
-    expect(routes.length).toBeGreaterThan(40);
+    expect(routes.length).toBeGreaterThan(30);
   });
 
   test.each(routes.map((file) => [path.relative(API_DIR, file).split(path.sep).join("/"), file]))("%s", (rel, file) => {

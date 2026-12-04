@@ -12,8 +12,6 @@ const eslintConfig = defineConfig([
     ".next-e2e/**",
     // Separate projects with their own tooling.
     "website/**",
-    "messaging/**",
-    "bot/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

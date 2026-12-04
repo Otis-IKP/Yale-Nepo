@@ -11,7 +11,6 @@ import {
   memberships,
   pathSearches,
   people,
-  phoneLinkCodes,
   users,
 } from "@/server/db/schema";
 import { upsertMembership } from "@/server/memberships/service";
@@ -31,7 +30,8 @@ type DemoPerson = {
   college: string;
   year: number;
   major: string;
-  user?: { phone: string };
+  /** Seeded as a signed-up user, so demo sign-in works for them. */
+  user?: boolean;
 };
 
 const COLLEGES = [
@@ -52,9 +52,9 @@ const COLLEGES = [
 ];
 
 const CORE: DemoPerson[] = [
-  { netid: "demo_maya", first: "Maya", last: "Chen", college: "Berkeley", year: 2028, major: "Economics", user: { phone: "+12035550101" } },
-  { netid: "demo_jordan", first: "Jordan", last: "Lee", college: "Berkeley", year: 2027, major: "Economics", user: { phone: "+12035550102" } },
-  { netid: "demo_priya", first: "Priya", last: "Kapoor", college: "Silliman", year: 2028, major: "Political Science", user: { phone: "+12035550103" } },
+  { netid: "demo_maya", first: "Maya", last: "Chen", college: "Berkeley", year: 2028, major: "Economics", user: true },
+  { netid: "demo_jordan", first: "Jordan", last: "Lee", college: "Berkeley", year: 2027, major: "Economics", user: true },
+  { netid: "demo_priya", first: "Priya", last: "Kapoor", college: "Silliman", year: 2028, major: "Political Science", user: true },
   { netid: "demo_sam", first: "Sam", last: "Wu", college: "Trumbull", year: 2026, major: "Applied Mathematics" },
 ];
 
@@ -153,7 +153,7 @@ export async function seed(db: Db): Promise<{ clubs: number; people: number }> {
     if (p.user) {
       await db
         .insert(users)
-        .values({ netid: p.netid, phoneE164: p.user.phone, phoneVerifiedAt: new Date(), onboardingDoneAt: new Date() })
+        .values({ netid: p.netid, onboardingDoneAt: new Date() })
         .onConflictDoNothing();
     }
   }
@@ -238,7 +238,6 @@ export async function purgeDemo(db: Db): Promise<{ people: number }> {
     const userIds = demoUsers.map((u) => u.id);
     if (userIds.length > 0) {
       await tx.delete(experiences).where(inArray(experiences.userId, userIds));
-      await tx.delete(phoneLinkCodes).where(inArray(phoneLinkCodes.userId, userIds));
       await tx.delete(users).where(inArray(users.id, userIds));
     }
     await tx.delete(people).where(inArray(people.netid, netids));

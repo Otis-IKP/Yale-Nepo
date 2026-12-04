@@ -2,12 +2,12 @@
 import Base from "../layouts/Base.astro";
 import Photo from "../components/Photo.astro";
 import YMark from "../components/YMark.astro";
-import { botPhone, loginUrl, smsHref } from "../lib/config";
+import { loginUrl } from "../lib/config";
 
 const steps = [
   {
-    title: "Text the club you want",
-    body: "Message NEPO something like “I want to be on YSIG.” Any club works, by its full name or its initials.",
+    title: "Search for the club you want",
+    body: "Sign in with your NetID and type the club, like YSIG. Any club works, by its full name or its initials.",
   },
   {
     title: "See your warmest way in",
@@ -15,14 +15,14 @@ const steps = [
   },
   {
     title: "Send the ask, or don’t",
-    body: "It drafts a short text in your voice. Nothing goes out until you say so, and your friend can say no with one tap.",
+    body: "It drafts a short message in your voice. You send it yourself, from your own phone or through NEPO, and your friend can say no with one tap.",
   },
 ];
 ---
 
 <Base
   title="Yale NEPO · Get into clubs through people you already know"
-  description="Text NEPO the Yale club you want. It finds the friend best placed to introduce you and drafts the ask."
+  description="Tell NEPO the Yale club you want. It finds the friend best placed to introduce you and drafts the ask."
 >
   <section class="wrap hero-wrap">
     <div class="hero">
@@ -30,23 +30,26 @@ const steps = [
         <p class="hero-eyebrow">For Yale students</p>
         <h1>Get into clubs through people you already know.</h1>
         <p class="hero-lede">
-          Text NEPO the club you want. It finds the friend best placed to introduce you, and drafts the ask.
+          Tell NEPO the club you want. It finds the friend best placed to introduce you, and drafts the ask.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-light" href={smsHref}>Text NEPO</a>
           {
             loginUrl ? (
-              <a class="btn btn-ghost" href={loginUrl}>
-                Sign in with Yale
-              </a>
+              <>
+                <a class="btn btn-light" href={loginUrl}>
+                  Sign in with Yale
+                </a>
+                <a class="btn btn-ghost" href="/how">
+                  How it works
+                </a>
+              </>
             ) : (
-              <a class="btn btn-ghost" href="/how">
+              <a class="btn btn-light" href="/how">
                 How it works
               </a>
             )
           }
         </div>
-        <p class="hero-number">NEPO’s number is <a href={smsHref}>{botPhone}</a></p>
       </div>
       <Photo
         class="hero-photo"
@@ -124,14 +127,6 @@ const steps = [
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 28px;
-  }
-  .hero-number {
-    margin-top: 16px;
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.7);
-  }
-  .hero-number a {
-    color: #fff;
   }
   .hero :global(.hero-photo) {
     max-width: 440px;

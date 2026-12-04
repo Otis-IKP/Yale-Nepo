@@ -1,7 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-const BOT = { Authorization: "Bearer e2e-bot-secret" };
-
 async function signIn(browser: Browser, netid: string): Promise<Page> {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -20,7 +18,7 @@ test("signed-out visitors are sent to sign in, and can read the privacy page", a
   await expect(page.getByRole("heading", { level: 1, name: /how to remove yourself/i })).toBeVisible();
 });
 
-test("the demo: sign in, link phone, add a friend, LinkedIn clubs, find a path, ask, accept", async ({ browser, request }) => {
+test("the demo: sign in, add a friend, LinkedIn clubs, find a path, ask, accept", async ({ browser, request }) => {
   // 1. A new student signs in. Name, college and class year are already filled in from the directory.
   const bea = await signIn(browser, "bo107");
   await expect(bea).toHaveURL(/\/onboarding/);
@@ -28,12 +26,8 @@ test("the demo: sign in, link phone, add a friend, LinkedIn clubs, find a path, 
   await expect(bea.getByText(/Pierson/).first()).toBeVisible();
   await bea.getByRole("button", { name: /Looks right/ }).click();
 
-  // 2. She links her phone by texting the 6-digit code to the NEPO number (the bot calls link-phone).
-  const codeText = await bea.getByText(/^\d{6}$/).first().textContent();
-  expect(codeText).toMatch(/^\d{6}$/);
-  const linked = await request.post("/api/bot/link-phone", { headers: BOT, data: { phone: "+12035550177", code: codeText } });
-  expect(linked.ok()).toBe(true);
-  await expect(bea.getByText(/Phone linked/i)).toBeVisible({ timeout: 10_000 });
+  // 2. Setup goes straight on to her clubs; there is no phone to link.
+  await expect(bea.getByRole("heading", { level: 1, name: "Your clubs" })).toBeVisible();
 
   // 3. Maya searches the directory for Bea and adds her; Bea accepts on her phone.
   const maya = await signIn(browser, "demo_maya");
@@ -64,8 +58,6 @@ test("the demo: sign in, link phone, add a friend, LinkedIn clubs, find a path, 
 
   // 5. "I want to be on YSIG": two warm paths, Jordan first, then Priya through Sam.
   await maya.goto("/");
-  // The home screen opens Messages addressed to the bot's number.
-  await expect(maya.getByRole("link", { name: "Text NEPO" })).toHaveAttribute("href", "sms:+12035550100");
   await maya.getByRole("combobox").fill("ysig");
   await maya.getByRole("option", { name: /Yale Student Investment Group/ }).click();
   await expect(maya).toHaveURL(/\/paths\//);

@@ -15,6 +15,13 @@
       "when": 1794970859695,
       "tag": "0001_mature_veda",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796356438968,
+      "tag": "0002_drop_messaging",
+      "breakpoints": true
     }
   ]
 }

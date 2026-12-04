@@ -68,8 +68,6 @@ export const users = pgTable("users", {
     .notNull()
     .unique()
     .references(() => people.netid),
-  phoneE164: text("phone_e164").unique(),
-  phoneVerifiedAt: ts("phone_verified_at"),
   onboardingDoneAt: ts("onboarding_done_at"),
   allowAsConnector: boolean("allow_as_connector").notNull().default(true),
   shareConnections: boolean("share_connections").notNull().default(true),
@@ -79,16 +77,6 @@ export const users = pgTable("users", {
   lastSeenAt: ts("last_seen_at"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-});
-
-export const phoneLinkCodes = pgTable("phone_link_codes", {
-  code: text("code").primaryKey(),
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  expiresAt: ts("expires_at").notNull(),
-  usedAt: ts("used_at"),
-  createdAt: createdAt(),
 });
 
 // A friendship is one row. requester added addressee.
@@ -220,7 +208,7 @@ export const pathSearches = pgTable("path_searches", {
   clubId: uuid("club_id")
     .notNull()
     .references(() => clubs.id),
-  channel: text("channel").notNull(), // app | bot
+  channel: text("channel").notNull(), // always "app"; rows from the retired text bot say "bot"
   results: jsonb("results").notNull(),
   shareToken: text("share_token").unique(),
   // Share tokens expire after 24 hours. (Addition to the spec DDL.)
@@ -245,7 +233,7 @@ export const intros = pgTable(
     pathSearchId: uuid("path_search_id").references(() => pathSearches.id),
     message: text("message").notNull(),
     status: text("status").notNull().default("drafted"), // drafted | sent | accepted | declined | completed | cancelled
-    channel: text("channel").notNull(), // app | bot
+    channel: text("channel").notNull(), // always "app"; rows from the retired text bot say "bot"
     responseToken: text("response_token").notNull().unique(),
     connectorNote: text("connector_note"),
     sentAt: ts("sent_at"),
@@ -313,24 +301,6 @@ export const rateLimits = pgTable(
   },
   (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
 );
-
-/**
- * The messaging bot's per-phone state (the conversation so far, the draft
- * waiting for "send", intro requests waiting for a YES or NO), kept here so it
- * survives restarts and is the same on every bot instance. Keys are
- * `phone:{E.164}`. Rows expire after `BOT_STATE_TTL_MS` without an update.
- */
-export const botState = pgTable("bot_state", {
-  key: text("key").primaryKey(),
-  state: jsonb("state").notNull(),
-  updatedAt: updatedAt(),
-});
-
-/** One-time claims, so a webhook delivered twice (to any instance) is handled once. */
-export const botClaims = pgTable("bot_claims", {
-  key: text("key").primaryKey(),
-  createdAt: createdAt(),
-});
 
 export type Person = typeof people.$inferSelect;
 export type User = typeof users.$inferSelect;

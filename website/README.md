@@ -1,7 +1,7 @@
 # Yale NEPO website
 
 The marketing site at **https://yalenepo.xyz**. Two pages: a short welcome page (`/`) and a longer
-"how it works" page (`/how`). Sign-in, friends, clubs and the inbox live in the app; texting lives in the bot.
+"how it works" page (`/how`). Sign-in, friends, clubs, drafting and the inbox live in the app.
 
 Built with [Astro](https://docs.astro.build) as a static site and hosted on Vercel. This is a rebuild of
 Arden's Next.js site from its README ([`docs/website-readme.md`](../docs/website-readme.md)).
@@ -28,7 +28,6 @@ under Project → Settings → Environment Variables.
 | --- | --- |
 | `PUBLIC_APP_URL` | The app's origin, for example `https://app.yalenepo.xyz`. When set, the site shows "Sign in" and "Sign in with Yale" links to `{PUBLIC_APP_URL}/login`, plus a link to the app's privacy page. Leave it empty until the app is deployed. |
 | `PUBLIC_GRAPH_SHARE_TOKEN` | A path share token from the app. With `PUBLIC_APP_URL`, the graph on `/how` loads that real path instead of the sample. |
-| `PUBLIC_BOT_PHONE` | The number students text. Defaults to `+1 645 243 7121`. |
 
 These values are baked in at build time, so redeploy after changing them.
 
@@ -41,8 +40,8 @@ quietly keeps the sample graph.
 ## Deploy on Vercel with yalenepo.xyz
 
 The site is the `website` service in the repo-root `vercel.json`, deployed in the same Vercel project as the
-app and the bot. Requests whose host is `yalenepo.xyz` or `www.yalenepo.xyz` go to this site; every other host
-goes to the app (and `/bot/*` on any host goes to the bot).
+app. Requests whose host is `yalenepo.xyz` or `www.yalenepo.xyz` go to this site; every other host
+goes to the app.
 
 1. In Vercel, choose **Add New → Project** and import `Otis-IKP/Grokathon`. Leave **Root Directory** at the
    repo root; `vercel.json` defines the services.
@@ -70,7 +69,7 @@ The canonical URLs and the social preview image already use `https://yalenepo.xy
 | Small rounded photo frames | `src/components/Photo.astro` |
 | `src/lib/config.ts`, `src/lib/demo-graph.ts` | The same files; the drawing code is in `src/lib/graph.ts` |
 | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_GRAPH_SHARE_TOKEN` | `PUBLIC_APP_URL`, `PUBLIC_GRAPH_SHARE_TOKEN`, declared with `astro:env` in `astro.config.mjs` |
-| No sign-up form | Correct. The main action is "Text NEPO", an `sms:` link. Sign-in links appear only once `PUBLIC_APP_URL` is set. |
+| No sign-up form | Correct. The main action is "Sign in with Yale", which appears once `PUBLIC_APP_URL` is set; until then the button is "How it works". |
 
 The graph draws in two layouts from one function: a wide one for desktop and a stacked one for phones.
 The same code renders the sample at build time and redraws a live path in the browser.

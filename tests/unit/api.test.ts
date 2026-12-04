@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { resetRateLimits } from "@/lib/rateLimit";
 import type { Db } from "@/server/db/client";
-import { friendships, people, phoneLinkCodes, users } from "@/server/db/schema";
+import { friendships, people, users } from "@/server/db/schema";
 import { seed } from "@/server/tasks/seed";
 import { createTestDb } from "../helpers/db";
 
@@ -38,20 +38,6 @@ vi.mock("@/server/auth/session", () => ({
   }),
 }));
 
-import * as botClub from "@/app/api/bot/club/route";
-import * as botConnectorPhone from "@/app/api/bot/intros/[id]/connector-phone/route";
-import * as botIntro from "@/app/api/bot/intros/[id]/route";
-import * as botIntroRead from "@/app/api/bot/intros/[id]/read/route";
-import * as botIntrosList from "@/app/api/bot/intros/list/route";
-import * as botRespond from "@/app/api/bot/intros/[id]/respond/route";
-import * as botDraft from "@/app/api/bot/draft-intro/route";
-import * as botFindPaths from "@/app/api/bot/find-paths/route";
-import * as botFriendsAdd from "@/app/api/bot/friends/add/route";
-import * as botIntroSent from "@/app/api/bot/intros/[id]/sent/route";
-import * as botIntros from "@/app/api/bot/intros/route";
-import * as botLinkPhone from "@/app/api/bot/link-phone/route";
-import * as botResolveClub from "@/app/api/bot/resolve-club/route";
-import * as botWhoami from "@/app/api/bot/whoami/route";
 import * as adminJobs from "@/app/api/admin/jobs/route";
 import * as demoLogin from "@/app/api/auth/demo-login/route";
 import * as devLogin from "@/app/api/auth/dev-login/route";
@@ -61,18 +47,18 @@ import * as friendsRoute from "@/app/api/friends/route";
 import * as devTask from "@/app/api/internal/dev/task/route";
 import * as tick from "@/app/api/internal/jobs/tick/route";
 import * as introRespond from "@/app/api/intros/[id]/respond/route";
+import * as introRoute from "@/app/api/intros/[id]/route";
+import * as introDraft from "@/app/api/intros/draft/route";
+import * as introsRoute from "@/app/api/intros/route";
 import * as meRoute from "@/app/api/me/route";
-import * as phoneCode from "@/app/api/me/phone-code/route";
 import * as pathsRoute from "@/app/api/paths/route";
 import * as graph from "@/app/api/public/graph/[share_token]/route";
 import * as share from "@/app/api/paths/[searchId]/share/route";
-import { botToolDefinitions, botTools } from "@/server/bot/tools";
 
 let db: Db;
 let close: () => Promise<void>;
 
 type Handler = (req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>;
-const BOT = { authorization: "Bearer test-bot-secret" };
 
 async function call(handler: Handler, opts: { method?: string; url?: string; body?: unknown; headers?: Record<string, string>; params?: Record<string, string> } = {}) {
   const method = opts.method ?? (opts.body === undefined ? "GET" : "POST");
@@ -85,7 +71,6 @@ async function call(handler: Handler, opts: { method?: string; url?: string; bod
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return { status: res.status, body: (await res.json().catch(() => null)) as any, headers: res.headers };
 }
-const bot = (handler: Handler, body: unknown, params?: Record<string, string>) => call(handler, { body, headers: BOT, params });
 
 async function signInAs(netid: string | null) {
   if (!netid) {
@@ -114,22 +99,14 @@ describe("conventions (section 9.1)", () => {
     expect((await call(directorySearch.GET as Handler, { url: "http://localhost:3000/api/directory/search?q=jordan" })).status).toBe(401);
   });
 
-  test("Bot API: missing, wrong and right bearer secret", async () => {
-    expect((await call(botWhoami.POST as Handler, { body: { phone: "+12035550101" } })).status).toBe(401);
-    expect((await call(botWhoami.POST as Handler, { body: { phone: "+12035550101" }, headers: { authorization: "Bearer wrong" } })).status).toBe(401);
-    // A valid session cookie is not a bot credential.
-    await signInAs("demo_maya");
-    expect((await call(botWhoami.POST as Handler, { body: { phone: "+12035550101" } })).status).toBe(401);
-    expect((await bot(botWhoami.POST as Handler, { phone: "+12035550101" })).status).toBe(200);
-  });
-
   test("a body that fails validation → 400 invalid_request with the zod issues", async () => {
-    const res = await bot(botFindPaths.POST as Handler, { phone: "+12035550101", club_id: "not-a-uuid" });
+    await signInAs("demo_maya");
+    const res = await call(pathsRoute.POST as Handler, { body: { club_id: "not-a-uuid" } });
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("invalid_request");
     expect(res.body.error.issues[0].path).toEqual(["club_id"]);
-    const notJson = await (botWhoami.POST as Handler)(
-      new Request("http://localhost:3000/x", { method: "POST", headers: BOT, body: "{nope" }),
+    const notJson = await (pathsRoute.POST as Handler)(
+      new Request("http://localhost:3000/x", { method: "POST", body: "{nope" }),
       { params: Promise.resolve({}) },
     );
     expect(notJson.status).toBe(400);
@@ -143,7 +120,7 @@ describe("conventions (section 9.1)", () => {
     process.env.ADMIN_NETIDS = "admin1";
 
     expect((await call(tick.POST as Handler, { method: "POST" })).status).toBe(401);
-    expect((await call(tick.POST as Handler, { method: "POST", headers: BOT })).status).toBe(401);
+    expect((await call(tick.POST as Handler, { method: "POST", headers: { authorization: "Bearer wrong" } })).status).toBe(401);
     const ok = await call(tick.POST as Handler, { method: "POST", headers: { authorization: "Bearer test-cron-secret" } });
     expect(ok.status).toBe(200);
     expect(ok.body).toMatchObject({ ran: expect.any(Number) });
@@ -157,7 +134,6 @@ describe("conventions (section 9.1)", () => {
     // Also in production, where dev login is always refused.
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("APP_URL", "https://nepo.example.com");
-    vi.stubEnv("BOT_API_SECRET", "a-long-random-bot-secret");
     vi.stubEnv("CRON_SECRET", "a-long-random-cron-secret");
     try {
       expect((await attempt({ netid: "demo_maya", code: "wrong-code" })).status).toBe(403);
@@ -201,50 +177,11 @@ describe("conventions (section 9.1)", () => {
   });
 });
 
-describe("the bot conversation (section 9.3)", () => {
-  test("unknown phone → 404 user_not_linked", async () => {
-    const res = await bot(botWhoami.POST as Handler, { phone: "+1 203 555 0199" });
-    expect([res.status, res.body.error.code]).toEqual([404, "user_not_linked"]);
-  });
-
-  test("link-phone: bad code, expired code, success, single use, and a phone belongs to one user", async () => {
-    await signInAs("demo_priya");
-    const { body: created } = await call(phoneCode.POST as Handler, { method: "POST" });
-    expect(created).toMatchObject({ code: expect.stringMatching(/^\d{6}$/), bot_phone: "+1 203 555 0100" });
-    expect(new Date(created.expires_at).getTime() - Date.now()).toBeGreaterThan(9 * 60_000);
-    session.current = {};
-
-    const wrong = created.code === "000000" ? "000001" : "000000";
-    expect((await bot(botLinkPhone.POST as Handler, { phone: "+12035550150", code: wrong })).body.error.code).toBe("invalid_code");
-
-    // Jordan's number texts Priya's code: the number moves to Priya.
-    const linked = await bot(botLinkPhone.POST as Handler, { phone: "(203) 555-0102", code: created.code });
-    expect(linked.body).toMatchObject({ linked: true, user: { netid: "demo_priya" } });
-    const [jordan] = await db.select().from(users).where(eq(users.netid, "demo_jordan"));
-    expect([jordan.phoneE164, jordan.phoneVerifiedAt]).toEqual([null, null]);
-    expect((await bot(botWhoami.POST as Handler, { phone: "+12035550102" })).body.user.netid).toBe("demo_priya");
-
-    expect((await bot(botLinkPhone.POST as Handler, { phone: "+12035550151", code: created.code })).body.error.code).toBe("invalid_code");
-
-    await signInAs("demo_jordan");
-    const { body: second } = await call(phoneCode.POST as Handler, { method: "POST" });
-    await db.update(phoneLinkCodes).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(phoneLinkCodes.code, second.code));
-    session.current = {};
-    expect((await bot(botLinkPhone.POST as Handler, { phone: "+12035550152", code: second.code })).body.error.code).toBe("code_expired");
-  });
-
-  test("whoami → resolve-club → find-paths → draft-intro → intros → sent → respond → list", async () => {
-    const who = await bot(botWhoami.POST as Handler, { phone: "+12035550101" });
-    expect(who.body).toMatchObject({ user: { netid: "demo_maya", name: "Maya Chen" }, friends_count: 2, onboarding_done: true });
-
-    const unknown = await bot(botResolveClub.POST as Handler, { text: "Yale Magazine" });
-    expect(unknown.body.club).toBeNull();
-    const club = await bot(botResolveClub.POST as Handler, { text: "I mean ysig" });
-    expect(club.body.club).toBeNull(); // only the club phrase resolves; the bot passes just that
-    const ysig = (await bot(botResolveClub.POST as Handler, { text: "YSIG" })).body;
-    expect(ysig).toMatchObject({ club: { slug: "ysig", short_name: "YSIG", category: "finance" }, confidence: 1 });
-
-    const paths = (await bot(botFindPaths.POST as Handler, { phone: "+12035550101", club_id: ysig.club.id })).body;
+describe("finding a path and drafting the ask", () => {
+  test("find paths → draft → create → mark sent → the connector answers → the requester sees it", async () => {
+    await signInAs("demo_maya");
+    const paths = (await call(pathsRoute.POST as Handler, { body: { club_text: "YSIG" } })).body;
+    expect(paths.club).toMatchObject({ slug: "ysig", short_name: "YSIG", category: "finance" });
     expect(paths.results.map((r: { connector: { netid: string } }) => r.connector.netid)).toEqual(["demo_jordan", "demo_priya"]);
     expect(paths.results[0]).toMatchObject({
       rank: 1,
@@ -262,111 +199,40 @@ describe("the bot conversation (section 9.3)", () => {
     expect(paths.empty_reason).toBeNull();
     expect(typeof paths.pending_research).toBe("boolean");
 
-    const draft = await bot(botDraft.POST as Handler, { phone: "+12035550101", search_id: paths.search_id, connector_netid: "demo_jordan" });
+    const draft = await call(introDraft.POST as Handler, { body: { search_id: paths.search_id, connector_netid: "demo_jordan" } });
     expect(draft.body.message).toMatch(/Jordan/);
     expect(draft.body.message).toMatch(/YSIG/);
 
-    const created = await bot(botIntros.POST as Handler, {
-      phone: "+12035550101",
-      search_id: paths.search_id,
-      connector_netid: "demo_jordan",
-      message: draft.body.message,
+    const created = await call(introsRoute.POST as Handler, {
+      body: { search_id: paths.search_id, connector_netid: "demo_jordan", message: draft.body.message },
     });
-    expect(created.body).toMatchObject({ status: "drafted", response_url: expect.stringMatching(/^http:\/\/localhost:3000\/i\/[\w-]+$/) });
+    expect(created.body.intro).toMatchObject({
+      status: "drafted",
+      channel: "app",
+      response_url: expect.stringMatching(/^http:\/\/localhost:3000\/i\/[\w-]+$/),
+    });
+    const id = created.body.intro.id;
 
-    const sent = await bot(botIntroSent.POST as Handler, { phone: "+12035550101" }, { id: created.body.intro_id });
-    expect(sent.body).toEqual({ status: "sent" });
-    // Another user's phone cannot mark it.
-    const other = await bot(botIntroSent.POST as Handler, { phone: "+12035550103" }, { id: created.body.intro_id });
+    const sent = await call(introRoute.PATCH as Handler, { method: "PATCH", body: { action: "mark_sent" }, params: { id } });
+    expect(sent.body.intro.status).toBe("sent");
+    // Someone who is neither the requester nor the connector cannot touch it.
+    await signInAs("demo_priya");
+    const other = await call(introRoute.PATCH as Handler, { method: "PATCH", body: { action: "cancel" }, params: { id } });
     expect(other.status).toBe(404);
 
     await signInAs("demo_jordan");
-    const accepted = await call(introRespond.POST as Handler, { body: { decision: "accept" }, params: { id: created.body.intro_id } });
+    const accepted = await call(introRespond.POST as Handler, { body: { decision: "accept" }, params: { id } });
     expect(accepted.body.intro.status).toBe("accepted");
-    session.current = {};
 
-    const list = await bot(botIntrosList.POST as Handler, { phone: "+12035550101" });
-    // The old form put the phone in the URL, where access logs record it. It is refused.
-    const old = await call(botIntros.GET as Handler, { url: "http://localhost:3000/api/bot/intros?phone=%2B12035550101", headers: BOT });
-    expect(old.status).toBe(400);
-    expect(list.body.intros[0]).toMatchObject({ intro_id: created.body.intro_id, status: "accepted", connector: { first_name: "Jordan" } });
+    await signInAs("demo_maya");
+    const list = await call(introsRoute.GET as Handler, { url: "http://localhost:3000/api/intros?box=outgoing" });
+    expect(list.body.intros[0]).toMatchObject({ id, status: "accepted", connector: { first_name: "Jordan" } });
   });
 
-  test("find-paths empty reasons reach the bot", async () => {
-    const ysig = (await bot(botResolveClub.POST as Handler, { text: "YSIG" })).body.club;
-    // Jordan is already in YSIG.
-    await db.update(users).set({ phoneE164: "+12035550103" }).where(eq(users.netid, "demo_priya"));
-    await db.update(users).set({ phoneE164: "+12035550102", phoneVerifiedAt: new Date() }).where(eq(users.netid, "demo_jordan"));
-    const res = await bot(botFindPaths.POST as Handler, { phone: "+12035550102", club_id: ysig.id });
+  test("someone already in the club gets no paths and is told why", async () => {
+    await signInAs("demo_jordan");
+    const res = await call(pathsRoute.POST as Handler, { body: { club_text: "YSIG" } });
     expect(res.body).toMatchObject({ results: [], empty_reason: "already_member", pending_research: false });
-  });
-
-  test("friends/add: matches first, creates only with confirm and a single strong match", async () => {
-    const look = await bot(botFriendsAdd.POST as Handler, { phone: "+12035550101", query: "Sam Wu" });
-    expect(look.body).toMatchObject({ created: false, strong_match: { netid: "demo_sam" } });
-    const made = await bot(botFriendsAdd.POST as Handler, { phone: "+12035550101", query: "Sam Wu", confirm: true });
-    expect(made.body).toMatchObject({ created: true, friendship: { status: "pending", invite_url: "http://localhost:3000/login?ref=demo_maya" } });
-  });
-
-  test("bot-only routes: club info, reading an intro, the connector's phone for linked users only, answering by text", async () => {
-    const MAYA = "+12035550101";
-    const JORDAN = "+12035550102";
-    await db.update(users).set({ phoneE164: JORDAN, phoneVerifiedAt: new Date() }).where(eq(users.netid, "demo_jordan"));
-    await db.update(users).set({ phoneE164: "+12035550103", phoneVerifiedAt: new Date() }).where(eq(users.netid, "demo_priya"));
-
-    const ysig = (await bot(botResolveClub.POST as Handler, { text: "YSIG" })).body.club;
-    const club = await bot(botClub.POST as Handler, { club_id: ysig.id });
-    expect(club.body.club).toMatchObject({ id: ysig.id, slug: "ysig" });
-    expect((await call(botClub.POST as Handler, { body: { club_id: ysig.id } })).status).toBe(401);
-
-    const paths = (await bot(botFindPaths.POST as Handler, { phone: MAYA, club_id: ysig.id })).body;
-    const created = (
-      await bot(botIntros.POST as Handler, { phone: MAYA, search_id: paths.search_id, connector_netid: "demo_jordan", message: "Hey Jordan" })
-    ).body;
-    const id = created.intro_id;
-
-    const read = await bot(botIntroRead.POST as Handler, { phone: MAYA }, { id });
-    const oldRead = await call(botIntro.GET as Handler, { url: `http://localhost:3000/api/bot/intros/${id}?phone=%2B12035550101`, headers: BOT, params: { id } });
-    expect(oldRead.status).toBe(400);
-    expect(read.body.intro).toMatchObject({ intro_id: id, status: "drafted", message: "Hey Jordan", connector: { netid: "demo_jordan" } });
-    expect(JSON.stringify(read.body)).not.toContain(JORDAN);
-    const notTheirs = await bot(botIntroRead.POST as Handler, { phone: "+12035550103" }, { id });
-    expect(notTheirs.status).toBe(404);
-
-    // The connector's phone: only to the requester's bot session, only while the connector's phone is verified.
-    expect((await bot(botConnectorPhone.POST as Handler, { phone: MAYA }, { id })).body).toEqual({ phone: JORDAN });
-    expect((await bot(botConnectorPhone.POST as Handler, { phone: "+12035550103" }, { id })).status).toBe(404);
-    await db.update(users).set({ phoneVerifiedAt: null }).where(eq(users.netid, "demo_jordan"));
-    expect((await bot(botConnectorPhone.POST as Handler, { phone: MAYA }, { id })).body).toEqual({ phone: null });
-    await db.update(users).set({ phoneVerifiedAt: new Date() }).where(eq(users.netid, "demo_jordan"));
-
-    await bot(botIntroSent.POST as Handler, { phone: MAYA }, { id });
-    // The requester can't answer their own intro.
-    expect((await bot(botRespond.POST as Handler, { phone: MAYA, decision: "accept" }, { id })).status).toBe(403);
-    const answered = await bot(botRespond.POST as Handler, { phone: JORDAN, decision: "accept" }, { id });
-    expect(answered.body).toEqual({
-      status: "accepted",
-      requester_phone: MAYA,
-      requester_name: "Maya Chen",
-      connector_first_name: "Jordan",
-      club_name: ysig.name,
-    });
-    const again = await bot(botRespond.POST as Handler, { phone: JORDAN, decision: "decline" }, { id });
-    expect([again.status, again.body.error.code]).toEqual([409, "invalid_state"]);
-    // Once answered, the phone is no longer handed out.
-    expect((await bot(botConnectorPhone.POST as Handler, { phone: MAYA }, { id })).body).toEqual({ phone: null });
-  });
-
-  test("docs/bot-tools.json is generated from the same schemas the routes validate with", async () => {
-    const defs = botToolDefinitions();
-    expect(defs.map((d) => d.name)).toEqual(botTools.map((t) => t.name));
-    for (const def of defs) {
-      expect(def.input_schema.type).toBe("object");
-      expect(def.description.length).toBeGreaterThan(60); // says when to call it, not just what it does
-    }
-    const fs = await import("node:fs");
-    const onDisk = JSON.parse(fs.readFileSync("docs/bot-tools.json", "utf8"));
-    expect(onDisk).toEqual(JSON.parse(JSON.stringify(defs)));
   });
 });
 
@@ -379,8 +245,10 @@ describe("App API flows", () => {
       user: { netid: "bo107", name: "Bea Okafor", college: "Pierson", year: 2028, is_user: true },
       onboarding_done: false,
       needs_name: false,
-      phone: { linked: false, masked: null },
     });
+    // The retired text bot's fields are gone from the profile.
+    expect(Object.keys(me.body)).not.toEqual(expect.arrayContaining(["phone"]));
+    expect(me.body).not.toHaveProperty("bot_phone");
     const [person] = await db.select().from(people).where(eq(people.netid, "bo107"));
     expect(person.directorySource).toBe("yalies");
   });

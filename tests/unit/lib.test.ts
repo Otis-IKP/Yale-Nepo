@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 import { fullNameMatchesPerson, pickRosterMatch, type RosterCandidate } from "@/lib/names";
-import { maskPhone, normalizePhone } from "@/lib/phone";
 import { casLoginUrl, casServiceUrl, parseCasResponse, safeNext } from "@/server/auth/cas";
 import { normalizeClubName } from "@/server/clubs/aliases";
 import { classifySource, filterCited, isCited } from "@/server/claude/evidence";
@@ -59,15 +58,6 @@ describe("club name normalisation (section 7.5)", () => {
     expect(normalizeClubName("y/cs")).toBe("y cs");
     expect(normalizeClubName("the Dramat")).toBe("dramat");
     expect(normalizeClubName("Yale")).toBe("yale");
-  });
-});
-
-describe("phone", () => {
-  test("normalises to E.164 with US default and masks", () => {
-    expect(normalizePhone("(203) 555-0101")).toBe("+12035550101");
-    expect(normalizePhone("+1 203 555 0101")).toBe("+12035550101");
-    expect(maskPhone("+12035550101")).toBe("••• ••• 0101");
-    expect(() => normalizePhone("12")).toThrowError(/not valid/);
   });
 });
 

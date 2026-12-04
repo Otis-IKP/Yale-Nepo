@@ -17,6 +17,6 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   ]);
   // `?step=2` deep-links to a step (1-based); a missing name always starts at step 1.
   const requested = Number(step);
-  const initialStep = profile.needs_name || !Number.isInteger(requested) ? 0 : Math.min(Math.max(requested - 1, 0), 3);
+  const initialStep = profile.needs_name || !Number.isInteger(requested) ? 0 : Math.min(Math.max(requested - 1, 0), 2);
   return <OnboardingFlow me={profile} memberships={memberships} linkedin={linkedin} initialStep={initialStep} />;
 }

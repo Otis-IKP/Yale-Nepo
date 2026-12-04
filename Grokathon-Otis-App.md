@@ -1,5 +1,7 @@
 # Yale NEPO — The App (Otis's part)
 
+> **Historical.** This was written when NEPO was a text bot. The bot, the Bot API and phone linking were removed in December 2026; NEPO now drafts the message in the app and the student sends it. See the [README](README.md).
+
 > **Update:** the app's agents now run on Claude through the Anthropic API (`src/server/claude/`,
 > `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`). Where this spec says Grok, xAI or `XAI_*`, read Claude. The
 > README describes the current behaviour.

@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import type { z } from "zod";
 import { AppError, errorResponse } from "@/lib/errors";
-import { requireAdmin, requireBot, requireCron, requireUser, type CurrentUser } from "@/server/auth/guards";
+import { requireAdmin, requireCron, requireUser, type CurrentUser } from "@/server/auth/guards";
 import { getDb, type Db } from "@/server/db/client";
 import { drainJobs } from "@/server/jobs/run";
 
@@ -83,14 +83,6 @@ export function appRoute(handler: (ctx: Base & { me: CurrentUser }) => Promise<R
 /** Admin API: session cookie and a NetID in ADMIN_NETIDS. */
 export function adminRoute(handler: (ctx: Base & { me: CurrentUser }) => Promise<Result>) {
   return build(async (_req, db) => ({ me: await requireAdmin(db) }), handler);
-}
-
-/** Bot API: `Authorization: Bearer {BOT_API_SECRET}`. */
-export function botRoute(handler: (ctx: Base) => Promise<Result>) {
-  return build(async (req) => {
-    requireBot(req);
-    return {};
-  }, handler);
 }
 
 /** Internal: `Authorization: Bearer {CRON_SECRET}`. */

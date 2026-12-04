@@ -2,15 +2,14 @@
 import Base from "../layouts/Base.astro";
 import Graph from "../components/Graph.astro";
 import Photo from "../components/Photo.astro";
-import { appPrivacyUrl, botPhone, loginUrl, smsHref } from "../lib/config";
+import { appPrivacyUrl, loginUrl } from "../lib/config";
 
 const flow = [
-  {
-    you: "I want to be on YSIG",
-    nepo: "Jordan is your friend and a YSIG analyst (confirmed on the club’s site). Want me to draft a note to him?",
-  },
-  { you: "yes", nepo: "Here’s a draft. Tap to open it in Messages, or reply “send”." },
-  { you: "send", nepo: "Sent. I’ll tell you when Jordan answers." },
+  "Search for the club you want, by its full name or its initials.",
+  "NEPO shows who to ask and why, for example “Jordan is your friend and a YSIG analyst (confirmed on the club’s site).”",
+  "Tap Ask. NEPO drafts a short message to that friend, which you can edit or have rewritten.",
+  "Send it yourself: copy it into Messages, or send it through NEPO so it waits in your friend’s NEPO inbox.",
+  "Your friend answers in NEPO with one tap, and you see the answer there.",
 ];
 
 const sources = [
@@ -31,7 +30,7 @@ const sources = [
 const privacy = [
   ["Yale only", "Everything past the welcome pages needs a Yale NetID sign-in."],
   ["Your friend list is yours", "Only you can see who you’ve added. A friend-of-a-friend path is shown only to that friend’s own friends, and only if they allow it."],
-  ["Nobody is contacted for you", "NEPO drafts; you decide whether anything is sent. Students who haven’t signed up are never texted or emailed."],
+  ["Nobody is contacted for you", "NEPO drafts; you decide whether anything is sent. NEPO never texts or emails anyone."],
   ["No is easy", "Saying no to an intro takes one tap and needs no reason. The person asking sees “not right now.”"],
   ["Public sources only", "NEPO never logs in to LinkedIn or reads pages behind a login. A club membership without a public source is not kept for someone who hasn’t signed up."],
   ["Leave whenever you like", "Sign in and choose “Hide me from NEPO” to disappear from search and suggestions, or delete your account."],
@@ -44,7 +43,7 @@ const privacy = [
 >
   <section class="wrap narrow intro">
     <p class="eyebrow">How it works</p>
-    <h1>A warm intro, in a few texts</h1>
+    <h1>A warm intro, in a few taps</h1>
     <p class="lede">
       Most clubs are easier to join when someone inside knows you. NEPO finds that someone among the people you
       already know, and helps you ask.
@@ -53,29 +52,17 @@ const privacy = [
 
   <section class="wrap narrow section">
     <h2 class="section-title">What you do</h2>
-    <p class="lede">
-      Text <a href={smsHref}>{botPhone}</a> from your phone. A conversation looks like this:
-    </p>
-    <ol class="chat" aria-label="Example conversation with NEPO">
-      {
-        flow.map((turn) => (
-          <li>
-            <p class="bubble you">
-              <span class="sr-only">You: </span>
-              {turn.you}
-            </p>
-            <p class="bubble nepo">
-              <span class="sr-only">NEPO: </span>
-              {turn.nepo}
-            </p>
-          </li>
-        ))
-      }
+    <p class="lede">Sign in with your NetID and add a few friends from the Yale directory. Then:</p>
+    <ol class="flow">
+      {flow.map((step) => <li>{step}</li>)}
     </ol>
-    <p class="note">
-      The first time, NEPO asks you to sign in with your NetID, add a few friends from the Yale directory, and link
-      your phone by texting it a code. {loginUrl && <a href={loginUrl}>Sign in now</a>}
-    </p>
+    {
+      loginUrl && (
+        <p class="note">
+          <a href={loginUrl}>Sign in now</a>
+        </p>
+      )
+    }
   </section>
 
   <section class="wrap section">
@@ -148,14 +135,19 @@ const privacy = [
     }
   </section>
 
-  <section class="wrap narrow section cta">
-    <h2 class="section-title">Ready to try it?</h2>
-    <p class="lede">Text the club you want to NEPO.</p>
-    <div class="cta-actions">
-      <a class="btn btn-primary" href={smsHref}>Text NEPO</a>
-      {loginUrl && <a class="btn btn-outline" href={loginUrl}>Sign in with Yale</a>}
-    </div>
-  </section>
+  {
+    loginUrl && (
+      <section class="wrap narrow section cta">
+        <h2 class="section-title">Ready to try it?</h2>
+        <p class="lede">Sign in and search for the club you want.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href={loginUrl}>
+            Sign in with Yale
+          </a>
+        </div>
+      </section>
+    )
+  }
 </Base>
 
 <style>
@@ -169,40 +161,15 @@ const privacy = [
   .intro .lede {
     margin-top: 16px;
   }
-  .chat {
-    list-style: none;
+  .flow {
     margin: 24px 0 0;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    padding: 20px 20px 20px 44px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
   }
-  .chat li {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .bubble {
-    max-width: 82%;
-    padding: 10px 14px;
-    border-radius: 20px;
-    font-size: 16px;
-    line-height: 1.45;
-  }
-  .you {
-    align-self: flex-end;
-    background: var(--yale);
-    color: #fff;
-    border-bottom-right-radius: 6px;
-  }
-  .nepo {
-    align-self: flex-start;
-    background: #eef1f5;
-    color: var(--ink);
-    border-bottom-left-radius: 6px;
+  .flow li + li {
+    margin-top: 10px;
   }
   .note {
     margin-top: 16px;

@@ -14,7 +14,6 @@
     "worker": "node --env-file-if-exists=.env.local --import tsx scripts/worker.ts",
     "sync:directory": "node --env-file-if-exists=.env.local --import tsx scripts/sync-directory.ts",
     "crawl:clubs": "node --env-file-if-exists=.env.local --import tsx scripts/crawl-clubs.ts",
-    "gen:bot-tools": "node --env-file-if-exists=.env.local --import tsx scripts/gen-bot-tools.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"
@@ -27,7 +26,6 @@
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",
     "iron-session": "^9.1.0",
-    "libphonenumber-js": "^1.13.16",
     "lucide-react": "^1.73.0",
     "next": "16.4.6",
     "postgres": "^4.1.1",

@@ -1,6 +1,6 @@
 import { ZodError } from "zod";
 
-/** Stable error codes. The bot and the UI branch on these; add, never rename. */
+/** Stable error codes. The UI branches on these; add, never rename. */
 export const ERROR_CODES = {
   invalid_request: 400,
   unauthenticated: 401,
@@ -10,7 +10,6 @@ export const ERROR_CODES = {
   internal_error: 500,
   upstream_error: 502,
 
-  user_not_linked: 404,
   person_not_found: 404,
   club_not_found: 404,
   membership_not_found: 404,
@@ -19,9 +18,6 @@ export const ERROR_CODES = {
   search_not_found: 404,
   job_not_found: 404,
 
-  invalid_code: 400,
-  code_expired: 400,
-  invalid_phone: 400,
   invalid_linkedin_url: 400,
   invalid_pdf: 400,
   pdf_too_large: 413,
@@ -59,7 +55,7 @@ export function errorBody(code: ErrorCode, message: string, details?: unknown) {
 
 /**
  * What goes in the server log for an unexpected error. A failed database query
- * carries its SQL and bound parameters (phones, tokens, uploaded text) in both
+ * carries its SQL and bound parameters (tokens, uploaded text) in both
  * its message and its stack, so for those only the driver's own reason is kept.
  */
 export function describeForLog(err: unknown): string {

@@ -1,10 +1,8 @@
 import { and, eq, inArray, or, sql } from "drizzle-orm";
-import { maskPhone } from "@/lib/phone";
 import type { CurrentUser } from "@/server/auth/guards";
 import type { Db } from "@/server/db/client";
 import {
   agentRuns,
-  botState,
   experiences,
   friendships,
   intros,
@@ -12,10 +10,8 @@ import {
   memberships,
   pathSearches,
   people,
-  phoneLinkCodes,
   users,
 } from "@/server/db/schema";
-import { env } from "@/server/env";
 import { friendCounts } from "@/server/friends/service";
 import { introCounts } from "@/server/intros/service";
 import { toPersonCard } from "@/server/people/service";
@@ -29,12 +25,6 @@ export async function getMe(db: Db, me: CurrentUser) {
     first_name: me.person.firstName,
     last_name: me.person.lastName,
     needs_name: me.person.directorySource === "self" && !me.person.lastName,
-    phone: {
-      linked: Boolean(me.user.phoneVerifiedAt),
-      masked: me.user.phoneE164 ? maskPhone(me.user.phoneE164) : null,
-    },
-    phone_verified_at: me.user.phoneVerifiedAt?.toISOString() ?? null,
-    bot_phone: env().BOT_PHONE_DISPLAY,
     onboarding_done: Boolean(me.user.onboardingDoneAt),
     settings: {
       allow_as_connector: me.user.allowAsConnector,
@@ -114,9 +104,6 @@ export async function deleteAccount(db: Db, me: CurrentUser): Promise<void> {
         and(eq(memberships.netid, netid), inArray(memberships.source, ["self_report", "linkedin_pdf", "linkedin_url"])),
       );
     await tx.delete(experiences).where(eq(experiences.userId, me.user.id));
-    // The bot's saved conversation for their phone.
-    if (me.user.phoneE164) await tx.delete(botState).where(eq(botState.key, `phone:${me.user.phoneE164}`));
-    await tx.delete(phoneLinkCodes).where(eq(phoneLinkCodes.userId, me.user.id));
     await tx.delete(users).where(eq(users.id, me.user.id));
     await tx
       .update(people)

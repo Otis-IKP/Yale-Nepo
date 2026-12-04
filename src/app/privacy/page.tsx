@@ -42,7 +42,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="font-semibold">What NEPO keeps if you sign in</h2>
           <p className="mt-1 text-muted-foreground">
-            The friends you add, the clubs you tell it about, the phone number you link, and the intros you send or
+            The friends you add, the clubs you tell it about, and the intros you send or
             receive. Your friend list is visible only to you. If you upload a LinkedIn PDF, it is read once and
             discarded; only the list of organisations and roles is kept.
           </p>

@@ -17,7 +17,7 @@ import {
 import { listClubMembers, listClubs } from "@/server/clubs/service";
 import { addFriend, friendSuggestions, listFriends } from "@/server/friends/service";
 import { createIntro, draftIntro, getIntro, getIntroByToken, introAction, listIntros, respondToIntro } from "@/server/intros/service";
-import { deleteAccount, getMe, updateMe } from "@/server/me/service";
+import { deleteAccount, updateMe } from "@/server/me/service";
 import { upsertMembership } from "@/server/memberships/service";
 import { createShare, graphForToken, searchPaths } from "@/server/paths/service";
 import { searchDirectory, toPersonCard } from "@/server/people/service";
@@ -34,10 +34,7 @@ beforeAll(async () => {
   club = await makeClub(db, "Privacy Test Club", "PTC");
   // maya → jordan (member), maya → priya → sam (board).
   await makeUser(db, "maya", { person: { firstName: "Maya", lastName: "Chen", major: "Economics", email: "maya@yale.edu" } });
-  await makeUser(db, "jordan", {
-    person: { firstName: "Jordan", lastName: "Lee", major: "History", email: "jordan@yale.edu" },
-    user: { phoneE164: "+12035550102", phoneVerifiedAt: new Date() },
-  });
+  await makeUser(db, "jordan", { person: { firstName: "Jordan", lastName: "Lee", major: "History", email: "jordan@yale.edu" } });
   await makeUser(db, "priya", { person: { firstName: "Priya", lastName: "Kapoor" } });
   await makePerson(db, "sam", { firstName: "Sam", lastName: "Wu", major: "Math", email: "sam@yale.edu", linkedinUrl: "https://www.linkedin.com/in/sam" });
   await makeFriends(db, "maya", "jordan");
@@ -49,7 +46,7 @@ beforeAll(async () => {
 afterAll(() => close());
 
 describe("rule 2: minimal data on other people", () => {
-  test("a PersonCard has exactly the seven public fields: no email, phone, major or LinkedIn URL", async () => {
+  test("a PersonCard has exactly the seven public fields: no email, major or LinkedIn URL", async () => {
     const [sam] = await db.select().from(people).where(eq(people.netid, "sam"));
     expect(Object.keys(toPersonCard(sam, false)).sort()).toEqual(
       ["college", "first_name", "image_url", "is_user", "name", "netid", "year"].sort(),
@@ -66,15 +63,9 @@ describe("rule 2: minimal data on other people", () => {
       await friendSuggestions(db, viewer("maya"), (await currentUser(db, "maya")).person),
     ]);
     expect(outputs).toContain("Jordan Lee");
-    for (const secret of ["jordan@yale.edu", "sam@yale.edu", "History", "Math", "linkedin.com", "+12035550102", "5550102"]) {
+    for (const secret of ["jordan@yale.edu", "sam@yale.edu", "History", "Math", "linkedin.com"]) {
       expect(outputs).not.toContain(secret);
     }
-  });
-
-  test("/api/me never returns the full phone number, only a mask", async () => {
-    const me = JSON.stringify(await getMe(db, await currentUser(db, "jordan")));
-    expect(me).not.toContain("+12035550102");
-    expect(me).toContain("0102");
   });
 });
 
@@ -168,7 +159,7 @@ describe("rule 6: friend lists stay private", () => {
 });
 
 describe("rules 7 and 8: nobody is contacted automatically; connectors are in control", () => {
-  test("creating and sending an intro makes no outbound request; only a response notifies the bot webhook", async () => {
+  test("creating, sending and answering an intro makes no outbound request", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
     try {
       const search = await searchPaths(db, { requesterNetid: "maya", clubId: club.id, channel: "app" });
@@ -183,21 +174,8 @@ describe("rules 7 and 8: nobody is contacted automatically; connectors are in co
       await introAction(db, intro.id, "maya", "mark_sent");
       expect(fetchSpy).not.toHaveBeenCalled();
 
-      // The webhook is opt-in and tells the bot, never the connector or a non-user.
-      process.env.BOT_WEBHOOK_URL = "https://bot.example/webhook";
-      await db.update(users).set({ phoneE164: "+12035550101", phoneVerifiedAt: new Date() }).where(eq(users.netid, "maya"));
       await respondToIntro(db, intro.id, "jordan", "decline", "too busy this month");
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
-      const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
-      expect(url).toBe("https://bot.example/webhook");
-      expect(JSON.parse(init.body as string)).toEqual({
-        event: "intro.responded",
-        intro_id: intro.id,
-        decision: "decline",
-        requester_phone: "+12035550101",
-        connector_first_name: "Jordan",
-        club_name: "Privacy Test Club",
-      });
+      expect(fetchSpy).not.toHaveBeenCalled();
 
       // The requester sees only "not right now": no reason, even though one was given.
       const asRequester = await getIntro(db, intro.id, "maya");
@@ -207,7 +185,6 @@ describe("rules 7 and 8: nobody is contacted automatically; connectors are in co
       // The connector still sees their own note.
       expect((await getIntro(db, intro.id, "jordan")).intro.connector_note).toBe("too busy this month");
     } finally {
-      delete process.env.BOT_WEBHOOK_URL;
       fetchSpy.mockRestore();
     }
   });
@@ -225,8 +202,8 @@ describe("rules 7 and 8: nobody is contacted automatically; connectors are in co
   test("only the requester and the connector can see an intro; the token link works only for the connector", async () => {
     await makeUser(db, "asker2");
     await makeFriends(db, "asker2", "jordan");
-    const search = await searchPaths(db, { requesterNetid: "asker2", clubId: club.id, channel: "bot" });
-    const intro = await createIntro(db, { requesterNetid: "asker2", searchId: search.search_id, connectorNetid: "jordan", message: "hi", channel: "bot" });
+    const search = await searchPaths(db, { requesterNetid: "asker2", clubId: club.id, channel: "app" });
+    const intro = await createIntro(db, { requesterNetid: "asker2", searchId: search.search_id, connectorNetid: "jordan", message: "hi", channel: "app" });
     const token = intro.response_url!.split("/i/")[1];
     await expect(getIntro(db, intro.id, "priya")).rejects.toMatchObject({ code: "intro_not_found" });
     await expect(getIntroByToken(db, token, "priya")).rejects.toMatchObject({ code: "forbidden" });
@@ -246,35 +223,6 @@ describe("rules 7 and 8: nobody is contacted automatically; connectors are in co
     await expect(
       createIntro(db, { requesterNetid: "priya", searchId: search.search_id, connectorNetid: "jordan", message: "hi", channel: "app" }),
     ).rejects.toMatchObject({ code: "search_not_found" });
-  });
-});
-
-describe("the connector's phone (bot only)", () => {
-  test("released only to the requester's bot session for a confirmed friend with a verified phone; never for a one-sided add", async () => {
-    const { connectorPhoneForRequester } = await import("@/server/intros/service");
-    await makeUser(db, "phoner", { person: { firstName: "Phoebe", lastName: "Phoner" } });
-    await makeUser(db, "onesided", {
-      person: { firstName: "Ona", lastName: "Sided" },
-      user: { phoneE164: "+12035550161", phoneVerifiedAt: new Date() },
-    });
-    await makeUser(db, "mutual", {
-      person: { firstName: "Mu", lastName: "Tual" },
-      user: { phoneE164: "+12035550162", phoneVerifiedAt: new Date() },
-    });
-    await makeFriends(db, "phoner", "onesided", "pending"); // phoner added them; they never accepted
-    await makeFriends(db, "phoner", "mutual", "accepted");
-    await makeMember(db, "onesided", club.id);
-    await makeMember(db, "mutual", club.id);
-
-    const search = await searchPaths(db, { requesterNetid: "phoner", clubId: club.id, channel: "bot", limit: 5 });
-    const tieOf = (netid: string) => search.results.find((r) => r.connector.netid === netid)?.connector_tie;
-    expect([tieOf("mutual"), tieOf("onesided")]).toEqual(["friend", "added"]);
-
-    const toMutual = await createIntro(db, { requesterNetid: "phoner", searchId: search.search_id, connectorNetid: "mutual", message: "hi", channel: "bot" });
-    const toOneSided = await createIntro(db, { requesterNetid: "phoner", searchId: search.search_id, connectorNetid: "onesided", message: "hi", channel: "bot" });
-    expect(await connectorPhoneForRequester(db, toMutual.id, "phoner")).toBe("+12035550162");
-    expect(await connectorPhoneForRequester(db, toOneSided.id, "phoner")).toBeNull();
-    await expect(connectorPhoneForRequester(db, toMutual.id, "mutual")).rejects.toMatchObject({ code: "forbidden" });
   });
 });
 

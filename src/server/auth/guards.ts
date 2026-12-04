@@ -71,10 +71,6 @@ function requireBearerSecret(req: Request, secret: string | undefined, what: str
   }
 }
 
-export function requireBot(req: Request): void {
-  requireBearerSecret(req, env().BOT_API_SECRET, "bot");
-}
-
 export function requireCron(req: Request): void {
   requireBearerSecret(req, env().CRON_SECRET, "cron");
 }

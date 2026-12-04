@@ -7,13 +7,12 @@ import { PersonAvatar, PersonRow, personMeta, type PersonCardLike } from "@/comp
 import { AddFriendButton } from "@/components/friends/AddFriendButton";
 import { DirectorySearch } from "@/components/friends/DirectorySearch";
 import { LinkedinAndClubs } from "@/components/me/LinkedinAndClubs";
-import { PhoneLink } from "@/components/me/PhoneLink";
 import { ProfileForm } from "@/components/me/ProfileForm";
 import type { LinkedinState, Me, MyMembership } from "@/components/me/types";
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api";
 
-const STEPS = ["Confirm it's you", "Link your phone", "Your clubs", "Add friends"] as const;
+const STEPS = ["Confirm it's you", "Your clubs", "Add friends"] as const;
 
 function Suggestions() {
   const [people, setPeople] = useState<PersonCardLike[] | null>(null);
@@ -53,7 +52,7 @@ function Suggestions() {
   );
 }
 
-/** The four onboarding steps (section 13). Each can be skipped except the first. */
+/** The three onboarding steps (section 13). Each can be skipped except the first. */
 export function OnboardingFlow({
   me,
   memberships,
@@ -67,7 +66,6 @@ export function OnboardingFlow({
 }) {
   const router = useRouter();
   const [step, setStep] = useState(initialStep);
-  const [phoneLinked, setPhoneLinked] = useState(me.phone.linked);
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -155,30 +153,6 @@ export function OnboardingFlow({
       ) : null}
 
       {step === 1 ? (
-        <div className="mt-5 space-y-5">
-          <p className="text-muted-foreground">
-            NEPO works over text too. Linking your number lets the bot know it&apos;s you when you text{" "}
-            {me.bot_phone}.
-          </p>
-          <PhoneLink
-            linked={me.phone.linked}
-            masked={me.phone.masked}
-            verifiedAt={me.phone_verified_at}
-            autoStart
-            onLinked={() => setPhoneLinked(true)}
-          />
-          <div className="flex gap-2 pt-2">
-            <Button size="tap" variant="ghost" onClick={() => setStep(0)}>
-              Back
-            </Button>
-            <Button size="tap" className="flex-1" variant={phoneLinked ? "default" : "outline"} onClick={next}>
-              {phoneLinked ? "Continue" : "Skip for now"}
-            </Button>
-          </div>
-        </div>
-      ) : null}
-
-      {step === 2 ? (
         <div className="mt-5">
           <p className="text-muted-foreground">
             Friends find their way into clubs through you, and the other way round. Pull your clubs from LinkedIn, add
@@ -192,7 +166,7 @@ export function OnboardingFlow({
             clubsHeading={<SectionTitle className="text-foreground">Add clubs yourself</SectionTitle>}
           />
           <div className="flex gap-2 pt-6">
-            <Button size="tap" variant="ghost" onClick={() => setStep(1)}>
+            <Button size="tap" variant="ghost" onClick={() => setStep(0)}>
               Back
             </Button>
             <Button size="tap" className="flex-1" onClick={next}>
@@ -203,7 +177,7 @@ export function OnboardingFlow({
         </div>
       ) : null}
 
-      {step === 3 ? (
+      {step === 2 ? (
         <div className="mt-5">
           <p className="mb-3 text-muted-foreground">
             Add people you actually know. NEPO only suggests intros through friends, and only you can see your list.
@@ -217,7 +191,7 @@ export function OnboardingFlow({
             </p>
           ) : null}
           <div className="flex gap-2 pt-6">
-            <Button size="tap" variant="ghost" onClick={() => setStep(2)} disabled={finishing}>
+            <Button size="tap" variant="ghost" onClick={() => setStep(1)} disabled={finishing}>
               Back
             </Button>
             <Button size="tap" className="flex-1" onClick={finish} disabled={finishing}>

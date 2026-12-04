@@ -36,7 +36,7 @@ export function DeleteAccount() {
     <div className="rounded-2xl border border-destructive/40 p-4" role="group" aria-label="Confirm account deletion">
       <p className="font-medium">Delete your NEPO account?</p>
       <p className="mt-1 text-sm text-muted-foreground">
-        This removes your friends, the clubs you added, your linked phone and every intro you sent or received. It
+        This removes your friends, the clubs you added and every intro you sent or received. It
         can&apos;t be undone. You stay hidden from NEPO afterwards; sign in again if you ever want to come back.
       </p>
       {error ? (

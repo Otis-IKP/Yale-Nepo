@@ -13,7 +13,7 @@ import { AppError } from "./errors";
  * much of it still overlaps, which avoids a double burst at a window boundary.
  * A refused request still counts.
  *
- * Keys may contain a user id or a phone number, so only a hash is stored.
+ * Keys may contain a user id, so only a hash is stored.
  */
 export async function rateLimit(db: Db, key: string, limit: number, windowMs: number, now = Date.now()): Promise<void> {
   const hashed = createHash("sha256").update(`${windowMs}:${key}`).digest("hex").slice(0, 40);

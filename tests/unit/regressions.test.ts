@@ -2,17 +2,15 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { describeForLog } from "@/lib/errors";
 import { pickRosterMatch } from "@/lib/names";
-import * as botIntroSent from "@/app/api/bot/intros/[id]/sent/route";
+import * as introRoute from "@/app/api/intros/[id]/route";
 import { tag } from "@/server/agents/shared";
 import { safeNext } from "@/server/auth/cas";
 import { isCitedHost, classifySource } from "@/server/claude/evidence";
 import { collectCitations } from "@/server/claude/runAgent";
 import type { Db } from "@/server/db/client";
 import { rateLimit, resetRateLimits } from "@/lib/rateLimit";
-import { BOT_STATE_TTL_MS, claimOnce, getBotState, putBotState, releaseClaim, sweepEphemeral } from "@/server/bot/state";
 import {
   agentRuns,
-  botState,
   friendships,
   intros,
   jobs,
@@ -23,10 +21,8 @@ import {
   users,
   type Club,
 } from "@/server/db/schema";
-import { unlinkPhone } from "@/server/me/phone";
 import { env } from "@/server/env";
 import {
-  connectorPhoneForRequester,
   createIntro,
   draftIntro,
   introAction,
@@ -37,6 +33,13 @@ import { updateMyMembership } from "@/server/memberships/service";
 import { searchPaths } from "@/server/paths/service";
 import { createTestDb } from "../helpers/db";
 import { currentUser, makeClub, makeFriends, makeMember, makeUser } from "../helpers/factory";
+
+/** The route test below signs in by setting this; every other test calls services directly. */
+const session = vi.hoisted(() => ({ userId: undefined as string | undefined }));
+vi.mock("@/server/auth/session", () => ({
+  SESSION_COOKIE: "nepo_session",
+  getSession: async () => ({ userId: session.userId, save: async () => {}, destroy: () => {} }),
+}));
 
 /**
  * One test per defect found in the November 2026 evaluation, so each stays fixed.
@@ -50,10 +53,7 @@ beforeAll(async () => {
   ({ db, close } = await createTestDb());
   club = await makeClub(db, "Regression Club", "RGC");
   await makeUser(db, "asker", { person: { firstName: "Ana", lastName: "Asker" } });
-  await makeUser(db, "conn", {
-    person: { firstName: "Cory", lastName: "Connector" },
-    user: { phoneE164: "+12035550171", phoneVerifiedAt: new Date() },
-  });
+  await makeUser(db, "conn", { person: { firstName: "Cory", lastName: "Connector" } });
   await makeFriends(db, "asker", "conn");
   await makeMember(db, "conn", club.id, { title: "Analyst" });
 });
@@ -65,7 +65,7 @@ async function freshSearch() {
   return search.search_id;
 }
 const ask = (searchId: string, message = "hi") =>
-  createIntro(db, { requesterNetid: "asker", searchId, connectorNetid: "conn", message, channel: "bot" });
+  createIntro(db, { requesterNetid: "asker", searchId, connectorNetid: "conn", message, channel: "app" });
 async function clearIntros() {
   await db.delete(intros);
 }
@@ -79,11 +79,10 @@ describe("a saved search does not outlive the connector's choices", () => {
   test.each([
     ["turned off 'suggest me as a connector'", { allow: false }, { allow: true }],
     ["hid themselves", { visibility: "hidden" as const }, { visibility: "listed" as const }],
-  ])("after the connector %s, an old search can no longer draft, create or send, and their phone is withheld", async (_n, off, on) => {
+  ])("after the connector %s, an old search can no longer draft, create or send", async (_n, off, on) => {
     await clearIntros();
     const searchId = await freshSearch();
     const existing = await ask(searchId);
-    expect(await connectorPhoneForRequester(db, existing.id, "asker")).toBe("+12035550171");
     await setConnector(off);
     try {
       await expect(ask(searchId, "again")).rejects.toMatchObject({ code: "connector_not_in_search" });
@@ -91,7 +90,6 @@ describe("a saved search does not outlive the connector's choices", () => {
         code: "connector_not_in_search",
       });
       await expect(introAction(db, existing.id, "asker", "mark_sent")).rejects.toMatchObject({ code: "connector_not_in_search" });
-      expect(await connectorPhoneForRequester(db, existing.id, "asker")).toBeNull();
       const [row] = await db.select().from(intros).where(eq(intros.id, existing.id));
       expect(row.status).toBe("drafted");
     } finally {
@@ -124,7 +122,7 @@ describe("intros: duplicates and concurrent transitions", () => {
     await expect(ask(searchId, "draft three")).rejects.toMatchObject({ code: "invalid_state" });
 
     // Once answered, asking again later is allowed.
-    await respondToIntro(db, second.id, "conn", "accept", undefined, { notify: false });
+    await respondToIntro(db, second.id, "conn", "accept");
     expect((await ask(searchId, "follow-up")).status).toBe("drafted");
   });
 
@@ -133,7 +131,7 @@ describe("intros: duplicates and concurrent transitions", () => {
     const intro = await ask(await freshSearch());
     await introAction(db, intro.id, "asker", "mark_sent");
     await introAction(db, intro.id, "asker", "cancel");
-    await expect(respondToIntro(db, intro.id, "conn", "accept", undefined, { notify: false })).rejects.toMatchObject({
+    await expect(respondToIntro(db, intro.id, "conn", "accept")).rejects.toMatchObject({
       code: "invalid_state",
     });
 
@@ -141,8 +139,8 @@ describe("intros: duplicates and concurrent transitions", () => {
     const other = await ask(await freshSearch());
     await introAction(db, other.id, "asker", "mark_sent");
     const answers = await Promise.allSettled([
-      respondToIntro(db, other.id, "conn", "accept", undefined, { notify: false }),
-      respondToIntro(db, other.id, "conn", "decline", undefined, { notify: false }),
+      respondToIntro(db, other.id, "conn", "accept"),
+      respondToIntro(db, other.id, "conn", "decline"),
     ]);
     expect(answers.filter((a) => a.status === "fulfilled")).toHaveLength(1);
     await expect(introAction(db, other.id, "asker", "cancel")).rejects.toMatchObject({ code: "invalid_state" });
@@ -169,12 +167,14 @@ describe("memberships", () => {
 
 describe("requests and logs", () => {
   test("a path id that is not a UUID is a 404, not a failed query", async () => {
-    const req = new Request("http://localhost:3000/api/bot/intros/abc/sent", {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: "Bearer test-bot-secret" },
-      body: JSON.stringify({ phone: "+12035550171" }),
+    session.userId = (await currentUser(db, "asker")).user.id;
+    const req = new Request("http://localhost:3000/api/intros/abc", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "mark_sent" }),
     });
-    const res = await botIntroSent.POST(req, { params: Promise.resolve({ id: "abc" }) });
+    const res = await introRoute.PATCH(req, { params: Promise.resolve({ id: "abc" }) });
+    session.userId = undefined;
     expect(res.status).toBe(404);
     expect((await res.json()).error.code).toBe("not_found");
   });
@@ -200,9 +200,9 @@ describe("requests and logs", () => {
   test("production refuses the example secrets and a non-https APP_URL", () => {
     vi.stubEnv("NODE_ENV", "production");
     try {
-      vi.stubEnv("BOT_API_SECRET", "dev-bot-secret");
-      expect(() => env()).toThrow(/BOT_API_SECRET is still the example value/);
-      vi.stubEnv("BOT_API_SECRET", "a-long-random-bot-secret");
+      vi.stubEnv("CRON_SECRET", "dev-cron-secret");
+      expect(() => env()).toThrow(/CRON_SECRET is still the example value/);
+      vi.stubEnv("CRON_SECRET", "a-long-random-cron-secret");
       vi.stubEnv("APP_URL", "http://nepo.example.com");
       expect(() => env()).toThrow(/APP_URL must be the https origin/);
       vi.stubEnv("APP_URL", "https://nepo.example.com");
@@ -244,39 +244,13 @@ describe("state shared across server instances", () => {
   test("the rate limit is counted in the database, with only a hash of the key stored", async () => {
     await resetRateLimits(db);
     const t0 = 10_000_000;
-    for (let i = 0; i < 3; i++) await rateLimit(db, "link-phone:+12035550171", 3, 1000, t0 + i);
-    await expect(rateLimit(db, "link-phone:+12035550171", 3, 1000, t0 + 500)).rejects.toMatchObject({ code: "rate_limited" });
+    for (let i = 0; i < 3; i++) await rateLimit(db, "search:+12035550171", 3, 1000, t0 + i);
+    await expect(rateLimit(db, "search:+12035550171", 3, 1000, t0 + 500)).rejects.toMatchObject({ code: "rate_limited" });
     // Another key is unaffected, and the first one recovers once the window has fully passed.
-    await expect(rateLimit(db, "link-phone:+12035550172", 3, 1000, t0 + 500)).resolves.toBeUndefined();
-    await expect(rateLimit(db, "link-phone:+12035550171", 3, 1000, t0 + 2500)).resolves.toBeUndefined();
+    await expect(rateLimit(db, "search:+12035550172", 3, 1000, t0 + 500)).resolves.toBeUndefined();
+    await expect(rateLimit(db, "search:+12035550171", 3, 1000, t0 + 2500)).resolves.toBeUndefined();
     expect(JSON.stringify(await db.select().from(rateLimits))).not.toContain("5550171");
     await resetRateLimits(db);
-  });
-
-  test("bot state: saved and read back per phone, forgotten on null, on unlink and after the TTL; claims succeed once", async () => {
-    const phone = "+1 (203) 555-0171";
-    expect(await getBotState(db, phone)).toBeNull();
-    await putBotState(db, phone, { session: { turn: 2 }, asks: [{ introId: "i1" }] });
-    expect(await getBotState(db, "+12035550171")).toEqual({ session: { turn: 2 }, asks: [{ introId: "i1" }] });
-    await putBotState(db, phone, { session: { turn: 3 } });
-    expect(await getBotState(db, phone)).toEqual({ session: { turn: 3 } });
-
-    await db.update(botState).set({ updatedAt: new Date(Date.now() - BOT_STATE_TTL_MS - 1000) });
-    expect(await getBotState(db, phone)).toBeNull();
-    await sweepEphemeral(db);
-    expect(await db.select().from(botState)).toHaveLength(0);
-
-    await putBotState(db, phone, { session: { turn: 1 } });
-    await unlinkPhone(db, (await currentUser(db, "conn")).user.id);
-    expect(await getBotState(db, phone)).toBeNull();
-    await db.update(users).set({ phoneE164: "+12035550171", phoneVerifiedAt: new Date() }).where(eq(users.netid, "conn"));
-    await putBotState(db, phone, { a: 1 });
-    await putBotState(db, phone, null);
-    expect(await getBotState(db, phone)).toBeNull();
-
-    expect([await claimOnce(db, "sendblue:m1"), await claimOnce(db, "sendblue:m1"), await claimOnce(db, "sendblue:m2")]).toEqual([true, false, true]);
-    await releaseClaim(db, "sendblue:m1");
-    expect(await claimOnce(db, "sendblue:m1")).toBe(true);
   });
 });
 

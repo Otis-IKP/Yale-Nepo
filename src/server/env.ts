@@ -26,8 +26,6 @@ const schema = z.object({
   ANTHROPIC_API_KEY: optionalString,
   CLAUDE_MODEL: z.string().default("claude-opus-5-5"),
   CLAUDE_MODEL_FAST: optionalString,
-  BOT_API_SECRET: optionalString,
-  BOT_PHONE_DISPLAY: z.string().default("+1 645 243 7121"),
   ADMIN_NETIDS: z
     .string()
     .default("")
@@ -39,7 +37,6 @@ const schema = z.object({
     ),
   CRON_SECRET: optionalString,
   WEBSITE_ORIGIN: optionalString,
-  BOT_WEBHOOK_URL: optionalString,
   MOCK_EXTERNAL: flag,
   DEV_LOGIN_ENABLED: flag,
   /** Set to switch on demo sign-in (seeded demo accounts only). Works in production, unlike dev login. */
@@ -53,15 +50,13 @@ const schema = z.object({
 /** Values from .env.example and the docs. Fine locally, never acceptable on a public deployment. */
 const EXAMPLE_SECRETS = new Set([
   "change-me-change-me-change-me-change-me",
-  "dev-bot-secret",
   "dev-cron-secret",
-  "e2e-bot-secret",
   "e2e-cron-secret",
 ]);
 
 /**
  * A production deployment must not run on the example configuration: anyone
- * who has read this repository would know the session, bot and cron secrets.
+ * who has read this repository would know the session and cron secrets.
  * Checked when NODE_ENV=production, except while `next build` collects pages.
  */
 function assertProductionConfig(e: z.infer<typeof schema>): void {
@@ -69,7 +64,6 @@ function assertProductionConfig(e: z.infer<typeof schema>): void {
   const problems: string[] = [];
   const secrets = [
     ["SESSION_SECRET", e.SESSION_SECRET, 32],
-    ["BOT_API_SECRET", e.BOT_API_SECRET, 12],
     ["CRON_SECRET", e.CRON_SECRET, 12],
   ] as const;
   for (const [name, value, min] of secrets) {
