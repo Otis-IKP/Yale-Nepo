@@ -4,7 +4,7 @@ import type { Db } from "@/server/db/client";
 import { listClubMembers, listClubs } from "@/server/clubs/service";
 import { resolveClub } from "@/server/clubs/resolve";
 import { clubs, jobs, memberships, people, summerExperiences } from "@/server/db/schema";
-import { employerKey, syncEmployers, importSummerExperiences, parseCsv, peerListRows, type DirectoryByEmail } from "@/server/experiences/summer";
+import { employerFingerprint, employerKey, syncEmployers, importSummerExperiences, parseCsv, peerListRows, type DirectoryByEmail } from "@/server/experiences/summer";
 import { createIntro, draftIntro } from "@/server/intros/service";
 import { createSelfReport, listMyMemberships } from "@/server/memberships/service";
 import { searchPaths } from "@/server/paths/service";
@@ -96,8 +96,15 @@ describe("summer peer list", () => {
     expect(employerKey("The Smith, Jones & Co.")).toBe(employerKey("smith jones and co"));
     // "N/A" typed into the employer box is not a company.
     await db.insert(summerExperiences).values({ netid: "ai1", summerYear: 2025, employer: "N/A", source: "test" });
-    await syncEmployers(db, new Map([[employerKey("Smith, Jones and Co."), "Law firm in New Haven."]]));
+    // Neither is an entry that names a person, when it is on the hidden list (kept as fingerprints).
+    await db.insert(summerExperiences).values({ netid: "ai1", summerYear: 2025, employer: "Professor Pat Example", source: "test" });
+    await syncEmployers(
+      db,
+      new Map([[employerKey("Smith, Jones and Co."), "Law firm in New Haven."]]),
+      new Set([employerFingerprint("professor pat example")]),
+    );
     expect(await db.select().from(clubs).where(eq(clubs.name, "N/A"))).toHaveLength(0);
+    expect(await db.select().from(clubs).where(eq(clubs.name, "Professor Pat Example"))).toHaveLength(0);
     // A description from the employers file lands on the company, however its name was spelled.
     expect((await db.select().from(clubs).where(eq(clubs.name, "Smith, Jones & Co")))[0].description).toBe("Law firm in New Haven.");
     await db.delete(summerExperiences).where(eq(summerExperiences.source, "test"));

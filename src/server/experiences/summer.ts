@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -258,9 +259,29 @@ export function employerDescriptions(): Map<string, string> {
   return out;
 }
 
+/** How an employer is named in scripts/data/hidden-employers.json: a hash of its key, never the name. */
+export function employerFingerprint(name: string): string {
+  return createHash("sha256").update(employerKey(name)).digest("hex");
+}
+
+/**
+ * Employers that must never become a company: entries where the student typed a person's name (a
+ * professor or supervisor) instead of an organisation. The repository is public, so the file holds
+ * fingerprints, not the names.
+ */
+export function hiddenEmployers(): Set<string> {
+  try {
+    const file = path.join(process.cwd(), "scripts/data/hidden-employers.json");
+    return new Set(JSON.parse(fs.readFileSync(file, "utf8")) as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
 export async function syncEmployers(
   db: Db,
   descriptions: Map<string, string> = employerDescriptions(),
+  hidden: Set<string> = hiddenEmployers(),
 ): Promise<{ employers: number; memberships: number }> {
   const rows = await db
     .select({ e: summerExperiences })
@@ -273,7 +294,7 @@ export async function syncEmployers(
   const groups = new Map<string, Group>();
   for (const { e } of rows) {
     const key = employerKey(e.employer);
-    if (!key || NOT_AN_EMPLOYER.has(key)) continue;
+    if (!key || NOT_AN_EMPLOYER.has(key) || hidden.has(employerFingerprint(e.employer))) continue;
     const g: Group = groups.get(key) ?? { spellings: new Map(), rows: [] };
     g.spellings.set(e.employer, (g.spellings.get(e.employer) ?? 0) + 1);
     g.rows.push(e);

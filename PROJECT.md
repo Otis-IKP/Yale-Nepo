@@ -210,6 +210,10 @@ and small:
   does. The lines live in `scripts/data/employers.json` (written once from a web search of each name)
   and `syncEmployers` copies them onto the companies. An employer that could not be identified, or that
   names a private person, has no line.
+- People are not companies. Some students typed a professor's or supervisor's name as their employer.
+  Those entries are listed in `scripts/data/hidden-employers.json` and `syncEmployers` skips them, so they
+  get no page and no internship links. The repository is public, so the file holds a SHA-256 fingerprint
+  of each employer key (`employerFingerprint`), never the name.
 - Clubs stay clubs. Resolving a typed or LinkedIn club name only matches `kind = 'club'`; only a path
   search matches both. The Clubs screen has a separate Companies list, nobody can add themselves to an
   employer, and summer work does not appear under "My clubs".
@@ -451,8 +455,6 @@ tests/                   app tests (Vitest, in-memory Postgres, no network) and 
   NetID step needs a working `YALIES_API_KEY` in Vercel.
 - **The website still says "Sign in with Yale"** on its buttons, from when sign-in was Yale CAS. The link
   goes to the email sign-in page.
-- **Some companies are a person's name.** Around 25 students typed a professor or supervisor as their
-  employer, and each became a company page. They have no description; they should probably be hidden.
 - **People outside the Yale College directory cannot sign in**, because their NetID cannot be confirmed.
 - **The cron runs once a day** on the current Vercel plan, so jobs that are not picked up right after
   their request can wait until 09:00 UTC.
