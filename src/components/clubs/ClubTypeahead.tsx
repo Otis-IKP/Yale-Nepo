@@ -104,8 +104,8 @@ export function ClubTypeahead({
       <div className="relative">
         <Search
           className={cn(
-            "pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground",
-            large ? "size-5" : "size-4",
+            "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
+            large ? "left-0 size-5" : "left-3.5 size-4",
           )}
           aria-hidden
         />
@@ -125,7 +125,7 @@ export function ClubTypeahead({
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="search"
-          className={cn("pr-9", large ? "h-14 rounded-2xl pl-11 text-lg" : "h-11 rounded-xl pl-9")}
+          className={cn("pr-9", large ? "h-16 rounded-none border-0 border-b-2 border-foreground bg-transparent pl-8 font-display text-[26px] tracking-[-0.02em] focus-visible:border-brand focus-visible:ring-0 lg:text-[30px]" : "h-12 pl-10")}
         />
         {loading ? (
           <LoaderCircle
@@ -135,7 +135,7 @@ export function ClubTypeahead({
         ) : null}
       </div>
 
-      <ul id={listId} role="listbox" aria-label="Clubs" className={cn("mt-2 divide-y rounded-2xl border", results.length === 0 && !showCreate && "hidden")}>
+      <ul id={listId} role="listbox" aria-label="Clubs" className={cn("mt-3 divide-y overflow-hidden rounded-2xl border bg-background", results.length === 0 && !showCreate && "hidden")}>
         {results.map((club) => (
           <li key={club.id} role="option" aria-selected={false}>
             <button
@@ -144,7 +144,7 @@ export function ClubTypeahead({
               className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{club.name}</span>
+                <span className="block truncate font-semibold">{club.name}</span>
                 <span className="block truncate text-sm text-muted-foreground">
                   {club.kind === "employer"
                     ? `Summer work · ${club.member_count ?? 0} Yale ${club.member_count === 1 ? "student" : "students"}`

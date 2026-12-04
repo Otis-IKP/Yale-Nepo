@@ -25,34 +25,40 @@ export default async function MePage() {
   const meta = personMeta(profile.user);
 
   return (
-    <Page title="Me">
-      <div className="flex items-center gap-3">
-        <PersonAvatar person={profile.user} />
+    <Page>
+      <header className="flex items-center gap-4">
+        <PersonAvatar person={profile.user} className="size-16 data-[size=lg]:size-16" />
         <div className="min-w-0">
-          <div className="truncate text-lg font-semibold">{profile.user.name}</div>
-          <div className="truncate text-sm text-muted-foreground">
+          <h1 className="truncate font-display text-[2.25rem] leading-none font-semibold tracking-[-0.04em] lg:text-[2.75rem]">
+            {profile.user.name}
+          </h1>
+          <p className="mt-1.5 truncate text-[15px] text-muted-foreground">
             {[meta, profile.netid].filter(Boolean).join(" · ")}
-          </div>
+          </p>
         </div>
-      </div>
+      </header>
 
       {!profile.onboarding_done ? (
         <Link
           href="/onboarding"
-          className="mt-4 flex min-h-14 items-center gap-2 rounded-2xl bg-muted px-4 py-3 font-medium"
+          className="mt-6 flex min-h-14 max-w-xl items-center gap-2 rounded-2xl bg-band px-5 py-3 font-semibold"
         >
           <span className="flex-1">Finish setting up: clubs and friends</span>
           <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
         </Link>
       ) : null}
 
+      <div className="grid gap-x-14 lg:grid-cols-2">
+        <div className="min-w-0">
       <SectionTitle>Name</SectionTitle>
-      <ProfileForm
-        preferredName={profile.preferred_name}
-        firstName={profile.first_name}
-        lastName={profile.last_name}
-        needsName={profile.needs_name}
-      />
+      <div className="mt-4">
+        <ProfileForm
+          preferredName={profile.preferred_name}
+          firstName={profile.first_name}
+          lastName={profile.last_name}
+          needsName={profile.needs_name}
+        />
+      </div>
 
       <LinkedinAndClubs
         linkedin={linkedin}
@@ -60,7 +66,7 @@ export default async function MePage() {
         linkedinHeading={
           <>
             <SectionTitle>LinkedIn</SectionTitle>
-            <p className="mb-2 text-sm text-muted-foreground">
+            <p className="mt-3 mb-3 text-sm text-muted-foreground">
               NEPO reads the clubs on your public profile. It never signs in to LinkedIn.
             </p>
           </>
@@ -68,13 +74,15 @@ export default async function MePage() {
         clubsHeading={<SectionTitle>My clubs</SectionTitle>}
       />
 
+        </div>
+        <div className="min-w-0">
       <SectionTitle>Settings</SectionTitle>
       <SettingsToggles initial={profile.settings} />
 
       {profile.is_admin ? (
         <>
           <SectionTitle>Admin</SectionTitle>
-          <Link href="/admin" className="flex min-h-14 items-center gap-2 rounded-2xl border px-4 py-3 font-medium">
+          <Link href="/admin" className="flex min-h-14 items-center gap-2 border-b font-semibold hover:text-brand">
             <span className="flex-1">Jobs, club review and roster names</span>
             <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
           </Link>
@@ -82,7 +90,7 @@ export default async function MePage() {
       ) : null}
 
       <SectionTitle>Account</SectionTitle>
-      <div className="space-y-3">
+      <div className="mt-4 space-y-3">
         <form action="/api/auth/logout" method="post">
           <Button type="submit" size="tap" variant="outline" className="w-full">
             Sign out
@@ -90,10 +98,12 @@ export default async function MePage() {
         </form>
         <DeleteAccount />
         <p className="text-center text-sm text-muted-foreground">
-          <Link href="/privacy" className="underline underline-offset-4">
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
             What NEPO knows about you
           </Link>
         </p>
+      </div>
+        </div>
       </div>
     </Page>
   );

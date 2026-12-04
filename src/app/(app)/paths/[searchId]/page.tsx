@@ -27,16 +27,17 @@ export default async function PathsPage({ params }: { params: Promise<{ searchId
     <Page
       title={`${search.club.kind === "employer" ? "Who you know at" : "Your way into"} ${search.club.short_name ?? search.club.name}`}
       back="/"
-      subtitle={
-        <>
-          <Link href={`/clubs/${search.club.slug}`} className="underline underline-offset-4">
-            {search.club.name}
-          </Link>
-          {n > 0 ? ` · ${n} ${n === 1 ? "person" : "people"} who can help, best first` : null}
-        </>
+      backLabel="New search"
+      kicker={
+        <Link href={`/clubs/${search.club.slug}`} className="underline-offset-4 hover:text-foreground hover:underline">
+          {search.club.name}
+        </Link>
       }
+      subtitle={n > 0 ? `${n} ${n === 1 ? "person" : "people"} who can help, best first.` : null}
     >
-      <PathResults initial={search} />
+      <div className="max-w-3xl">
+        <PathResults initial={search} />
+      </div>
     </Page>
   );
 }

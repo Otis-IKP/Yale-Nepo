@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO app · Clubs · Paper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111;text-decoration:none}a:hover{color:#D2440C}
+input::placeholder{color:#9C9C95}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: #111111; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 1 1 200px; max-width: 232px; box-sizing: border-box; padding: 28px 24px; border-right: 1px solid #E7E7E3; display: flex; flex-direction: column; gap: 40px">
+<a href="B-Landing.dc.html" style="font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.03em; display: flex; align-items: center; gap: 5px">nepo<span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C; display: inline-block"></span></a>
+<nav aria-label="App" style="display: grid; gap: 2px; font-size: 16px">
+<a href="B-App-Home.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Home</a>
+<a href="B-App-Friends.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Friends</a>
+<a href="B-App-Clubs.dc.html" aria-current="page" style="height: 40px; display: flex; align-items: center; gap: 10px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C"></span>Clubs</a>
+<a href="B-App-Intros.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Intros<span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #D2440C">1</span></a>
+<a href="B-App-Me.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Me</a>
+</nav>
+<p style="margin: auto 0 0; font-size: 14px; line-height: 1.4"><strong style="font-weight: 600">Maya Chen</strong><br><span style="color: #6B6B6B">Berkeley ’28</span></p>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: clamp(28px, 4.5vw, 64px) clamp(16px, 4vw, 64px)">
+<div style="max-width: 980px">
+<div style="display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px">
+<h1 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 52px; line-height: 0.98; letter-spacing: -0.04em">Clubs</h1>
+<label style="flex: 0 1 360px; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search clubs</span><input type="search" placeholder="Search clubs" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 16px; border: 1px solid #D3D3CD; border-radius: 999px; font: inherit; font-size: 15px; background: #FFFFFF; color: #111111"></label>
+</div>
+<nav aria-label="Categories" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="9">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-size: 14px; cursor: pointer">{{c.label}}</button>
+</sc-for>
+</nav>
+
+<sc-if value="{{showMine}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0 0 10px; font-size: 15px; font-weight: 600">Your clubs</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px">
+<a href="B-App-Club.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #F5F5F2"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">the Dramat</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 8px; border-radius: 999px; color: #1E7A46; background: #EAF5EE">Verified</span></a>
+<a href="B-App-Club.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #F5F5F2"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">Dwight Hall</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 8px; border-radius: 999px; color: #5C5C5C; background: #EAEAE5">Self-reported</span></a>
+</div>
+</sc-if>
+
+<h2 style="margin: 0 0 4px; font-size: 15px; font-weight: 600">{{listTitle}}</h2>
+<ul style="list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid #111111">
+<sc-for list="{{clubs}}" as="c" hint-placeholder-count="8">
+<li><a href="B-App-Club.dc.html" style="display: flex; align-items: center; gap: 20px; padding: 16px 0; border-bottom: 1px solid #E7E7E3">
+<span style="flex: 0 0 120px; font-family: 'JetBrains Mono', monospace; font-size: 13px">{{c.short}}</span>
+<span style="flex: 1; min-width: 0"><strong style="display: block; font-size: 16px; font-weight: 600">{{c.name}}</strong><span style="font-size: 14px; color: #6B6B6B">{{c.desc}}</span></span>
+<span style="flex: 0 0 auto; font-size: 13px; color: #6B6B6B">{{c.cat}}</span>
+<span aria-hidden="true" style="color: #9C9C95">→</span>
+</a></li>
+</sc-for>
+</ul>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1150}}'>
+const CL_CLUBS = [
+  ['YSIG', 'Yale Student Investment Group', 'Student-run investment group managing a real portfolio and teaching fundamental analysis.', 'Finance'],
+  ['YUCG', 'Yale Undergraduate Consulting Group', 'Undergraduate consulting group working with companies and nonprofits.', 'Consulting'],
+  ['YES', 'Yale Entrepreneurial Society', 'Community for student founders and builders.', 'Tech'],
+  ['y/cs', 'Yale Computer Society', 'Students building software for the Yale community.', 'Tech'],
+  ['YDN', 'Yale Daily News', 'The oldest college daily newspaper in the United States.', 'Publication'],
+  ['YPU', 'Yale Political Union', 'Debating society of political parties across the spectrum.', 'Politics'],
+  ['YCC', 'Yale College Council', 'Undergraduate student government.', 'Politics'],
+  ['Glee Club', 'Yale Glee Club', 'Yale’s principal undergraduate mixed chorus.', 'Arts'],
+  ['Whiffenpoofs', 'The Yale Whiffenpoofs', 'The oldest collegiate a cappella group.', 'Arts'],
+  ['TEDxYale', 'TEDxYale', 'Independently organised TED event at Yale.', 'Other']
+];
+const CL_CATS = ['All', 'Arts', 'Consulting', 'Cultural', 'Finance', 'Politics', 'Publication', 'Service', 'Tech', 'Other'];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: 'All' };
+  }
+  renderVals() {
+    const cat = this.state.cat;
+    const list = CL_CLUBS.filter((c) => cat === 'All' || c[3] === cat);
+    return {
+      cats: CL_CATS.map((c) => ({ label: c, on: c === cat, bg: c === cat ? '#111111' : '#FFFFFF', fg: c === cat ? '#FFFFFF' : '#111111', bd: c === cat ? '#111111' : '#D3D3CD', pick: () => this.setState({ cat: c }) })),
+      showMine: cat === 'All',
+      listTitle: cat === 'All' ? 'All clubs' : cat,
+      clubs: list.length ? list.map(([short, name, desc, c]) => ({ short, name, desc, cat: c })) : [{ short: '—', name: 'No clubs match', desc: 'Try another category, or search by name.', cat: '' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

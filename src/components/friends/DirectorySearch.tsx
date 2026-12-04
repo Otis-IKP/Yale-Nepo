@@ -57,7 +57,7 @@ export function DirectorySearch({
   return (
     <div>
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input
           type="search"
           aria-label="Search the Yale directory by name"
@@ -69,7 +69,7 @@ export function DirectorySearch({
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="search"
-          className="h-11 rounded-xl pr-9 pl-9"
+          className="pr-9 pl-10"
         />
         {loading ? (
           <LoaderCircle className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" aria-label="Searching" />
@@ -83,7 +83,7 @@ export function DirectorySearch({
       ) : null}
 
       {active && results.length > 0 ? (
-        <ul className="mt-2 divide-y">
+        <ul className="mt-3 divide-y border-y border-t-foreground">
           {results.map((r) => (
             <li key={r.person.netid}>
               <PersonRow
@@ -101,7 +101,7 @@ export function DirectorySearch({
                 }
               />
               {invites[r.person.netid] ? (
-                <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-muted px-3 py-2 text-sm">
+                <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-band px-4 py-3 text-sm">
                   <span className="min-w-0 flex-1">
                     {r.person.first_name} isn&apos;t on NEPO yet. Send them your invite link so they can accept.
                   </span>

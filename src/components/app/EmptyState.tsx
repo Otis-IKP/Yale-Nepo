@@ -15,9 +15,9 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center gap-2 rounded-2xl border border-dashed px-6 py-10 text-center", className)}>
+    <div className={cn("flex flex-col items-center gap-2 rounded-2xl bg-band px-6 py-10 text-center", className)}>
       {icon ? <div className="text-muted-foreground [&_svg]:size-7">{icon}</div> : null}
-      <div className="font-medium">{title}</div>
+      <div className="font-display text-lg font-semibold tracking-tight">{title}</div>
       {children ? <p className="max-w-xs text-sm text-muted-foreground">{children}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

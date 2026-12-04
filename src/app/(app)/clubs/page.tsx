@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { EmptyState } from "@/components/app/EmptyState";
 import { Page } from "@/components/app/Page";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
 
   return (
     <Page title={employers ? "Companies" : "Clubs"}>
-      <nav aria-label="Clubs or companies" className="mb-3 grid grid-cols-2 gap-2">
+      <nav aria-label="Clubs or companies" className="mb-5 flex h-11 gap-6 border-b border-foreground">
         {[
           { label: "Clubs", to: "/clubs", on: !employers },
           { label: "Companies", to: "/clubs?kind=employer", on: employers },
@@ -40,8 +40,10 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
             href={t.to}
             aria-current={t.on ? "page" : undefined}
             className={cn(
-              "flex h-11 items-center justify-center rounded-xl border text-sm font-medium",
-              t.on ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
+              "relative flex h-full items-center text-[15px] font-semibold focus-visible:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+              t.on
+                ? "text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-brand"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {t.label}
@@ -53,10 +55,10 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
           Places Yale students spent a summer, from the career office&apos;s peer list. Open one to see who was there.
         </p>
       ) : null}
-      <form action="/clubs" role="search" className="flex gap-2">
+      <form action="/clubs" role="search" className="flex max-w-xl gap-2">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input type="search" name="q" defaultValue={q ?? ""} aria-label={`Search ${noun}`} placeholder={`Search ${noun}`} className="h-11 rounded-xl pl-9" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input type="search" name="q" defaultValue={q ?? ""} aria-label={`Search ${noun}`} placeholder={`Search ${noun}`} className="rounded-full pl-10" />
         </div>
         {category ? <input type="hidden" name="category" value={category} /> : null}
         {employers ? <input type="hidden" name="kind" value="employer" /> : null}
@@ -65,7 +67,7 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
         </Button>
       </form>
 
-      <nav aria-label="Categories" className={cn("-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1", employers && "hidden")}>
+      <nav aria-label="Categories" className={cn("-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0", employers && "hidden")}>
         {[undefined, ...CLUB_CATEGORIES].map((cat) => {
           const active = cat === category;
           return (
@@ -74,8 +76,8 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
               href={href(cat)}
               aria-current={active ? "true" : undefined}
               className={cn(
-                "flex h-11 shrink-0 items-center rounded-full border px-4 text-sm font-medium capitalize",
-                active ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
+                "flex h-10 shrink-0 items-center rounded-full border px-4 text-sm capitalize",
+                active ? "border-foreground bg-foreground text-background" : "border-input text-foreground hover:bg-band",
               )}
             >
               {cat ?? "All"}
@@ -86,21 +88,21 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
 
       {clubs.length === 0 ? (
         employers ? (
-          <EmptyState title="No companies match" className="mt-4" action={<Link href="/clubs?kind=employer" className="font-medium text-primary underline underline-offset-4">Show all companies</Link>}>
+          <EmptyState title="No companies match" className="mt-4" action={<Link href="/clubs?kind=employer" className="font-medium underline underline-offset-4 hover:text-brand">Show all companies</Link>}>
             Only places on the career office&apos;s summer peer list appear here. Try a shorter name.
           </EmptyState>
         ) : (
-          <EmptyState title="No clubs match" className="mt-4" action={<Link href="/clubs" className="font-medium text-primary underline underline-offset-4">Show all clubs</Link>}>
+          <EmptyState title="No clubs match" className="mt-4" action={<Link href="/clubs" className="font-medium underline underline-offset-4 hover:text-brand">Show all clubs</Link>}>
             Try the full name or initials. If you&apos;re in a club that isn&apos;t listed, add it from Me and it will show up here.
           </EmptyState>
         )
       ) : (
-        <ul className="mt-4 divide-y rounded-2xl border">
+        <ul className="mt-6 divide-y border-y border-t-foreground">
           {clubs.map((c) => (
             <li key={c.id}>
-              <Link href={`/clubs/${c.slug}`} className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-muted">
+              <Link href={`/clubs/${c.slug}`} className="group flex min-h-16 items-center gap-3 py-3">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{c.name}</span>
+                  <span className="block truncate font-semibold group-hover:text-brand">{c.name}</span>
                   <span className="block truncate text-sm text-muted-foreground">
                     {employers
                       ? `${c.member_count} Yale ${c.member_count === 1 ? "student" : "students"}`
@@ -109,7 +111,7 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
                           .join(" · ")}
                   </span>
                 </span>
-                <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </Link>
             </li>
           ))}

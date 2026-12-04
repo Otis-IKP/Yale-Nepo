@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO app · Intros · Paper · phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #111111; font-family: 'Inter', system-ui, sans-serif">
+<div style="padding: 20px 20px 100px">
+<h1 style="margin: 32px 0 20px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 42px; line-height: 0.98; letter-spacing: -0.04em">Intros</h1>
+<div role="tablist" aria-label="Intros" style="display: flex; gap: 24px; border-bottom: 1px solid #111111">
+<button type="button" role="tab" aria-selected="{{onSent}}" onClick="{{showSent}}" style="height: 44px; padding: 0; border: 0; border-bottom: 3px solid {{sentLine}}; margin-bottom: -1px; background: transparent; color: {{sentFg}}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">You asked 3</button>
+<button type="button" role="tab" aria-selected="{{onRecv}}" onClick="{{showRecv}}" style="height: 44px; padding: 0; border: 0; border-bottom: 3px solid {{recvLine}}; margin-bottom: -1px; background: transparent; color: {{recvFg}}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Asked of you <span style="color: #D2440C">1</span></button>
+</div>
+
+<sc-if value="{{onSent}}" hint-placeholder-val="{{ true }}">
+<ul style="list-style: none; margin: 0; padding: 0">
+<li style="padding: 18px 0; border-bottom: 1px solid #E7E7E3">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px"><strong style="font-size: 16px; font-weight: 600">Jordan Lee <span style="font-weight: 400; color: #6B6B6B">for YSIG</span></strong><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #1E7A46; background: #EAF5EE">Accepted</span></div>
+<p style="margin: 0 0 12px; font-size: 14px; color: #4F4F4F">Said yes today. Jordan will make the intro.</p>
+<button type="button" onClick="{{noop}}" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #D3D3CD; background: #FFFFFF; color: #111111; font: inherit; font-size: 14px">Mark as done</button>
+</li>
+<li style="padding: 18px 0; border-bottom: 1px solid #E7E7E3">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px"><strong style="font-size: 16px; font-weight: 600">Priya Kapoor <span style="font-weight: 400; color: #6B6B6B">for YPU</span></strong><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #111111; background: #EFEFEC">Waiting</span></div>
+<p style="margin: 0 0 12px; font-size: 14px; color: #4F4F4F">In Priya’s NEPO inbox since yesterday.</p>
+<button type="button" onClick="{{noop}}" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #D3D3CD; background: #FFFFFF; color: #111111; font: inherit; font-size: 14px">Cancel ask</button>
+</li>
+<li style="padding: 18px 0; border-bottom: 1px solid #E7E7E3">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px"><strong style="font-size: 16px; font-weight: 600">Ana Morales <span style="font-weight: 400; color: #6B6B6B">for YDN</span></strong><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #5C5C5C; background: #EFEFEC">Not right now</span></div>
+<p style="margin: 0; font-size: 14px; color: #4F4F4F">NEPO won’t suggest Ana for YDN for 30 days.</p>
+</li>
+</ul>
+<p style="margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #6B6B6B">Answers appear here next time you open NEPO. Nobody gets notified.</p>
+</sc-if>
+
+<sc-if value="{{onRecv}}" hint-placeholder-val="{{ false }}">
+<div style="padding-top: 20px">
+<p style="margin: 0 0 2px; font-size: 17px; line-height: 1.4"><strong style="font-weight: 600">Ben Okafor</strong> wants an intro to the Dramat.</p>
+<p style="margin: 0 0 14px; font-size: 13px; color: #6B6B6B">Saybrook ’27 · your friend · 2 hours ago</p>
+<p style="margin: 0 0 18px; padding: 16px; background: #F5F5F2; border-radius: 16px; font-size: 15px; line-height: 1.55">Hi Maya! I’d love to audition for the Dramat this spring. Could you introduce me to someone on the board, or tell me how it works? No worries if not.</p>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{accept}}" style="width: 100%; height: 52px; border: 0; border-radius: 999px; background: #111111; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 500; cursor: pointer">Accept</button>
+<button type="button" onClick="{{decline}}" style="width: 100%; height: 52px; margin-top: 8px; border: 1px solid #D3D3CD; border-radius: 999px; background: #FFFFFF; color: #111111; font: inherit; font-size: 16px; cursor: pointer">Not right now</button>
+<p style="margin: 12px 0 0; font-size: 13px; color: #6B6B6B; text-align: center">No reason needed. Ben only sees “not right now”.</p>
+</sc-if>
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 15px; font-weight: 500; color: {{answerColor}}">{{answerText}}</p>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; padding-bottom: 22px; border-top: 1px solid #E7E7E3; background: #FFFFFF; display: flex; font-size: 13px">
+<a href="B-Phone-Home.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #6B6B6B">Home<span style="width: 5px; height: 5px"></span></a>
+<a href="B-Phone-Friends.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #6B6B6B">Friends<span style="width: 5px; height: 5px"></span></a>
+<a href="B-Phone-Clubs.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #6B6B6B">Clubs<span style="width: 5px; height: 5px"></span></a>
+<a href="B-Phone-Intros.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 600">Intros<span style="width: 5px; height: 5px; border-radius: 50%; background: #D2440C"></span></a>
+<a href="B-Phone-Me.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #6B6B6B">Me<span style="width: 5px; height: 5px"></span></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'sent', answer: null };
+  }
+  renderVals() {
+    const s = this.state;
+    const sent = s.tab === 'sent';
+    return {
+      onSent: sent, onRecv: !sent,
+      sentLine: sent ? '#D2440C' : 'transparent', sentFg: sent ? '#111111' : '#6B6B6B',
+      recvLine: !sent ? '#D2440C' : 'transparent', recvFg: !sent ? '#111111' : '#6B6B6B',
+      showSent: () => this.setState({ tab: 'sent' }), showRecv: () => this.setState({ tab: 'recv' }),
+      open: !s.answer, answered: !!s.answer,
+      answerText: s.answer === 'yes' ? 'Accepted. Ben will see it next time he opens NEPO.' : 'Declined. Ben will see “not right now”, and no reason.',
+      answerColor: s.answer === 'yes' ? '#1E7A46' : '#4F4F4F',
+      accept: () => this.setState({ answer: 'yes' }), decline: () => this.setState({ answer: 'no' }),
+      noop: () => {}
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,19 +1,23 @@
 ---
-import Wordmark from "../components/Wordmark.astro";
-import { appPrivacyUrl, loginUrl } from "../lib/config";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
+import Logo from "../components/Logo.astro";
+import { appPrivacyUrl, loginUrl } from "../lib/config";
 
 interface Props {
   title: string;
   description: string;
 }
 const { title, description } = Astro.props;
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Social preview image. It is not shown on the pages themselves.
 const ogImage = new URL("/images/yale-harkness.jpg", Astro.site);
 const nav = [
-  { href: "/", label: "Home" },
-  { href: "/how", label: "How it works" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#why", label: "Why this friend" },
+  { href: "/#privacy", label: "Privacy" },
 ];
 ---
 
@@ -26,7 +30,8 @@ const nav = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#00356b" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121211" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Yale NEPO" />
     <meta property="og:title" content={title} />
@@ -38,57 +43,70 @@ const nav = [
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="wrap header-row">
-        <a href="/" class="home-link" aria-label="Yale NEPO home"><Wordmark /></a>
-        <nav aria-label="Main">
-          <ul>
-            {
-              nav.map((item) => (
-                <li>
-                  <a href={item.href} aria-current={path === item.href ? "page" : undefined}>
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
-            {
-              loginUrl && (
-                <li>
-                  <a href={loginUrl} class="signin">
-                    Sign in
-                  </a>
-                </li>
-              )
-            }
-          </ul>
+    <header class="wrap site-header">
+      <a href="/" class="home" aria-label="NEPO home"><Logo /></a>
+      <nav aria-label="Main" class="nav-wide">
+        {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+        {
+          loginUrl ? (
+            <a href={loginUrl} class="pill">
+              Sign in with Yale
+            </a>
+          ) : (
+            <a href="/how" class="pill">
+              How it works, in detail
+            </a>
+          )
+        }
+      </nav>
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main" class="menu-panel">
+          {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+          <a href="/how">How it works, in detail</a>
+          {
+            loginUrl && (
+              <a href={loginUrl} class="pill">
+                Sign in with Yale
+              </a>
+            )
+          }
         </nav>
-      </div>
+      </details>
     </header>
 
     <main id="main">
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div class="wrap footer-grid">
-        <div>
-          <Wordmark size="md" />
-          <p class="foot-note">
-            A student project from the Yale Grokathon, November 2026. Not affiliated with or endorsed by Yale
-            University. Built on Grok.
-          </p>
-        </div>
-        <div class="foot-links">
+    <footer class="wrap site-footer">
+      <div class="foot-row">
+        <span><strong class="foot-brand">nepo</strong> · for Yale students</span>
+        <span class="foot-links">
+          <a href="/how">How it works</a>
           <a href="/how#privacy">Privacy</a>
           {appPrivacyUrl && <a href={appPrivacyUrl}>What NEPO knows and how to remove yourself</a>}
-          <span class="credits">
-            Photos: Harkness Tower by Carol M. Highsmith, Library of Congress. Branford Court and Harkness Tower,
-            Tichnor Brothers postcard, Boston Public Library. Both public domain, via Wikimedia Commons.
-          </span>
-        </div>
+          {loginUrl && <a href={loginUrl}>Sign in</a>}
+        </span>
+        <span>yalenepo.xyz</span>
       </div>
+      <p class="foot-note">
+        A student project from the Yale Grokathon, November 2026. Not affiliated with or endorsed by Yale University.
+      </p>
     </footer>
+
+    <script>
+      // The phone menu is a <details>; close it with Escape or after following a link.
+      for (const menu of document.querySelectorAll<HTMLDetailsElement>("details.menu")) {
+        menu.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && menu.open) {
+            menu.open = false;
+            menu.querySelector("summary")?.focus();
+          }
+        });
+        for (const link of menu.querySelectorAll("a")) link.addEventListener("click", () => (menu.open = false));
+      }
+    </script>
   </body>
 </html>
 
@@ -97,94 +115,140 @@ const nav = [
     position: absolute;
     left: 12px;
     top: -60px;
-    z-index: 10;
-    background: var(--yale);
-    color: #fff;
-    padding: 10px 14px;
-    border-radius: 10px;
+    z-index: 20;
+    background: var(--ink);
+    color: var(--on-ink);
+    padding: 10px 16px;
+    border-radius: 999px;
   }
   .skip:focus {
     top: 12px;
+    color: var(--on-ink);
   }
   .site-header {
-    background: var(--page);
-  }
-  .header-row {
+    height: 76px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    min-height: 72px;
+    gap: 24px;
+    position: relative;
   }
-  .home-link {
+  .home {
     display: inline-flex;
-    min-height: 44px;
     align-items: center;
-    text-decoration: none;
+    min-height: 44px;
   }
-  nav ul {
+  .nav-wide {
     display: flex;
     align-items: center;
-    gap: 4px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    gap: 28px;
+    font-size: 15px;
   }
-  nav a {
+  .nav-wide a:not(.pill) {
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 12px;
+  }
+  .pill {
+    height: 44px;
+    padding: 0 20px;
     border-radius: 999px;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--muted);
-    text-decoration: none;
+    background: var(--ink);
+    color: var(--on-ink);
+    display: inline-flex;
+    align-items: center;
+    font-weight: 500;
   }
-  nav a:hover {
-    color: var(--yale);
+  .pill:hover {
+    background: var(--ink-hover);
+    color: var(--on-ink);
   }
-  nav a[aria-current="page"] {
-    color: var(--yale);
-    background: var(--yale-soft);
+  .menu {
+    display: none;
   }
-  nav .signin {
-    color: var(--yale);
-    border: 1.5px solid var(--yale-line);
-    margin-left: 4px;
+  .menu summary {
+    list-style: none;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
   }
-  @media (max-width: 420px) {
-    nav a {
-      padding: 0 9px;
-      font-size: 14px;
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu[open] summary {
+    border-color: var(--ink);
+  }
+  .menu-panel {
+    position: absolute;
+    right: var(--gutter);
+    left: var(--gutter);
+    top: 68px;
+    z-index: 10;
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px var(--shadow);
+  }
+  .menu-panel a:not(.pill) {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .menu-panel .pill {
+    margin-top: 8px;
+    height: 52px;
+    justify-content: center;
+  }
+  @media (max-width: 820px) {
+    .nav-wide {
+      display: none;
+    }
+    .menu {
+      display: block;
     }
   }
   .site-footer {
-    margin-top: 40px;
-    border-top: 1px solid var(--border);
-    padding: 36px 0 48px;
+    padding-bottom: 40px;
     font-size: 14px;
-    color: var(--muted);
+    color: var(--faint);
   }
-  .footer-grid {
-    display: grid;
-    gap: 24px;
+  .foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    justify-content: space-between;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
   }
-  @media (min-width: 760px) {
-    .footer-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .foot-note {
-    margin-top: 12px;
-    max-width: 44ch;
+  .foot-brand {
+    color: var(--ink);
+    font-family: var(--display);
   }
   .foot-links {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 8px 24px;
   }
-  .credits {
-    font-size: 12px;
+  .foot-links a {
+    color: var(--muted);
+  }
+  .foot-links a:hover {
+    color: var(--accent);
+  }
+  .foot-note {
+    margin-top: 16px;
+    font-size: 13px;
   }
 </style>

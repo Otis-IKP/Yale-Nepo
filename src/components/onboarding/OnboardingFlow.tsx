@@ -35,14 +35,14 @@ function Suggestions() {
   if (people === null) return <p className="text-sm text-muted-foreground">Looking for people you may know…</p>;
   if (people.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed px-4 py-5 text-sm text-muted-foreground">
+      <p className="py-4 text-sm text-muted-foreground">
         No suggestions yet. They come from your clubs, college and class year, so add a club in the previous step or
         search by name above.
       </p>
     );
   }
   return (
-    <ul className="divide-y">
+    <ul className="divide-y border-y border-t-foreground">
       {people.map((p) => (
         <li key={p.netid}>
           <PersonRow person={p} action={<AddFriendButton person={p} initial="none" />} />
@@ -98,7 +98,7 @@ export function OnboardingFlow({
   const meta = personMeta(me.user);
 
   return (
-    <div className="px-4 pt-5 pb-8">
+    <div className="mx-auto max-w-2xl px-5 pt-8 pb-12 lg:pt-14">
       <div
         role="progressbar"
         aria-label="Setup progress"
@@ -106,27 +106,27 @@ export function OnboardingFlow({
         aria-valuemax={STEPS.length}
         aria-valuenow={step + 1}
         aria-valuetext={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
-        className="flex gap-1.5"
+        className="grid grid-cols-3 gap-1.5"
       >
         {STEPS.map((label, i) => (
-          <span key={label} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-muted"}`} />
+          <span key={label} className={`h-[3px] rounded-full ${i <= step ? "bg-brand" : "bg-border"}`} />
         ))}
       </div>
-      <p className="mt-3 text-sm text-muted-foreground">
+      <p className="mt-4 font-mono text-xs text-muted-foreground">
         Step {step + 1} of {STEPS.length}
       </p>
-      <h1 ref={headingRef} tabIndex={-1} className="mt-1 text-2xl font-semibold tracking-tight outline-none">
+      <h1 ref={headingRef} tabIndex={-1} className="mt-6 font-display text-[2.5rem] leading-[0.98] font-semibold tracking-[-0.04em] outline-none lg:text-[3.25rem]">
         {STEPS[step]}
       </h1>
 
       {step === 0 ? (
         <div className="mt-5 space-y-5">
           {me.needs_name ? (
-            <p className="text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               The Yale directory doesn&apos;t list you, so tell us your name. Your NetID is {me.netid}.
             </p>
           ) : (
-            <div className="flex items-center gap-3 rounded-2xl border p-4">
+            <div className="flex items-center gap-4 border-y border-t-foreground py-5">
               <PersonAvatar person={me.user} />
               <div className="min-w-0">
                 <div className="truncate text-lg font-semibold">{me.user.name}</div>
@@ -154,7 +154,7 @@ export function OnboardingFlow({
 
       {step === 1 ? (
         <div className="mt-5">
-          <p className="text-muted-foreground">
+          <p className="text-lg leading-relaxed text-muted-foreground">
             Friends find their way into clubs through you, and the other way round. Pull your clubs from LinkedIn, add
             them yourself, or both.
           </p>
@@ -162,8 +162,8 @@ export function OnboardingFlow({
             linkedin={linkedin}
             memberships={memberships}
             compact
-            linkedinHeading={<SectionTitle className="mt-5 text-foreground">From LinkedIn</SectionTitle>}
-            clubsHeading={<SectionTitle className="text-foreground">Add clubs yourself</SectionTitle>}
+            linkedinHeading={<SectionTitle className="mt-8 mb-4">From LinkedIn</SectionTitle>}
+            clubsHeading={<SectionTitle className="mb-1">Add clubs yourself</SectionTitle>}
           />
           <div className="flex gap-2 pt-6">
             <Button size="tap" variant="ghost" onClick={() => setStep(0)}>
@@ -179,7 +179,7 @@ export function OnboardingFlow({
 
       {step === 2 ? (
         <div className="mt-5">
-          <p className="mb-3 text-muted-foreground">
+          <p className="mb-5 text-lg leading-relaxed text-muted-foreground">
             Add people you actually know. NEPO only suggests intros through friends, and only you can see your list.
           </p>
           <DirectorySearch />

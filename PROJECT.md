@@ -31,7 +31,7 @@ sends that message themselves.
 | Part | Folder | What it is |
 |---|---|---|
 | **The app** | repo root (`src/`) | Next.js web app and API: sign-in, friends, clubs, path finding, message drafting and the intro inbox. Holds all the data. |
-| **The website** | `website/` | Static Astro site at [yalenepo.xyz](https://yalenepo.xyz). Explains NEPO and shows a sample path graph. It has no sign-up of its own; it links to the app's sign-in. |
+| **The website** | `website/` | Static Astro site at [yalenepo.xyz](https://yalenepo.xyz). Explains NEPO with two animated samples on `/` (a path to a club or a company pulled out of a crowd of students, and a phone playing the app) and a sample path graph on `/how`. The samples use made-up students. It has no sign-up of its own; it links to the app's sign-in. |
 
 Other documents:
 
@@ -39,6 +39,12 @@ Other documents:
 - [website/README.md](website/README.md) covers the website and its domain setup.
 - [AGENTS.md](AGENTS.md) holds the Next.js version warning. This Next.js has breaking changes; read the
   guides in `node_modules/next/dist/docs/` before writing Next.js code.
+- The look of the website and the app is direction "B · Paper" on the
+  [NEPO redesign canvas](https://claude.ai/artifact/QTE6CFhRs2djpkxGsiXzz6): white, ink, one orange-red accent
+  (`#D2440C`), Inter Tight headings, Inter text and JetBrains Mono labels. Both follow the device's light or
+  dark setting: dark is the same design on a warm near-black (`#121211`) with light ink and the accent a step
+  brighter (`#EE5A22`). The canvas is the visual reference (light only); its source files are in
+  `design/redesign/project/`.
 
 ## Contents
 
@@ -83,8 +89,8 @@ flowchart LR
     website["Website<br/>yalenepo.xyz"] -- "path graph<br/>(share token)" --> app
 ```
 
-- **Everything lives in the app.** Every fact (who is friends with whom, who is in which club, what state
-  an intro is in) is in the app's database.
+- **Everything lives in the app.** Every fact (who is friends with whom, who is in which club, who spent a
+  summer at which company, what state an intro is in) is in the app's database.
 - **One model, two jobs.** The app uses **Claude** with its web search and web fetch tools for background
   research (reading LinkedIn profiles, crawling club rosters, checking claims), and without tools to draft
   intro messages.
@@ -203,7 +209,8 @@ and small:
 
 ### 2.4 Path finding
 
-`src/server/paths/findPaths.ts`. Given a requester R and a club C:
+`src/server/paths/findPaths.ts`. Given a requester R and a club or company C (a company is an organisation
+with `kind = 'employer'`, section 2.3, and a summer there counts as membership):
 
 - **1-hop:** a friend F who is a visible member of C. This includes someone R added who hasn't accepted
   yet, but only for R's own search, because R sends that message themselves.
@@ -268,10 +275,14 @@ drafted ──► sent ──► accepted ──► completed
 
 ### 2.6 Screens
 
-Mobile-first, with a bottom tab bar: **Home** (club search, recent searches, pending requests), **Friends**,
-**Clubs**, **Intros** (incoming and outgoing) and **Me** (LinkedIn, clubs, privacy toggles, delete
-account). There is also three-step onboarding, path results with an Ask sheet, `/i/{token}` for connectors,
-and `/admin` (job queue, agent runs, roster names to match). It can be installed as a PWA.
+Mobile-first. Phones get a bottom tab bar and wide screens (1024px and up) a sidebar, with the same five
+sections: **Home** (one search for clubs and companies, recent searches, pending requests), **Friends**,
+**Clubs** (with a separate Companies list), **Intros** (incoming and outgoing) and **Me** (LinkedIn, clubs,
+privacy toggles, delete account). There is also three-step onboarding, path results with an Ask sheet, `/i/{token}` for connectors,
+and `/admin` (job queue, agent runs, roster names to match). On wide screens the Ask sheet opens as a panel on
+the right. The app follows the device's light or dark setting (the Paper look in both; colours are tokens in
+`src/app/globals.css`, so components never hard-code a colour); fonts are self-hosted through `next/font`, so
+browsers make no requests to Google. It can be installed as a PWA.
 
 ---
 
@@ -403,7 +414,7 @@ src/
     agents/ claude/ jobs/  Claude agents and prompts, runAgent, the job queue
     privacy/             visibility and log redaction
   components/            UI
-website/src/             Astro pages (/ and /how), the sample graph
+website/src/             Astro pages (/ and /how), the two animated samples, the sample graph
 drizzle/                 SQL migrations
 tests/                   app tests (Vitest, in-memory Postgres, no network) and Playwright e2e
 ```

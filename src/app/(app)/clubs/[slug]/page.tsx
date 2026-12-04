@@ -12,7 +12,7 @@ import { findPaths } from "@/server/paths/findPaths";
 
 function MemberList({ members }: { members: ClubMember[] }) {
   return (
-    <ul className="divide-y rounded-2xl border px-4">
+    <ul className="divide-y border-b">
       {members.map((m) => (
         <li key={m.person.netid}>
           <PersonRow
@@ -52,18 +52,21 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
     <Page
       title={club.name}
       back={employer ? "/clubs?kind=employer" : "/clubs"}
-      subtitle={employer ? "Where Yale students spent a summer" : [club.shortName !== club.name ? club.shortName : null, club.category].filter(Boolean).join(" · ")}
+      backLabel={employer ? "Companies" : "Clubs"}
+      kicker={employer ? "Where Yale students spent a summer" : [club.shortName !== club.name ? club.shortName : null, club.category].filter(Boolean).join(" · ")}
     >
-      {club.description ? <p className="text-[0.95rem] leading-relaxed">{club.description}</p> : null}
+      <div className="max-w-3xl">
+      {club.description ? <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">{club.description}</p> : null}
       {club.website ? (
-        <a href={club.website} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4">
+        <a href={club.website} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[15px] underline underline-offset-4 hover:text-brand">
           {club.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
           <ExternalLink className="size-3.5" aria-hidden />
         </a>
       ) : null}
 
+      <div className="mt-6 rounded-2xl bg-band p-5 lg:p-6">
       {!isMember ? (
-        <p className="mt-3 rounded-xl bg-muted px-4 py-3 text-sm">
+        <p className="mb-4 font-display text-xl leading-snug font-semibold tracking-[-0.02em] lg:text-2xl">
           {employer
             ? oneHop + twoHop === 0
               ? "None of your friends worked here or know someone who did, as far as NEPO can tell."
@@ -74,7 +77,6 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
         </p>
       ) : null}
 
-      <div className="mt-3">
         <ClubActions clubId={club.id} clubLabel={label} isMember={isMember} employer={employer} />
       </div>
 
@@ -104,6 +106,7 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
           ) : null}
         </>
       )}
+      </div>
     </Page>
   );
 }

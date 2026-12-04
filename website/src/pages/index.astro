@@ -1,179 +1,395 @@
 ---
 import Base from "../layouts/Base.astro";
-import Photo from "../components/Photo.astro";
-import YMark from "../components/YMark.astro";
+import Constellation from "../components/Constellation.astro";
+import PhoneFlow from "../components/PhoneFlow.astro";
 import { loginUrl } from "../lib/config";
 
-const steps = [
+const paths = [
   {
-    title: "Search for the club you want",
-    body: "Sign in with your NetID and type the club, like YSIG. Any club works, by its full name or its initials.",
+    chain: "You → Jordan → YSIG",
+    why: "Jordan is your friend and a YSIG analyst (confirmed on the club’s site).",
+    score: 0.93,
+    best: true,
   },
   {
-    title: "See your warmest way in",
-    body: "NEPO looks at the friends you’ve added and who they know in that club, then tells you who to ask and why.",
+    chain: "You → Priya → Sam → YSIG",
+    why: "Priya is your friend and is friends with Sam Wu, YSIG’s president.",
+    score: 0.63,
+    best: false,
   },
-  {
-    title: "Send the ask, or don’t",
-    body: "It drafts a short message in your voice. You send it yourself, from your own phone or through NEPO, and your friend can say no with one tap.",
-  },
+];
+
+const privacy = [
+  ["Nobody is contacted by NEPO", "No texts, emails or notifications. Messages leave from your phone, or wait in your friend’s NEPO inbox."],
+  ["Yale only", "Everything past sign-in needs a Yale NetID."],
+  ["Friend lists stay private", "A path shows one friendship at a time, only to that person’s friends, and only if they allow it."],
+  ["No is one tap", "Friends decline without a reason. You only ever see “not right now”."],
+  [
+    "Where the facts come from",
+    "Clubs are checked against public pages. Companies come from the career office’s summer list, which students join themselves. NEPO never logs in to LinkedIn.",
+  ],
+  ["Hide me from NEPO", "One switch removes you from search, paths and research."],
 ];
 ---
 
 <Base
-  title="Yale NEPO · Get into clubs through people you already know"
-  description="Tell NEPO the Yale club you want. It finds the friend best placed to introduce you and drafts the ask."
+  title="Yale NEPO · The club or company you want. The friend who gets you in."
+  description="Tell NEPO the Yale club you want to join, or the company you want to hear about. It finds the friend best placed to help, explains why, and drafts the ask. You send it yourself."
 >
-  <section class="wrap hero-wrap">
-    <div class="hero">
-      <div class="hero-copy">
-        <p class="hero-eyebrow">For Yale students</p>
-        <h1>Get into clubs through people you already know.</h1>
-        <p class="hero-lede">
-          Tell NEPO the club you want. It finds the friend best placed to introduce you, and drafts the ask.
-        </p>
-        <div class="hero-actions">
-          {
-            loginUrl ? (
-              <>
-                <a class="btn btn-light" href={loginUrl}>
-                  Sign in with Yale
-                </a>
-                <a class="btn btn-ghost" href="/how">
-                  How it works
-                </a>
-              </>
-            ) : (
-              <a class="btn btn-light" href="/how">
+  <section class="wrap hero">
+    <p class="label hero-label">For Yale students</p>
+    <h1 class="display hero-title">The club or company you want. <span class="accent">The friend who gets you in.</span></h1>
+    <div class="hero-row">
+      <p class="hero-lede">
+        Tell NEPO the club you want to join, or the company you want to hear about. It finds the friend best placed to
+        help, explains why, and drafts the ask. You send it yourself.
+      </p>
+      <div class="hero-actions">
+        {
+          loginUrl ? (
+            <>
+              <a class="btn btn-primary" href={loginUrl}>
+                Sign in with Yale NetID <span aria-hidden="true">→</span>
+              </a>
+              <a class="link" href="#how">
                 How it works
               </a>
-            )
-          }
-        </div>
+            </>
+          ) : (
+            <a class="btn btn-primary" href="#how">
+              How it works <span aria-hidden="true">→</span>
+            </a>
+          )
+        }
       </div>
-      <Photo
-        class="hero-photo"
-        src="/images/yale-harkness.jpg"
-        alt="Harkness Tower seen through summer trees on Old Campus"
-        width={1200}
-        height={800}
-        credit="Harkness Tower. Carol M. Highsmith, Library of Congress"
-        creditHref="https://commons.wikimedia.org/wiki/File:Harkness_Tower_Canopy_Highsmith.jpg"
-        priority
-      />
-      <YMark />
     </div>
   </section>
 
-  <section class="wrap section">
-    <p class="eyebrow">How it works</p>
-    <h2 class="section-title">Three steps</h2>
-    <ol class="steps">
+  <section class="wrap motion" aria-label="Live example: finding your way into a club or company">
+    <Constellation />
+  </section>
+
+  <section class="wrap section" id="how">
+    <div class="section-head">
+      <p class="label">(01) How it works</p>
+      <div class="head-body">
+        <h2 class="h2">From a club or company to a message you send.</h2>
+        <p class="lede">Four steps, and the last one is always yours. Pick a step to see it, or let it play.</p>
+      </div>
+    </div>
+    <div class="flow">
+      <PhoneFlow />
+    </div>
+  </section>
+
+  <section class="wrap section" id="why">
+    <div class="section-head">
+      <p class="label">(02) Why this friend</p>
+      <div class="head-body">
+        <h2 class="h2">Every path explains itself.</h2>
+        <p class="lede">
+          Who knows whom, who is in which club and who spent a summer where is worked out by code, not guessed. Each result comes with one sentence
+          you can check.
+        </p>
+      </div>
+    </div>
+    <ol class="paths">
       {
-        steps.map((s, i) => (
-          <li class="step">
-            <span class="step-n" aria-hidden="true">{i + 1}</span>
-            <h3>{s.title}</h3>
-            <p>{s.body}</p>
+        paths.map((p) => (
+          <li>
+            <span class="path-chain">{p.chain}</span>
+            <p class:list={["path-why", { quiet: !p.best }]}>{p.why}</p>
+            <span class="badge badge-verified">Verified</span>
+            <span class="path-score">
+              <span class="bar" aria-hidden="true">
+                <span class:list={{ best: p.best }} style={`width: ${Math.round(p.score * 100)}%`} />
+              </span>
+              <span class="score">
+                <span class="sr-only">Score </span>
+                {p.score.toFixed(2)}
+              </span>
+            </span>
           </li>
         ))
       }
     </ol>
-    <p class="more"><a href="/how">Read how NEPO finds a path, and what it keeps private</a></p>
+    <div class="legend">
+      <p><span class="dot dot-verified" /><strong>Verified</strong> — confirmed on a public source, like the club’s site, with a link.</p>
+      <p><span class="dot dot-likely" /><strong>Likely</strong> — public sources point that way but don’t confirm it.</p>
+      <p><span class="dot dot-self" /><strong>Self-reported</strong> — added by the student, and marked as such.</p>
+    </div>
+    <p class="more"><a class="link" href="/how">Read how NEPO finds a path, and what it keeps private</a></p>
+  </section>
+
+  <section class="wrap section" id="privacy">
+    <div class="band">
+      <div class="section-head">
+        <p class="label">(03) Privacy</p>
+        <div class="head-body">
+          <h2 class="display privacy-title">NEPO drafts. <span class="accent">You send.</span></h2>
+        </div>
+      </div>
+      <ol class="privacy">
+        {
+          privacy.map(([title, body], i) => (
+            <li>
+              <span class="label">{String(i + 1).padStart(2, "0")}</span>
+              <span>
+                <strong>{title}</strong>
+                <span class="privacy-body">{body}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap section cta-wrap">
+    {
+      loginUrl ? (
+        <a class="cta" href={loginUrl}>
+          <span class="label">Sign in with your Yale NetID</span>
+          <span class="cta-line">
+            Search a club or company <span class="accent" aria-hidden="true">→</span>
+          </span>
+        </a>
+      ) : (
+        <a class="cta" href="/how">
+          <span class="label">The longer version</span>
+          <span class="cta-line">
+            Read how NEPO works <span class="accent" aria-hidden="true">→</span>
+          </span>
+        </a>
+      )
+    }
   </section>
 </Base>
 
 <style>
-  .hero-wrap {
-    padding-top: 8px;
-  }
   .hero {
-    position: relative;
-    display: grid;
-    gap: 28px;
-    background: var(--yale);
-    color: #fff;
-    border-radius: var(--radius-lg);
-    padding: 36px 24px 84px;
-    overflow: hidden;
+    padding-top: clamp(40px, 7vw, 112px);
+    padding-bottom: 48px;
   }
-  @media (min-width: 860px) {
-    .hero {
-      grid-template-columns: 1.25fr 1fr;
-      align-items: center;
-      gap: 48px;
-      padding: 64px 56px 72px;
-    }
+  .hero-label {
+    margin-bottom: 28px;
   }
-  .hero-eyebrow {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.7);
+  .hero-title {
+    max-width: 1180px;
+    margin-bottom: 48px;
+    font-size: clamp(50px, 8vw, 124px);
+    line-height: 0.94;
+    letter-spacing: -0.045em;
   }
-  h1 {
-    margin-top: 14px;
-    font-size: clamp(34px, 5.4vw, 54px);
+  .hero-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 64px;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-top: 24px;
+    border-top: 1px solid var(--ink);
   }
   .hero-lede {
-    margin-top: 18px;
-    font-size: 19px;
-    color: rgba(255, 255, 255, 0.86);
-    max-width: 38ch;
+    flex: 1 1 420px;
+    max-width: 560px;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--muted);
   }
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 28px;
+    gap: 20px;
+    align-items: center;
   }
-  .hero :global(.hero-photo) {
-    max-width: 440px;
-  }
-  .hero :global(.hero-photo figcaption),
-  .hero :global(.hero-photo figcaption a) {
-    color: rgba(255, 255, 255, 0.65);
-  }
-  .steps {
-    list-style: none;
-    margin: 28px 0 0;
-    padding: 0;
-    display: grid;
-    gap: 16px;
-  }
-  @media (min-width: 760px) {
-    .steps {
-      grid-template-columns: repeat(3, 1fr);
+  @media (max-width: 600px) {
+    .hero-lede {
+      font-size: 17px;
+    }
+    .hero-actions {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .hero-actions .link {
+      justify-content: center;
+      min-height: 48px;
     }
   }
-  .step {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 24px;
+  .motion {
+    padding-top: 16px;
   }
-  .step-n {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 999px;
-    background: var(--yale-soft);
-    color: var(--yale);
-    font-weight: 700;
-    font-size: 15px;
+  .flow {
+    border-top: 1px solid var(--line);
   }
-  .step h3 {
-    margin-top: 16px;
-    font-size: 21px;
+  .paths {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--ink);
   }
-  .step p {
-    margin-top: 8px;
+  .paths li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 32px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .path-chain {
+    flex: 0 0 220px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .path-why {
+    flex: 1 1 420px;
+    font-size: 20px;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+  .path-why.quiet {
     color: var(--muted);
+  }
+  .path-score {
+    flex: 0 0 180px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track);
+  }
+  .bar span {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ink);
+  }
+  .bar span.best {
+    background: var(--accent);
+  }
+  .score {
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+  @media (max-width: 700px) {
+    .path-chain,
+    .path-score {
+      flex-basis: 100%;
+    }
+    .path-why {
+      font-size: 17px;
+    }
+  }
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px 24px;
+    margin-top: 40px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .legend strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 10px;
+  }
+  .dot-verified {
+    background: var(--ok);
+  }
+  .dot-likely {
+    background: var(--likely-dot);
+  }
+  .dot-self {
+    background: var(--self-dot);
   }
   .more {
     margin-top: 24px;
+    font-size: 15px;
+  }
+  .band {
+    background: var(--band);
+    border-radius: 20px;
+    padding: clamp(28px, 5vw, 72px);
+  }
+  .band .section-head {
+    margin-bottom: 48px;
+  }
+  .band .section-head > .label {
+    margin-top: 10px;
+  }
+  .privacy-title {
+    font-size: clamp(44px, 6vw, 88px);
+  }
+  .privacy {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    column-gap: 48px;
+  }
+  .privacy li {
+    display: flex;
+    gap: 20px;
+    padding: 22px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .privacy li > .label {
+    flex: none;
+  }
+  .privacy strong {
+    display: block;
     font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .privacy-body {
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .cta-wrap {
+    padding-bottom: clamp(80px, 10vw, 160px);
+  }
+  .cta {
+    display: block;
+    padding: 40px 0;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+  .cta .label {
+    display: block;
+    margin-bottom: 12px;
+  }
+  .cta-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(40px, 6.4vw, 96px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .cta:hover .cta-line {
+    color: var(--ink);
+  }
+  .cta:hover .accent {
+    transform: translateX(6px);
+  }
+  .cta .accent {
+    display: inline-block;
+    transition: transform 0.2s ease;
   }
 </style>

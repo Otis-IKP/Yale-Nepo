@@ -1,7 +1,7 @@
 # Yale NEPO website
 
 The marketing site at **https://yalenepo.xyz**. Two pages: a short welcome page (`/`) and a longer
-"how it works" page (`/how`). Sign-in, friends, clubs, drafting and the inbox live in the app.
+"how it works" page (`/how`). Sign-in, friends, clubs and companies, drafting and the inbox live in the app.
 
 Built with [Astro](https://docs.astro.build) as a static site and hosted on Vercel.
 
@@ -56,32 +56,43 @@ goes to the app.
 The canonical URLs and the social preview image already use `https://yalenepo.xyz` (`site` in
 `astro.config.mjs`).
 
-## How it maps to the original spec
+## Design
 
-| Spec | Here |
+The site follows direction B · Paper from the redesign canvas (sources in `design/redesign/project/` at the
+repo root): a white page, ink type, one orange-red accent (`#D2440C`), Inter Tight for headlines, Inter for
+text and JetBrains Mono for small labels. The fonts are self-hosted through Fontsource, so the site makes no
+requests to Google Fonts.
+
+The site follows the device's light or dark setting. Dark is the same design on a warm near-black (`#121211`)
+with light ink and the accent a step brighter (`#EE5A22`) so text on it still reads. Every colour is a token
+in `src/styles/global.css`, set once for light and once inside `@media (prefers-color-scheme: dark)`;
+components use only `var(--…)`, never a hex value, so they switch with it. The favicon switches too.
+
+| Piece | Where |
 | --- | --- |
-| `/`: Yale-blue rounded hero, one campus photo, three steps | `src/pages/index.astro` |
-| `/how`: what a student does, the Maya → YSIG sample graph, club data sources, privacy | `src/pages/how.astro` |
-| Yale blue `#00356B` on a light page | `src/styles/global.css` |
-| Wordmark `Yale` + `NEPO` with a line through NEPO | `src/components/Wordmark.astro` |
-| Small Y in the corner of the navy panel | `src/components/YMark.astro`, set as a serif letter rather than Yale's logo artwork |
-| Small rounded photo frames | `src/components/Photo.astro` |
-| `src/lib/config.ts`, `src/lib/demo-graph.ts` | The same files; the drawing code is in `src/lib/graph.ts` |
-| `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_GRAPH_SHARE_TOKEN` | `PUBLIC_APP_URL`, `PUBLIC_GRAPH_SHARE_TOKEN`, declared with `astro:env` in `astro.config.mjs` |
+| Colours (light and dark), type and shared classes | `src/styles/global.css` |
+| Header with the "nepo" wordmark, phone menu and footer | `src/layouts/Base.astro`, `src/components/Logo.astro` |
+| `/`: hero, campus constellation, How it works, Why this friend, Privacy, sign-in | `src/pages/index.astro` |
+| Campus constellation: a field of dots that pulls a path to a club or a company together | `src/components/Constellation.astro`, geometry in `src/lib/constellation.ts` |
+| Phone flow: a phone that plays search, paths, the draft and sending | `src/components/PhoneFlow.astro` |
+| `/how`: what a student does, the Maya → YSIG sample graph, club and company data sources, privacy | `src/pages/how.astro`, `src/components/Graph.astro` |
+| `PUBLIC_APP_URL`, `PUBLIC_GRAPH_SHARE_TOKEN` | Declared with `astro:env` in `astro.config.mjs`, read in `src/lib/config.ts` |
 | No sign-up form | Correct. The main action is "Sign in with Yale", which appears once `PUBLIC_APP_URL` is set; until then the button is "How it works". |
+
+Both motion pieces are drawn on the server first, so they read without JavaScript. In the browser they
+animate only while on screen, and with "reduce motion" switched on they show a finished state and never
+move by themselves. The people in them (Maya, Jordan, Priya, Ana, Sam, Theo) are made up; their sentences
+follow the app's templates in `src/server/paths/explain.ts`, including the company one ("interned at … in
+summer 2025").
 
 The graph draws in two layouts from one function: a wide one for desktop and a stacked one for phones.
 The same code renders the sample at build time and redraws a live path in the browser.
 
-## Photos
+## Social image
 
-Both are public domain, from Wikimedia Commons, resized to 1200 px wide and kept in `public/images/`.
-
-- `yale-harkness.jpg`: [Harkness Tower from Old Campus](https://commons.wikimedia.org/wiki/File:Harkness_Tower_Canopy_Highsmith.jpg),
-  by Carol M. Highsmith, Library of Congress (`highsm.19222`).
-- `yale-branford.jpg`: [Branford Court and Harkness Tower](https://commons.wikimedia.org/wiki/File:Branford_Court_and_Harkness_Tower,_Yale_University,_New_Haven,_Conn_(61775).jpg),
-  a Tichnor Brothers postcard in the Boston Public Library collection, cropped to the painted view.
-  The original README credited this one to the Library of Congress. No Library of Congress photo of Branford
-  Court was found on Commons, so this public-domain postcard is used and credited correctly.
+`public/images/yale-harkness.jpg` is used only as the link-preview image (`og:image`); it is not shown on the
+pages. It is public domain, from Wikimedia Commons:
+[Harkness Tower from Old Campus](https://commons.wikimedia.org/wiki/File:Harkness_Tower_Canopy_Highsmith.jpg),
+by Carol M. Highsmith, Library of Congress (`highsm.19222`).
 
 The footer says the site is a student project, not affiliated with or endorsed by Yale University.

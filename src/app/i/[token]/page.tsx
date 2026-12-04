@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/app/EmptyState";
 import { Page } from "@/components/app/Page";
+import { Wordmark } from "@/components/app/TabBar";
 import { IncomingIntroCard } from "@/components/intros/IntroParts";
 import { buttonVariants } from "@/components/ui/button";
 import { AppError } from "@/lib/errors";
@@ -35,7 +36,12 @@ export default async function IntroLinkPage({ params }: { params: Promise<{ toke
   );
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[480px]">
+    <div className="mx-auto min-h-dvh w-full max-w-[720px]">
+      <header className="flex h-[76px] items-center justify-between px-5 lg:px-14">
+        <Link href="/" aria-label="NEPO home" className="rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+          <Wordmark />
+        </Link>
+      </header>
       <main>
         {intro ? (
           <Page title={`${intro.requester.first_name} is asking for your help`} subtitle="Say yes or no. Either is fine, and no reason is needed.">

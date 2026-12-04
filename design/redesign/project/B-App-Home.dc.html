@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO app · Home · Paper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111;text-decoration:none}a:hover{color:#D2440C}
+input::placeholder{color:#9C9C95}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: #111111; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 1 1 200px; max-width: 232px; box-sizing: border-box; padding: 28px 24px; border-right: 1px solid #E7E7E3; display: flex; flex-direction: column; gap: 40px">
+<a href="B-Landing.dc.html" style="font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.03em; display: flex; align-items: center; gap: 5px">nepo<span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C; display: inline-block"></span></a>
+<nav aria-label="App" style="display: grid; gap: 2px; font-size: 16px">
+<a href="B-App-Home.dc.html" aria-current="page" style="height: 40px; display: flex; align-items: center; gap: 10px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C"></span>Home</a>
+<a href="B-App-Friends.dc.html" style="height: 40px; display: flex; align-items: center; gap: 10px; padding-left: 16px; color: #4F4F4F">Friends<span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #D2440C">1</span></a>
+<a href="B-App-Clubs.dc.html" style="height: 40px; display: flex; align-items: center; gap: 10px; padding-left: 16px; color: #4F4F4F">Clubs</a>
+<a href="B-App-Intros.dc.html" style="height: 40px; display: flex; align-items: center; gap: 10px; padding-left: 16px; color: #4F4F4F">Intros<span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #D2440C">1</span></a>
+<a href="B-App-Me.dc.html" style="height: 40px; display: flex; align-items: center; gap: 10px; padding-left: 16px; color: #4F4F4F">Me</a>
+</nav>
+<p style="margin: auto 0 0; font-size: 14px; line-height: 1.4"><strong style="font-weight: 600">Maya Chen</strong><br><span style="color: #6B6B6B">Berkeley ’28</span></p>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: clamp(28px, 4.5vw, 64px) clamp(16px, 4.5vw, 72px)">
+<div style="max-width: 980px">
+<p style="margin: 0 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #6B6B6B">Good evening, Maya</p>
+<h1 style="margin: 0 0 32px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(40px, 4.4vw, 64px); line-height: 0.98; letter-spacing: -0.04em">Which club do you want in?</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end">
+<label style="flex: 1 1 420px; min-width: 0"><span style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B; margin-bottom: 6px">Club name or initials</span><input type="search" placeholder="YSIG, Yale Political Union…" style="width: 100%; box-sizing: border-box; height: 60px; padding: 0; border: 0; border-bottom: 2px solid #111111; outline: none; background: transparent; font-family: 'Inter Tight', sans-serif; font-size: 30px; letter-spacing: -0.02em; color: #111111"></label>
+<a href="B-App-Paths.dc.html" style="height: 56px; padding: 0 26px; border-radius: 999px; background: #111111; color: #FFFFFF; display: flex; align-items: center; gap: 10px; font-weight: 500">Find my way in <span aria-hidden="true">→</span></a>
+</div>
+<p style="margin: 18px 0 56px; font-size: 15px; color: #6B6B6B">Try <a href="B-App-Paths.dc.html" style="text-decoration: underline; text-underline-offset: 3px">YSIG</a>, <a href="B-App-Paths.dc.html" style="text-decoration: underline; text-underline-offset: 3px">YPU</a>, <a href="B-App-Paths.dc.html" style="text-decoration: underline; text-underline-offset: 3px">the Dramat</a> or <a href="B-App-Paths.dc.html" style="text-decoration: underline; text-underline-offset: 3px">y/cs</a></p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px">
+<section aria-labelledby="b-recent">
+<h2 id="b-recent" style="margin: 0 0 4px; font-size: 15px; font-weight: 600">Recent searches</h2>
+<div style="border-top: 1px solid #111111; margin-top: 12px">
+<a href="B-App-Paths.dc.html" style="display: block; padding: 16px 0; border-bottom: 1px solid #E7E7E3"><span style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px"><span style="font-size: 16px; font-weight: 600">YSIG <span style="font-weight: 400; color: #6B6B6B">· 2 ways in, best via Jordan</span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">0.93</span></span><span style="display: block; height: 4px; background: #EFEFEC; border-radius: 2px"><span style="display: block; width: 93%; height: 4px; background: #D2440C; border-radius: 2px"></span></span></a>
+<a href="B-App-Paths.dc.html" style="display: block; padding: 16px 0; border-bottom: 1px solid #E7E7E3"><span style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px"><span style="font-size: 16px; font-weight: 600">YPU <span style="font-weight: 400; color: #6B6B6B">· 1 way in, via Priya</span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">0.41</span></span><span style="display: block; height: 4px; background: #EFEFEC; border-radius: 2px"><span style="display: block; width: 41%; height: 4px; background: #111111; border-radius: 2px"></span></span></a>
+<a href="B-App-Paths.dc.html" style="display: block; padding: 16px 0; border-bottom: 1px solid #E7E7E3"><span style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: 600">YDN <span style="font-weight: 400; color: #6B6B6B">· still looking</span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8A5A00">reading the roster</span></span></a>
+</div>
+</section>
+
+<section aria-labelledby="b-waiting">
+<h2 id="b-waiting" style="margin: 0 0 16px; font-size: 15px; font-weight: 600">Waiting on you <span style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12px; color: #D2440C">2</span></h2>
+<div style="background: #F5F5F2; border-radius: 16px; padding: 20px; margin-bottom: 12px">
+<p style="margin: 0 0 4px; font-size: 16px; line-height: 1.45"><strong style="font-weight: 600">Ben Okafor</strong> asked you for an intro to the Dramat.</p>
+<p style="margin: 0 0 16px; font-size: 13px; color: #6B6B6B">Saybrook ’27 · 2 hours ago</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="B-App-Intros.dc.html" style="height: 44px; padding: 0 20px; border-radius: 999px; background: #111111; color: #FFFFFF; display: flex; align-items: center; font-size: 14px; font-weight: 500">Read and answer</a><a href="B-App-Intros.dc.html" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #D3D3CD; display: flex; align-items: center; font-size: 14px">Not right now</a></div>
+</div>
+<div style="background: #F5F5F2; border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<p style="margin: 0; flex: 1 1 200px; font-size: 16px; line-height: 1.45"><strong style="font-weight: 600">Lena Park</strong> added you as a friend.<br><span style="font-size: 13px; color: #6B6B6B">Morse ’28</span></p>
+<a href="B-App-Home.dc.html" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; display: flex; align-items: center; font-size: 14px; font-weight: 500">Accept</a>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

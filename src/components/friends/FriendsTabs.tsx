@@ -85,7 +85,7 @@ export function FriendsTabs({
             NEPO finds your way into a club through the friends you add. Search the Yale directory to add a few.
           </EmptyState>
         ) : (
-          <ul className="divide-y">
+          <ul className="divide-y border-b">
             {friends.map((f) => (
               <li key={f.friendship_id}>
                 <PersonRow
@@ -131,13 +131,13 @@ export function FriendsTabs({
       </TabsContent>
 
       <TabsContent value="requests" className="text-base">
-        <SectionTitle className="mt-3">Asked to add you</SectionTitle>
+        <SectionTitle className="mt-6">Asked to add you</SectionTitle>
         {incoming.length === 0 ? (
-          <p className="rounded-2xl border border-dashed px-4 py-5 text-sm text-muted-foreground">
+          <p className="py-5 text-sm text-muted-foreground">
             No one is waiting on you. Requests from other students show up here.
           </p>
         ) : (
-          <ul className="divide-y">
+          <ul className="divide-y border-b">
             {incoming.map((f) => (
               <li key={f.friendship_id}>
                 <PersonRow person={f} detail={personMeta(f) || undefined} />
@@ -188,7 +188,7 @@ export function FriendsTabs({
             People you add appear here until they accept.
           </EmptyState>
         ) : (
-          <ul className="divide-y">
+          <ul className="divide-y border-b">
             {outgoing.map((f) => (
               <li key={f.friendship_id}>
                 <PersonRow
@@ -216,7 +216,7 @@ export function FriendsTabs({
         )}
       </TabsContent>
 
-      <TabsContent value="find" className="pt-1 text-base">
+      <TabsContent value="find" className="pt-4 text-base">
         <DirectorySearch onAdded={() => router.refresh()} />
       </TabsContent>
     </Tabs>

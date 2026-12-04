@@ -23,12 +23,12 @@ function Row({
 }) {
   const id = useId();
   return (
-    <div className="flex min-h-14 items-center gap-4 px-4 py-3">
+    <div className="flex min-h-14 items-start gap-5 py-4">
       <div className="min-w-0 flex-1">
-        <div id={`${id}-t`} className="font-medium">
+        <div id={`${id}-t`} className="font-semibold">
           {title}
         </div>
-        <div id={`${id}-d`} className="text-sm text-muted-foreground">
+        <div id={`${id}-d`} className="mt-1 text-sm leading-relaxed text-muted-foreground">
           {description}
         </div>
       </div>
@@ -75,24 +75,24 @@ export function SettingsToggles({ initial }: { initial: Me["settings"] }) {
 
   return (
     <div>
-      <div className="divide-y rounded-2xl border">
+      <div className="divide-y border-b">
         <Row
           title="Suggest me as a connector"
-          description="Friends can be pointed to you when they want into a club you're in."
+          description="Friends can be pointed to you when they want into a club you're in, or want to hear about a company you spent a summer at."
           checked={values.allow_as_connector}
           disabled={busy !== null}
           onChange={(v) => set("allow_as_connector", v)}
         />
         <Row
           title="Let friends go through my friends"
-          description="A friend can be shown that you know one member of the club they want. Your friend list itself stays private."
+          description="A friend can be shown that you know someone in the club or company they want. Your friend list itself stays private."
           checked={values.share_connections}
           disabled={busy !== null}
           onChange={(v) => set("share_connections", v)}
         />
         <Row
           title="Hide me from NEPO"
-          description="You disappear from search, club pages and intro suggestions, and NEPO stops looking you up."
+          description="You disappear from search, club and company pages and intro suggestions, and NEPO stops looking you up."
           checked={values.hidden}
           disabled={busy !== null}
           onChange={(v) => set("hidden", v)}

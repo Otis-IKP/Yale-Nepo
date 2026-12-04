@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO · Landing · Paper · phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; background: #FFFFFF; color: #111111; font-family: 'Inter', system-ui, sans-serif">
+
+<header style="height: 64px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between">
+<a href="#top" style="font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: -0.03em; display: flex; align-items: center; gap: 5px">nepo<span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C; display: inline-block"></span></a>
+<button type="button" aria-label="Open menu" style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; color: #111111">Menu</button>
+</header>
+
+<main id="top">
+<section style="padding: 40px 20px 28px">
+<p style="margin: 0 0 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">For Yale students</p>
+<h1 style="margin: 0 0 28px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 50px; line-height: 0.95; letter-spacing: -0.045em">The club you want. <span style="color: #D2440C">The friend who gets you in.</span></h1>
+<p style="margin: 0 0 28px; padding-top: 20px; border-top: 1px solid #111111; font-size: 17px; line-height: 1.55; color: #4F4F4F">Tell NEPO the club you want. It finds the friend best placed to introduce you, explains why, and drafts the ask. You send it yourself.</p>
+<a href="B-Phone-Signin.dc.html" style="height: 56px; border-radius: 999px; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 500; font-size: 16px">Sign in with Yale NetID <span aria-hidden="true">→</span></a>
+<a href="#how" style="height: 48px; margin-top: 6px; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 16px; text-decoration: underline; text-underline-offset: 4px">How it works</a>
+</section>
+
+<section aria-label="Live example: finding your way into a club" style="padding: 0 16px">
+<dc-import name="MotionConstellation" theme="paper" layout="tall" hint-size="100%,920px"></dc-import>
+</section>
+
+<section id="how" style="padding: 80px 0 0">
+<p style="margin: 0 20px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">(01) How it works</p>
+<h2 style="margin: 0 20px 12px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 36px; line-height: 1; letter-spacing: -0.035em">From a club name to a message you send.</h2>
+<p style="margin: 0 20px 4px; font-size: 16px; line-height: 1.55; color: #4F4F4F">Four steps. The last one is always yours.</p>
+<dc-import name="MotionPhoneFlow" theme="paper" layout="tall" show-heading="{{ false }}" hint-size="100%,1020px"></dc-import>
+</section>
+
+<section id="why" style="padding: 80px 20px 0">
+<p style="margin: 0 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">(02) Why this friend</p>
+<h2 style="margin: 0 0 16px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 36px; line-height: 1; letter-spacing: -0.035em">Every path explains itself.</h2>
+<p style="margin: 0 0 28px; font-size: 16px; line-height: 1.55; color: #4F4F4F">Worked out by code, not guessed. Each result comes with one sentence you can check.</p>
+<div style="border-top: 1px solid #111111">
+<div style="padding: 20px 0; border-bottom: 1px solid #E7E7E3">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">You → Jordan → YSIG</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #1E7A46; background: #EAF5EE">Verified</span></div>
+<p style="margin: 0 0 12px; font-size: 17px; line-height: 1.45">Jordan is your friend and a YSIG Analyst (confirmed on the club’s site).</p>
+<span style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; height: 6px; background: #EFEFEC; border-radius: 3px"><span style="display: block; width: 93%; height: 6px; background: #D2440C; border-radius: 3px"></span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">0.93</span></span>
+</div>
+<div style="padding: 20px 0; border-bottom: 1px solid #E7E7E3">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">You → Priya → Sam → YSIG</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #1E7A46; background: #EAF5EE">Verified</span></div>
+<p style="margin: 0 0 12px; font-size: 17px; line-height: 1.45; color: #4F4F4F">Priya is your friend, and her friend Sam is on the YSIG board.</p>
+<span style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; height: 6px; background: #EFEFEC; border-radius: 3px"><span style="display: block; width: 63%; height: 6px; background: #111111; border-radius: 3px"></span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">0.63</span></span>
+</div>
+</div>
+<div style="display: grid; gap: 12px; margin-top: 24px; font-size: 15px; line-height: 1.5; color: #4F4F4F">
+<p style="margin: 0"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1E7A46; margin-right: 10px"></span><strong style="color: #111111; font-weight: 600">Verified</strong> — confirmed on a public source.</p>
+<p style="margin: 0"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #B07A00; margin-right: 10px"></span><strong style="color: #111111; font-weight: 600">Likely</strong> — public sources point that way.</p>
+<p style="margin: 0"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #9C9C95; margin-right: 10px"></span><strong style="color: #111111; font-weight: 600">Self-reported</strong> — added by the student.</p>
+</div>
+</section>
+
+<section id="privacy" style="padding: 80px 12px 0">
+<div style="background: #F5F5F2; border-radius: 18px; padding: 28px 20px 12px">
+<p style="margin: 0 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">(03) Privacy</p>
+<h2 style="margin: 0 0 24px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 44px; line-height: 0.96; letter-spacing: -0.04em">NEPO drafts. <span style="color: #D2440C">You send.</span></h2>
+<ol style="list-style: none; margin: 0; padding: 0">
+<li style="display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid #DADAD4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">01</span><span style="font-size: 15px; line-height: 1.5"><strong style="display: block; font-weight: 600; margin-bottom: 2px">Nobody is contacted by NEPO</strong><span style="color: #4F4F4F">No texts, emails or notifications.</span></span></li>
+<li style="display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid #DADAD4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">02</span><span style="font-size: 15px; line-height: 1.5"><strong style="display: block; font-weight: 600; margin-bottom: 2px">Yale only</strong><span style="color: #4F4F4F">Everything past sign-in needs a NetID.</span></span></li>
+<li style="display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid #DADAD4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">03</span><span style="font-size: 15px; line-height: 1.5"><strong style="display: block; font-weight: 600; margin-bottom: 2px">Friend lists stay private</strong><span style="color: #4F4F4F">A path shows one friendship at a time, only to that person’s friends.</span></span></li>
+<li style="display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid #DADAD4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">04</span><span style="font-size: 15px; line-height: 1.5"><strong style="display: block; font-weight: 600; margin-bottom: 2px">No is one tap</strong><span style="color: #4F4F4F">You only ever see “not right now”.</span></span></li>
+<li style="display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid #DADAD4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">05</span><span style="font-size: 15px; line-height: 1.5"><strong style="display: block; font-weight: 600; margin-bottom: 2px">Public sources only</strong><span style="color: #4F4F4F">NEPO never logs in to LinkedIn.</span></span></li>
+<li style="display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid #DADAD4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">06</span><span style="font-size: 15px; line-height: 1.5"><strong style="display: block; font-weight: 600; margin-bottom: 2px">Hide me from NEPO</strong><span style="color: #4F4F4F">One switch removes you from search, paths and research.</span></span></li>
+</ol>
+</div>
+</section>
+
+<section style="padding: 72px 20px 56px">
+<a href="B-Phone-Signin.dc.html" style="display: block; border-top: 1px solid #111111; border-bottom: 1px solid #111111; padding: 28px 0">
+<span style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B; margin-bottom: 10px">Sign in with your Yale NetID</span>
+<span style="display: flex; justify-content: space-between; align-items: center; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: -0.04em">Search your first club <span aria-hidden="true" style="color: #D2440C">→</span></span>
+</a>
+</section>
+</main>
+
+<footer style="padding: 0 20px 36px; font-size: 14px; color: #6B6B6B">
+<p style="margin: 0 0 4px"><strong style="color: #111111; font-family: 'Inter Tight', sans-serif">nepo</strong> · for Yale students</p>
+<p style="margin: 0">yalenepo.xyz</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":4650}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

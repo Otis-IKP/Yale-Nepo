@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Page, SectionTitle } from "@/components/app/Page";
 import { PersonAvatar } from "@/components/app/PersonAvatar";
 import { ClubSearch } from "@/components/home/ClubSearch";
@@ -9,6 +9,7 @@ import { pageUser } from "@/server/auth/page";
 import { friendCounts } from "@/server/friends/service";
 import { listIntros } from "@/server/intros/service";
 import { recentSearches } from "@/server/paths/service";
+import { displayFirstName } from "@/server/people/service";
 
 export default async function Home() {
   const { db, me } = await pageUser("/");
@@ -21,75 +22,92 @@ export default async function Home() {
   const waiting = incoming.filter((i) => i.status === "sent");
 
   return (
-    <Page title="Which club or company are you aiming for?">
-      <ClubSearch />
+    <Page kicker={`Hi ${displayFirstName(me.person)}`} title="Which club or company are you aiming for?">
+      <div className="max-w-3xl">
+        <ClubSearch />
+      </div>
 
       {!me.user.onboardingDoneAt ? (
-        <Link href="/onboarding" className="mt-5 flex min-h-14 items-center gap-3 rounded-2xl border bg-muted/50 px-4 py-3">
+        <Link
+          href="/onboarding"
+          className="mt-8 flex min-h-16 max-w-3xl items-center gap-3 rounded-2xl bg-band px-5 py-4 hover:bg-band-hover"
+        >
           <span className="min-w-0 flex-1">
-            <span className="block font-medium">Finish setting up</span>
+            <span className="block font-semibold">Finish setting up</span>
             <span className="block text-sm text-muted-foreground">Add your clubs and a few friends.</span>
           </span>
-          <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <ArrowRight className="size-5 shrink-0" aria-hidden />
         </Link>
       ) : null}
 
-      {waiting.length > 0 ? (
-        <>
-          <SectionTitle>Waiting on you</SectionTitle>
-          <ul className="divide-y rounded-2xl border">
-            {waiting.map((i) => (
-              <li key={i.id}>
-                <Link href={`/intros/${i.id}`} className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-muted">
-                  <PersonAvatar person={i.requester} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{i.requester.name} is asking for an intro</span>
-                    <span className="block truncate text-sm text-muted-foreground">{i.club.short_name ?? i.club.name}</span>
-                  </span>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
+      <div className="grid gap-x-12 lg:grid-cols-2">
+        <section aria-labelledby="recent">
+          <SectionTitle className="mt-12">
+            <span id="recent">Recent searches</span>
+          </SectionTitle>
+          {recent.length === 0 ? (
+            <p className="py-6 text-sm text-muted-foreground">Nothing yet. Search for a club or a company above to see who can help.</p>
+          ) : (
+            <ul className="divide-y border-b">
+              {recent.map((s) => (
+                <li key={s.search_id}>
+                  <Link href={`/paths/${s.search_id}`} className="group flex min-h-16 items-center gap-3 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold group-hover:text-brand">{s.club.name}</span>
+                      <span className="block text-sm text-muted-foreground">
+                        {s.result_count === 0 ? "No path yet" : `${s.result_count} ${s.result_count === 1 ? "path" : "paths"}`}
+                      </span>
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-      {friends.friends < 5 ? (
-        <div className="mt-5 rounded-2xl border p-4">
-          <div className="font-medium">
-            {friends.friends === 0 ? "Add friends to find a way in" : `You have ${friends.friends} ${friends.friends === 1 ? "friend" : "friends"} on NEPO`}
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            NEPO can only route you through people you&apos;ve added. Five or more gives it something to work with.
-          </p>
-          <Link href="/friends?tab=find" className={cn(buttonVariants({ variant: "outline", size: "tap" }), "mt-3")}>
-            Find friends
-          </Link>
-        </div>
-      ) : null}
+        <section aria-label="Waiting on you">
+          {waiting.length > 0 ? (
+            <>
+              <h2 className="mt-12 pb-3 text-[15px] font-semibold">
+                Waiting on you <span className="font-mono text-xs font-normal text-brand">{waiting.length}</span>
+              </h2>
+              <ul className="grid gap-3">
+                {waiting.map((i) => (
+                  <li key={i.id} className="rounded-2xl bg-band p-5">
+                    <div className="flex items-center gap-3">
+                      <PersonAvatar person={i.requester} />
+                      <p className="min-w-0 flex-1 leading-snug">
+                        <span className="font-semibold">{i.requester.name}</span> is asking for an intro
+                        <span className="block text-sm text-muted-foreground">{i.club.short_name ?? i.club.name}</span>
+                      </p>
+                    </div>
+                    <Link href={`/intros/${i.id}`} className={cn(buttonVariants({ size: "tap" }), "mt-4")}>
+                      Read and answer
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
 
-      <SectionTitle>Recent searches</SectionTitle>
-      {recent.length === 0 ? (
-        <p className="rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-          Nothing yet. Search for a club or a company above to see who can help.
-        </p>
-      ) : (
-        <ul className="divide-y rounded-2xl border">
-          {recent.map((s) => (
-            <li key={s.search_id}>
-              <Link href={`/paths/${s.search_id}`} className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-muted">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{s.club.name}</span>
-                  <span className="block text-sm text-muted-foreground">
-                    {s.result_count === 0 ? "No path yet" : `${s.result_count} ${s.result_count === 1 ? "path" : "paths"}`}
-                  </span>
-                </span>
-                <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          {friends.friends < 5 ? (
+            <div className={cn("rounded-2xl bg-band p-5", waiting.length > 0 ? "mt-3" : "mt-12")}>
+              <div className="font-semibold">
+                {friends.friends === 0
+                  ? "Add friends to find a way in"
+                  : `You have ${friends.friends} ${friends.friends === 1 ? "friend" : "friends"} on NEPO`}
+              </div>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                NEPO can only route you through people you&apos;ve added. Five or more gives it something to work with.
+              </p>
+              <Link href="/friends?tab=find" className={cn(buttonVariants({ variant: "outline", size: "tap" }), "mt-4")}>
+                Find friends
               </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+            </div>
+          ) : null}
+        </section>
+      </div>
     </Page>
   );
 }

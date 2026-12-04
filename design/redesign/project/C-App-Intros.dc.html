@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO app · Intros · Quad</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F7FB}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F4F7FB; color: #0B1F38; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px">
+
+<aside style="flex: 1 1 210px; max-width: 236px; box-sizing: border-box; background: #00356B; color: #FFFFFF; border-radius: 28px; padding: 24px 14px; display: flex; flex-direction: column; gap: 28px">
+<a href="C-Landing.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 0 10px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.02em"><svg width="30" height="18" viewBox="0 0 34 20" aria-hidden="true"><circle cx="6" cy="10" r="5" fill="#FFFFFF"></circle><path d="M11 10 C 16 2, 20 18, 24 10" fill="none" stroke="#FFD449" stroke-width="3" stroke-linecap="round"></path><circle cx="28" cy="10" r="5" fill="#FFD449"></circle></svg>NEPO</a>
+<nav aria-label="App" style="display: grid; gap: 4px; font-size: 16px; font-weight: 600">
+<a href="C-App-Home.dc.html" style="height: 46px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; color: #D3E0F0">Home</a>
+<a href="C-App-Home.dc.html" style="height: 46px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; color: #D3E0F0">Friends</a>
+<a href="C-App-Home.dc.html" style="height: 46px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; color: #D3E0F0">Clubs</a>
+<a href="C-App-Intros.dc.html" aria-current="page" style="height: 46px; padding: 0 14px; border-radius: 999px; background: #FFD449; color: #0B1F38; display: flex; align-items: center; gap: 12px"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 10.5l2.2-7h9.6l2.2 7v4.5H2z M2 10.5h4l1 2h4l1-2h4" fill="none" stroke="#0B1F38" stroke-width="1.8"></path></svg>Intros</a>
+<a href="C-App-Home.dc.html" style="height: 46px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; color: #D3E0F0">Me</a>
+</nav>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: clamp(20px, 3.5vw, 48px) clamp(12px, 3.5vw, 48px)">
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 1 1 520px; min-width: 0">
+<h1 style="margin: 0 0 20px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 52px; line-height: 1; letter-spacing: -0.035em">Intros</h1>
+<div role="tablist" aria-label="Intros" style="display: inline-flex; padding: 5px; background: #FFFFFF; border-radius: 999px; margin-bottom: 18px">
+<button type="button" role="tab" aria-selected="{{onSent}}" onClick="{{showSent}}" style="height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: {{sentBg}}; color: {{sentFg}}; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">You asked · 3</button>
+<button type="button" role="tab" aria-selected="{{onRecv}}" onClick="{{showRecv}}" style="height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: {{recvBg}}; color: {{recvFg}}; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Asked of you · 1</button>
+</div>
+
+<sc-if value="{{onSent}}" hint-placeholder-val="{{ true }}">
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; gap: 10px">
+<li style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<span style="width: 46px; height: 46px; border-radius: 50%; background: #FFD449; display: flex; align-items: center; justify-content: center; font-weight: 700">JL</span>
+<span style="flex: 1 1 220px; min-width: 0"><strong style="display: block; font-size: 17px">Jordan Lee · YSIG</strong><span style="font-size: 15px; color: #4A5B70">Said yes today. Jordan will make the intro.</span></span>
+<span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #E3F4EA; color: #157347; display: flex; align-items: center; font-size: 13px; font-weight: 700">Accepted</span>
+<button type="button" onClick="{{noop}}" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid #00356B; background: #FFFFFF; color: #00356B; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Mark as done</button>
+</li>
+<li style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<span style="width: 46px; height: 46px; border-radius: 50%; background: #E8EDF4; color: #00356B; display: flex; align-items: center; justify-content: center; font-weight: 700">PK</span>
+<span style="flex: 1 1 220px; min-width: 0"><strong style="display: block; font-size: 17px">Priya Kapoor · YPU</strong><span style="font-size: 15px; color: #4A5B70">In Priya’s NEPO inbox since yesterday.</span></span>
+<span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #E3EDFA; color: #00356B; display: flex; align-items: center; font-size: 13px; font-weight: 700">Waiting</span>
+<button type="button" onClick="{{noop}}" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #F4F7FB; color: #0B1F38; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Cancel ask</button>
+</li>
+<li style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<span style="width: 46px; height: 46px; border-radius: 50%; background: #E8EDF4; color: #4A5B70; display: flex; align-items: center; justify-content: center; font-weight: 700">AM</span>
+<span style="flex: 1 1 220px; min-width: 0"><strong style="display: block; font-size: 17px">Ana Morales · YDN</strong><span style="font-size: 15px; color: #4A5B70">NEPO won’t suggest Ana for YDN for 30 days.</span></span>
+<span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #E8EDF4; color: #4A5B70; display: flex; align-items: center; font-size: 13px; font-weight: 700">Not right now</span>
+</li>
+</ul>
+</sc-if>
+
+<sc-if value="{{onRecv}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border-radius: 28px; padding: 24px">
+<div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px"><span style="width: 48px; height: 48px; border-radius: 50%; background: #FFD449; display: flex; align-items: center; justify-content: center; font-weight: 700">BO</span><span style="font-size: 16px; line-height: 1.35"><strong style="font-size: 18px">Ben Okafor</strong> wants an intro to the Dramat<br><span style="font-size: 14px; color: #4A5B70">Saybrook ’27 · your friend · 2 hours ago</span></span></div>
+<p style="margin: 0 0 20px; padding: 18px; background: #F4F7FB; border-radius: 20px; font-size: 16px; line-height: 1.55">Hi Maya! I’d love to audition for the Dramat this spring. Could you introduce me to someone on the board, or tell me how it works? No worries if not.</p>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><button type="button" onClick="{{accept}}" style="flex: 1 1 160px; height: 54px; border: 0; border-radius: 999px; background: #00356B; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Accept</button><button type="button" onClick="{{decline}}" style="flex: 1 1 160px; height: 54px; border: 0; border-radius: 999px; background: #F4F7FB; color: #0B1F38; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Not right now</button></div>
+<p style="margin: 12px 0 0; font-size: 14px; color: #4A5B70; text-align: center">No reason needed. Ben only ever sees “not right now”.</p>
+</sc-if>
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 14px 18px; border-radius: 18px; background: {{answerBg}}; font-size: 16px; font-weight: 600; color: {{answerColor}}">{{answerText}}</p>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<aside aria-label="How an ask moves" style="flex: 1 1 260px; min-width: 0; max-width: 320px; background: #FFFFFF; border-radius: 28px; padding: 24px">
+<h2 style="margin: 0 0 16px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px">How an ask moves</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; gap: 14px">
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: #E8EDF4; color: #00356B; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">1</span><span style="font-size: 15px; line-height: 1.4"><strong>Drafted</strong><br><span style="color: #4A5B70">Only you see it.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: #00356B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">2</span><span style="font-size: 15px; line-height: 1.4"><strong>Sent</strong><br><span style="color: #4A5B70">By you, from Messages or NEPO.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: #FFD449; color: #0B1F38; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">3</span><span style="font-size: 15px; line-height: 1.4"><strong>Accepted</strong><br><span style="color: #4A5B70">Or “not right now”, no reason.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: #E3F4EA; color: #157347; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">4</span><span style="font-size: 15px; line-height: 1.4"><strong>Done</strong><br><span style="color: #4A5B70">You mark it once you’ve met.</span></span></li>
+</ol>
+<p style="margin: 18px 0 0; font-size: 13px; line-height: 1.5; color: #4A5B70">Answers appear here next time you open NEPO. Nobody gets notified.</p>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'sent', answer: null };
+  }
+  renderVals() {
+    const s = this.state;
+    const sent = s.tab === 'sent';
+    return {
+      onSent: sent, onRecv: !sent,
+      sentBg: sent ? '#00356B' : 'transparent', sentFg: sent ? '#FFFFFF' : '#4A5B70',
+      recvBg: !sent ? '#00356B' : 'transparent', recvFg: !sent ? '#FFFFFF' : '#4A5B70',
+      showSent: () => this.setState({ tab: 'sent' }), showRecv: () => this.setState({ tab: 'recv' }),
+      open: !s.answer, answered: !!s.answer,
+      answerText: s.answer === 'yes' ? 'Accepted! Ben will see it next time he opens NEPO.' : 'Declined. Ben will see “not right now”, and no reason.',
+      answerColor: s.answer === 'yes' ? '#157347' : '#4A5B70',
+      answerBg: s.answer === 'yes' ? '#E3F4EA' : '#F4F7FB',
+      accept: () => this.setState({ answer: 'yes' }), decline: () => this.setState({ answer: 'no' }),
+      noop: () => {}
+    };
+  }
+}
+</script>
+</body>
+</html>

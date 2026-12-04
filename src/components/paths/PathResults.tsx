@@ -72,28 +72,47 @@ function emptyState(reason: EmptyReason | null, club: PathSearchResponse["club"]
   }
 }
 
-function ConnectorCard({ result, onAsk, employer }: { result: PathResult; onAsk: () => void; employer: boolean }) {
+function ConnectorCard({
+  result,
+  rank,
+  onAsk,
+  employer,
+}: {
+  result: PathResult;
+  rank: number;
+  onAsk: () => void;
+  employer: boolean;
+}) {
   const c = result.connector;
   const status = result.link.type === "member" ? result.link.status : result.target?.status;
   const evidence = result.link.type === "member" ? result.link.evidence_url : null;
+  const best = rank === 1;
   return (
-    <li className="rounded-2xl border p-4">
-      <div className="flex items-center gap-3">
-        <PersonAvatar person={c} />
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-medium">{c.name}</div>
-          <div className="truncate text-sm text-muted-foreground">
-            {[personMeta(c), employer ? (result.hops === 1 ? "Was there" : "Knows someone who was") : result.hops === 1 ? "In the club" : "Knows a member"]
-              .filter(Boolean)
-              .join(" · ")}
+    <li className={cn("flex gap-4 px-4 py-5 sm:gap-5 sm:px-5", best ? "bg-band" : "border-b")}>
+      <span
+        className={cn("w-6 shrink-0 font-display text-[32px] leading-none font-medium tracking-[-0.04em]", best ? "text-brand" : "text-faint")}
+        aria-hidden
+      >
+        {rank}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-3">
+          <PersonAvatar person={c} className={best ? "[&_[data-slot=avatar-fallback]]:bg-background" : undefined} />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[17px] font-semibold">{c.name}</div>
+            <div className="text-sm leading-snug text-muted-foreground">
+              {[personMeta(c), employer ? (result.hops === 1 ? "Was there" : "Knows someone who was") : result.hops === 1 ? "In the club" : "Knows a member"]
+                .filter(Boolean)
+                .join(" · ")}
+            </div>
           </div>
+          {status ? <StatusBadge status={status} evidenceUrl={evidence} /> : null}
         </div>
-        {status ? <StatusBadge status={status} evidenceUrl={evidence} /> : null}
+        <p className="mt-3 text-base leading-relaxed">{result.why}</p>
+        <Button size="tap" variant={best ? "default" : "outline"} className="mt-4 w-full sm:w-auto sm:px-7" onClick={onAsk}>
+          Ask {c.first_name}
+        </Button>
       </div>
-      <p className="mt-3 text-[0.95rem] leading-relaxed">{result.why}</p>
-      <Button size="tap" className="mt-3 w-full" onClick={onAsk}>
-        Ask {c.first_name}
-      </Button>
     </li>
   );
 }
@@ -149,23 +168,23 @@ export function PathResults({ initial }: { initial: PathSearchResponse }) {
           {empty.body}
         </EmptyState>
       ) : (
-        <ol className="space-y-3">
-          {data.results.map((r) => (
-            <ConnectorCard key={r.connector.netid} result={r} onAsk={() => setAsking(r)} employer={data.club.kind === "employer"} />
+        <ol className="border-t border-foreground">
+          {data.results.map((r, i) => (
+            <ConnectorCard key={r.connector.netid} result={r} rank={i + 1} onAsk={() => setAsking(r)} employer={data.club.kind === "employer"} />
           ))}
         </ol>
       )}
 
       {polling ? (
-        <p className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+        <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
           <LoaderCircle className="size-4 animate-spin" aria-hidden />
           Still looking for more connections…
         </p>
       ) : null}
 
       {data.results.length > 0 ? (
-        <div className="mt-4 text-center">
-          <Button variant="ghost" size="tap" onClick={shareGraph} disabled={share.state === "pending"}>
+        <div className="mt-5">
+          <Button variant="ghost" size="tap" className="-ml-4" onClick={shareGraph} disabled={share.state === "pending"}>
             <Share2 aria-hidden />
             {share.state === "pending" ? "Creating link…" : "Share this path"}
           </Button>

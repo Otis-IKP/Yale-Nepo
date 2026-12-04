@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO app · Ask sheet · Paper · phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; color: #111111; font-family: 'Inter', system-ui, sans-serif">
+<div aria-hidden="true" style="padding: 76px 20px 0">
+<p style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 42px; letter-spacing: -0.04em">2 ways into YSIG</p>
+</div>
+<div style="position: absolute; inset: 0; background: rgba(17, 17, 17, 0.32)"></div>
+
+<section aria-labelledby="bm-ask" style="position: absolute; left: 0; right: 0; bottom: 0; top: 96px; box-sizing: border-box; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 10px 20px 28px; display: flex; flex-direction: column">
+<span style="width: 40px; height: 4px; border-radius: 2px; background: #D3D3CD; align-self: center; margin-bottom: 12px"></span>
+<div style="display: flex; align-items: flex-start; justify-content: space-between">
+<div><p style="margin: 0 0 2px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6B6B6B">Draft · only you can see this</p><h1 id="bm-ask" style="margin: 0 0 16px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 30px; letter-spacing: -0.03em">Ask Jordan</h1></div>
+<a href="B-Phone-Paths.dc.html" aria-label="Close" style="width: 44px; height: 44px; margin-right: -10px; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#111111" stroke-width="1.6"></path></svg></a>
+</div>
+<div role="group" aria-label="Tone" style="display: flex; padding: 3px; background: #EFEFEC; border-radius: 999px; margin-bottom: 12px">
+<button type="button" onClick="{{toCasual}}" aria-pressed="{{casual}}" style="flex: 1; height: 38px; border: 0; border-radius: 999px; background: {{casualBg}}; color: #111111; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Casual</button>
+<button type="button" onClick="{{toPolite}}" aria-pressed="{{polite}}" style="flex: 1; height: 38px; border: 0; border-radius: 999px; background: {{politeBg}}; color: #111111; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Polite</button>
+</div>
+<label for="bm-draft" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message to Jordan</label>
+<textarea id="bm-draft" value="{{draft}}" onChange="{{edit}}" style="flex: 1; min-height: 170px; width: 100%; box-sizing: border-box; resize: none; background: #F5F5F2; border: 0; border-radius: 16px; padding: 16px; color: #111111; font: inherit; font-size: 16px; line-height: 1.55"></textarea>
+<button type="button" onClick="{{regen}}" style="height: 44px; align-self: flex-start; padding: 0; border: 0; background: transparent; color: #111111; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Write another version</button>
+<button type="button" onClick="{{copy}}" style="width: 100%; height: 54px; margin-top: 6px; border: 0; border-radius: 999px; background: #111111; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 500; cursor: pointer">{{copyLabel}}</button>
+<button type="button" onClick="{{noop}}" style="width: 100%; height: 54px; margin-top: 8px; border: 1px solid #D3D3CD; border-radius: 999px; background: #FFFFFF; color: #111111; font: inherit; font-size: 16px; cursor: pointer">Send through NEPO</button>
+<p style="margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: #6B6B6B; text-align: center">NEPO never sends anything. You press send in Messages, or it waits in Jordan’s NEPO inbox.</p>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const BM_DRAFTS = {
+  casual: ['Hey Jordan! I’m thinking about rushing YSIG this semester and saw you’re an analyst. Would you be up for telling me a bit about it, or introducing me to someone on the board? Totally fine if not!', 'Hi Jordan! Quick favor: I’d love to get involved with YSIG. Any chance you could tell me what it’s like, or connect me with someone on the board? No worries if not.'],
+  polite: ['Hi Jordan, I hope your semester is going well. I’m interested in applying to YSIG and saw that you’re an analyst there. Would you be open to telling me a little about the club, or introducing me to someone on the board? No pressure at all.', 'Hi Jordan, I’m hoping to join YSIG this year and would really value your perspective as an analyst. If you have a moment, could you share what it’s like, or put me in touch with a board member? Thank you either way.']
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tone: 'casual', n: 0, draft: BM_DRAFTS.casual[0], copied: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (tone, n) => this.setState({ tone, n, draft: BM_DRAFTS[tone][n], copied: false });
+    return {
+      draft: s.draft,
+      casual: s.tone === 'casual', polite: s.tone === 'polite',
+      casualBg: s.tone === 'casual' ? '#FFFFFF' : 'transparent',
+      politeBg: s.tone === 'polite' ? '#FFFFFF' : 'transparent',
+      toCasual: () => set('casual', 0), toPolite: () => set('polite', 0),
+      regen: () => set(s.tone, (s.n + 1) % 2),
+      edit: (e) => this.setState({ draft: e.target.value, copied: false }),
+      copy: () => this.setState({ copied: true }),
+      copyLabel: s.copied ? 'Copied. Opening Messages…' : 'Copy and open Messages',
+      noop: () => {}
+    };
+  }
+}
+</script>
+</body>
+</html>

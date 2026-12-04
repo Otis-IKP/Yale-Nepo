@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion · Phone flow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 100%; box-sizing: border-box; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.body}}; border-radius: {{t.radius}}; overflow: hidden; padding: {{pad}}; display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center; justify-content: center">
+
+<div style="flex: 0 0 auto; width: {{phoneW}}px; height: {{phoneH}}px">
+<div style="width: 300px; height: 620px; transform: scale({{scale}}); transform-origin: top left; box-sizing: border-box; border: 10px solid {{p.bezel}}; border-radius: 46px; background: {{p.bg}}; overflow: hidden; position: relative; font-family: {{t.body}}; color: {{p.text}}" role="img" aria-label="{{aria}}">
+
+<sc-if value="{{s0}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; padding: 22px 18px">
+<p style="margin: 0 0 8px; font-size: 12px; color: {{p.muted}}">Hi Maya</p>
+<p style="margin: 0 0 18px; font-family: {{t.display}}; font-weight: {{t.dispW}}; font-size: 24px; line-height: 1.05; letter-spacing: -0.02em">Which club do you want in?</p>
+<div style="height: 44px; box-sizing: border-box; border: 1.5px solid {{p.primary}}; border-radius: 12px; background: {{p.card}}; display: flex; align-items: center; padding: 0 12px; font-size: 16px; font-weight: 600">{{typed}}<span style="display: inline-block; width: 2px; height: 20px; margin-left: 1px; background: {{p.primary}}"></span></div>
+<div style="margin-top: 12px; height: 56px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{p.line}}; background: {{sugBg}}; padding: 9px 12px; opacity: {{sugOp}}; transition: opacity 300ms ease, background 200ms ease"><p style="margin: 0; font-size: 14px; font-weight: 700">YSIG</p><p style="margin: 0; font-size: 12px; color: {{p.muted}}">Yale Student Investment Group</p></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s1up}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; padding: 22px 16px">
+<p style="margin: 0 0 6px; font-size: 12px; color: {{p.muted}}">← YSIG</p>
+<p style="margin: 0 0 14px; font-family: {{t.display}}; font-weight: {{t.dispW}}; font-size: 24px; line-height: 1.05; letter-spacing: -0.02em">2 ways into YSIG</p>
+<div style="background: {{p.card}}; border: 1.5px solid {{p.primary}}; border-radius: 14px; padding: 12px; margin-bottom: 10px; opacity: {{c1Op}}; transform: translateY({{c1Y}}px); transition: opacity 400ms ease, transform 400ms ease">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px"><span style="font-size: 14px; font-weight: 700">Jordan Lee</span><span style="font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: {{p.okBg}}; color: {{p.ok}}">Verified</span></div>
+<p style="margin: 0 0 10px; font-size: 12px; line-height: 1.4; color: {{p.muted}}">Jordan is your friend and a YSIG Analyst (confirmed on the club’s site).</p>
+<div style="height: 38px; border-radius: 10px; background: {{askBg}}; color: {{p.primaryInk}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; transition: background 200ms ease">Ask Jordan</div>
+</div>
+<div style="background: {{p.card}}; border: 1px solid {{p.line}}; border-radius: 14px; padding: 12px; opacity: {{c2Op}}; transform: translateY({{c2Y}}px); transition: opacity 400ms ease, transform 400ms ease">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px"><span style="font-size: 14px; font-weight: 700">Priya Kapoor</span><span style="font-size: 11px; color: {{p.muted}}">via Sam</span></div>
+<p style="margin: 0; font-size: 12px; line-height: 1.4; color: {{p.muted}}">Priya is your friend, and her friend Sam is on the YSIG board.</p>
+</div>
+</div>
+</sc-if>
+
+<div style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); opacity: {{dimOp}}; transition: opacity 300ms ease; pointer-events: none"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 520px; box-sizing: border-box; background: {{p.bg}}; border-radius: 22px 22px 0 0; padding: 10px 16px 16px; transform: translateY({{sheetY}}%); transition: transform 450ms cubic-bezier(.3,.7,.2,1)">
+<span style="display: block; width: 36px; height: 4px; border-radius: 2px; background: {{p.line}}; margin: 0 auto 12px"></span>
+<p style="margin: 0 0 2px; font-family: {{t.display}}; font-weight: {{t.dispW}}; font-size: 22px; letter-spacing: -0.02em">Ask Jordan</p>
+<p style="margin: 0 0 12px; font-size: 11px; color: {{p.muted}}">Drafted by NEPO · you can edit it</p>
+<div style="display: flex; gap: 6px; margin-bottom: 10px"><span style="height: 28px; padding: 0 12px; border-radius: 999px; background: {{p.primary}}; color: {{p.primaryInk}}; font-size: 12px; font-weight: 600; display: flex; align-items: center">Casual</span><span style="height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid {{p.line}}; font-size: 12px; display: flex; align-items: center">Polite</span></div>
+<div style="height: 196px; box-sizing: border-box; background: {{p.card}}; border: 1px solid {{p.line}}; border-radius: 14px; padding: 12px; font-size: 13px; line-height: 1.5">{{msg}}</div>
+<div style="margin-top: 12px; height: 44px; border-radius: 12px; background: {{copyBg}}; color: {{p.primaryInk}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; transition: background 200ms ease">{{copyLabel}}</div>
+<div style="margin-top: 8px; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{p.line}}; display: flex; align-items: center; justify-content: center; font-size: 14px">Send through NEPO</div>
+<p style="margin: 10px 0 0; font-size: 11px; text-align: center; color: {{p.muted}}">NEPO never sends it for you.</p>
+</div>
+
+<div style="position: absolute; left: 14px; right: 14px; top: 14px; padding: 10px 14px; border-radius: 14px; background: {{p.toastBg}}; color: {{p.toastInk}}; font-size: 12px; line-height: 1.35; opacity: {{toastOp}}; transform: translateY({{toastY}}px); transition: opacity 300ms ease, transform 300ms ease"><strong style="font-weight: 700">Copied.</strong> Messages is open. You press send.</div>
+
+<div style="position: absolute; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: {{p.tap}}; border: 2px solid {{p.tapRing}}; box-sizing: border-box; opacity: {{tap.op}}; transform: translate({{tap.x}}px, {{tap.y}}px) scale({{tap.s}}); transition: opacity 200ms ease, transform 250ms ease"></div>
+</div>
+</div>
+
+<div style="flex: 1 1 360px; min-width: 0; max-width: 460px">
+<sc-if value="{{showHeading}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0 0 12px; font-family: {{t.mono}}; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: {{t.accent}}">How NEPO works</p>
+<p style="margin: 0 0 24px; font-family: {{t.display}}; font-weight: {{t.dispW}}; font-size: {{titleSize}}px; line-height: 1.02; letter-spacing: -0.025em">From a club name to a message you send.</p>
+</sc-if>
+<ol style="list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="4">
+<li>
+<button type="button" onClick="{{st.pick}}" aria-current="{{st.cur}}" style="width: 100%; text-align: left; display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 1px solid {{st.bd}}; background: {{st.bg}}; color: {{t.text}}; font: inherit; cursor: pointer">
+<span style="flex: none; width: 28px; height: 28px; border-radius: 50%; background: {{st.numBg}}; color: {{st.numFg}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{st.n}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">{{st.title}}</span><span style="display: block; font-size: 14px; line-height: 1.45; color: {{t.muted}}">{{st.body}}</span><span style="display: block; height: 3px; margin-top: 10px; border-radius: 2px; background: {{t.track}}; opacity: {{st.barOp}}"><span style="display: block; height: 3px; border-radius: 2px; width: {{st.pct}}%; background: {{t.accent}}"></span></span></span>
+</button>
+</li>
+</sc-for>
+</ol>
+<button type="button" onClick="{{toggle}}" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid {{t.line}}; background: transparent; color: {{t.text}}; font: inherit; font-size: 14px; cursor: pointer">{{toggleLabel}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["quad","signal","paper"],"default":"quad"},"layout":{"editor":"enum","options":["wide","tall"],"default":"wide"},"showHeading":{"editor":"boolean","default":true},"$preview":{"width":1200,"height":760}}'>
+const NF_THEMES = {
+  quad: { bg: '#00356B', text: '#FFFFFF', muted: '#D3E0F0', line: '#3A6CA3', track: '#1A4C80', accent: '#FFD449', accentInk: '#0B1F38', stepBg: '#0A3F78', body: "'DM Sans', system-ui, sans-serif", mono: "'DM Sans', system-ui, sans-serif", display: "'Bricolage Grotesque', 'DM Sans', sans-serif", dispW: 700, radius: '28px',
+    p: { bezel: '#0B1F38', bg: '#F4F7FB', text: '#0B1F38', muted: '#4A5B70', card: '#FFFFFF', line: '#D5DFEC', primary: '#00356B', primaryInk: '#FFFFFF', pressed: '#002550', hi: '#FFF4CC', ok: '#157347', okBg: '#E3F4EA', toastBg: '#0B1F38', toastInk: '#FFFFFF', tap: 'rgba(0, 53, 107, 0.18)', tapRing: '#00356B' } },
+  paper: { bg: '#FFFFFF', text: '#111111', muted: '#4F4F4F', line: '#E7E7E3', track: '#EFEFEC', accent: '#D2440C', accentInk: '#FFFFFF', stepBg: '#F5F5F2', body: "'Inter', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace", display: "'Inter Tight', 'Inter', sans-serif", dispW: 600, radius: '14px',
+    p: { bezel: '#111111', bg: '#FFFFFF', text: '#111111', muted: '#6B6B6B', card: '#F5F5F2', line: '#E3E3DE', primary: '#111111', primaryInk: '#FFFFFF', pressed: '#3A3A3A', hi: '#FBE9E1', ok: '#1E7A46', okBg: '#EAF5EE', toastBg: '#111111', toastInk: '#FFFFFF', tap: 'rgba(210, 68, 12, 0.18)', tapRing: '#D2440C' } },
+  signal: { bg: '#0B0D10', text: '#ECEEEA', muted: '#A4ABB3', line: '#2A313A', track: '#1D232A', accent: '#8BD3FF', accentInk: '#06141C', stepBg: '#12161B', body: "'Geist', system-ui, sans-serif", mono: "'Geist Mono', ui-monospace, monospace", display: "'Instrument Serif', Georgia, serif", dispW: 400, radius: '16px',
+    p: { bezel: '#2A313A', bg: '#0B0D10', text: '#ECEEEA', muted: '#A4ABB3', card: '#12161B', line: '#2A313A', primary: '#8BD3FF', primaryInk: '#06141C', pressed: '#5FB6E8', hi: '#152A38', ok: '#7BD88F', okBg: '#16261B', toastBg: '#ECEEEA', toastInk: '#0B0D10', tap: 'rgba(139, 211, 255, 0.25)', tapRing: '#8BD3FF' } }
+};
+const NF_STEPS = [
+  { title: 'Search the club', body: 'By its name or its initials.' },
+  { title: 'See your warmest path', body: 'Ranked, with the reason why.' },
+  { title: 'NEPO drafts the ask', body: 'In your voice. Change the tone or edit it.' },
+  { title: 'You send it', body: 'From your own Messages, or into their NEPO inbox.' }
+];
+const NF_DUR = [2600, 2600, 3600, 3200];
+const NF_MSG = 'Hey Jordan! I’m thinking about rushing YSIG this semester and saw you’re an analyst. Would you be up for telling me a bit about it, or introducing me to someone on the board? Totally fine if not!';
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 0, t: 0, auto: true, reduced: false };
+  }
+  componentDidMount() {
+    const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { this.setState({ reduced: true, auto: false, t: NF_DUR[0] }); return; }
+    this.timer = setInterval(() => {
+      const s = this.state; const d = NF_DUR[s.step];
+      if (s.t + 50 < d) this.setState({ t: s.t + 50 });
+      else if (s.auto) this.setState({ step: (s.step + 1) % 4, t: 0 });
+    }, 50);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const s = this.state;
+    const th = NF_THEMES[this.props.theme] || NF_THEMES.quad;
+    const p = th.p;
+    const tall = this.props.layout === 'tall';
+    const t = s.t; const st = s.step;
+    const scale = tall ? 0.86 : 1;
+    const typedN = st === 0 ? Math.max(0, Math.min(4, Math.floor((t - 300) / 220))) : 4;
+    const sugOn = st === 0 && t > 1300;
+    const tapAt = (x, y, from, to) => ({ x, y, op: t > from && t < to ? 1 : 0, s: t > from + 150 && t < to ? 0.8 : 1 });
+    let tap = { x: 140, y: 300, op: 0, s: 1 };
+    if (st === 0) tap = tapAt(140, 198, 1850, 2450);
+    if (st === 1) tap = tapAt(140, 198, 1650, 2400);
+    if (st === 3) tap = tapAt(140, 430, 300, 900);
+    const chars = st === 2 ? Math.max(0, Math.min(NF_MSG.length, Math.floor((t - 500) / 10))) : (st === 3 ? NF_MSG.length : 0);
+    const copied = st === 3 && t > 550;
+    return {
+      t: th, p, scale,
+      showHeading: this.props.showHeading ?? true,
+      pad: tall ? '24px 16px 28px' : '40px 48px',
+      phoneW: Math.round(300 * scale), phoneH: Math.round(620 * scale),
+      titleSize: tall ? 30 : 40,
+      s0: st === 0, s1up: st >= 1,
+      typed: 'YSIG'.slice(0, typedN),
+      sugOp: sugOn ? 1 : 0, sugBg: st === 0 && t > 2000 ? p.hi : p.card,
+      c1Op: st >= 1 && (st > 1 || t > 100) ? 1 : 0, c1Y: st > 1 || t > 100 ? 0 : 12,
+      c2Op: st >= 1 && (st > 1 || t > 350) ? 1 : 0, c2Y: st > 1 || t > 350 ? 0 : 12,
+      askBg: st === 1 && t > 1800 ? p.pressed : p.primary,
+      dimOp: st >= 2 ? 1 : 0,
+      sheetY: st >= 2 ? 0 : 105,
+      msg: NF_MSG.slice(0, chars),
+      copyBg: copied ? p.pressed : p.primary,
+      copyLabel: copied ? 'Copied' : 'Copy and open Messages',
+      toastOp: st === 3 && t > 800 ? 1 : 0, toastY: st === 3 && t > 800 ? 0 : -10,
+      tap,
+      aria: `A phone playing the NEPO app. Step ${st + 1} of 4: ${NF_STEPS[st].title}.`,
+      steps: NF_STEPS.map((x, i) => ({
+        n: i + 1, title: x.title, body: x.body, cur: i === st ? 'step' : undefined,
+        bg: i === st ? th.stepBg : 'transparent', bd: i === st ? th.line : 'transparent',
+        numBg: i === st ? th.accent : 'transparent', numFg: i === st ? th.accentInk : th.muted,
+        barOp: i === st ? 1 : 0, pct: i === st ? Math.round(Math.min(1, t / NF_DUR[i]) * 100) : 0,
+        pick: () => this.setState({ step: i, t: s.reduced ? NF_DUR[i] : 0, auto: false })
+      })),
+      toggle: () => this.setState({ auto: !s.auto, t: s.auto ? s.t : 0 }),
+      toggleLabel: s.auto ? 'Pause' : 'Play it through'
+    };
+  }
+}
+</script>
+</body>
+</html>

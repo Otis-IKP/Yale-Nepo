@@ -6,26 +6,26 @@ export const metadata: Metadata = { title: "What NEPO knows" };
 /** Public page linked from /login (privacy rule 5). It shows no directory data. */
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto w-full max-w-[480px] px-6 pt-12 pb-16">
+    <main className="mx-auto w-full max-w-[680px] px-5 pt-12 pb-16 lg:pt-16">
       <Link href="/login" className="text-sm text-muted-foreground underline underline-offset-4">
         Back to sign in
       </Link>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight text-balance">
+      <h1 className="mt-6 font-display text-[2.5rem] leading-[0.98] font-semibold tracking-[-0.04em] text-balance lg:text-[3.25rem]">
         What NEPO knows and how to remove yourself
       </h1>
 
-      <div className="mt-6 space-y-6 text-[0.95rem] leading-relaxed">
+      <div className="mt-8 space-y-8 text-base leading-relaxed">
         <section>
-          <h2 className="font-semibold">Who can use NEPO</h2>
-          <p className="mt-1 text-muted-foreground">
+          <h2 className="border-b border-foreground pb-2.5 text-[15px] font-semibold">Who can use NEPO</h2>
+          <p className="mt-3 text-muted-foreground">
             Only people who sign in with a Yale NetID. Nothing about any student is shown to anyone who has not signed
             in.
           </p>
         </section>
 
         <section>
-          <h2 className="font-semibold">What NEPO keeps about you if you have never signed in</h2>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
+          <h2 className="border-b border-foreground pb-2.5 text-[15px] font-semibold">What NEPO keeps about you if you have never signed in</h2>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
             <li>Your name, residential college, class year and directory photo, from the Yale student directory.</li>
             <li>
               Student organisations you publicly belong to, with your role, when a public page says so: a club&apos;s
@@ -47,8 +47,8 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-semibold">What NEPO keeps if you sign in</h2>
-          <p className="mt-1 text-muted-foreground">
+          <h2 className="border-b border-foreground pb-2.5 text-[15px] font-semibold">What NEPO keeps if you sign in</h2>
+          <p className="mt-3 text-muted-foreground">
             The friends you add, the clubs you tell it about, and the intros you send or
             receive. Your friend list is visible only to you. If you upload a LinkedIn PDF, it is read once and
             discarded; only the list of organisations and roles is kept.
@@ -56,15 +56,15 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-semibold">NEPO never contacts anyone for you</h2>
-          <p className="mt-1 text-muted-foreground">
+          <h2 className="border-b border-foreground pb-2.5 text-[15px] font-semibold">NEPO never contacts anyone for you</h2>
+          <p className="mt-3 text-muted-foreground">
             It drafts messages; you decide whether to send them. Nobody is emailed or texted automatically, and saying
             no to an intro takes one tap and needs no reason.
           </p>
         </section>
 
-        <section className="rounded-2xl border p-4">
-          <h2 className="font-semibold">How to remove yourself</h2>
+        <section className="rounded-2xl bg-band p-5">
+          <h2 className="border-b border-foreground pb-2.5 text-[15px] font-semibold">How to remove yourself</h2>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
             <li>Sign in with your NetID. You do not need to finish setting up an account.</li>
             <li>
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
             </li>
           </ol>
           <p className="mt-2 text-muted-foreground">
-            You then disappear from search, club pages and intro suggestions, and NEPO stops looking you up. To erase
+            You then disappear from search, club and company pages and intro suggestions, and NEPO stops looking you up. To erase
             your account as well, choose <span className="font-medium text-foreground">Delete account</span> on the
             same page; you stay hidden afterwards.
           </p>

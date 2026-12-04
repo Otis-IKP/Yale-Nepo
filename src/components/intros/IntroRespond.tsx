@@ -10,8 +10,8 @@ import type { IntroView } from "@/server/intros/service";
 export function WhatNext({ intro }: { intro: Pick<IntroView, "requester" | "target" | "club"> }) {
   const who = intro.requester.first_name;
   return (
-    <div className="rounded-xl bg-success-soft px-4 py-3 text-sm">
-      <div className="font-medium text-success">You said yes. What next</div>
+    <div className="rounded-2xl bg-success-soft px-5 py-4 text-sm">
+      <div className="font-semibold text-success">You said yes. What next</div>
       <p className="mt-1">
         {intro.target
           ? `Start a group text with ${who} and ${intro.target.first_name} and introduce them, or reply to ${who} directly.`
