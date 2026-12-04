@@ -160,8 +160,9 @@ export async function seedDemoWorld(db: Db, opts: { students?: number } = {}): P
   const membersOf = new Map<string, number[]>();
   for (const club of clubRows) {
     const [lo, hi] = CLUB_SIZE[club.category ?? "other"] ?? CLUB_SIZE.other;
-    // A smaller world (tests) gets proportionally smaller clubs, so every club still has members.
-    const size = Math.max(6, Math.round(r.int(lo, hi) * Math.min(1, total / 6000)));
+    // Sizes shrink for a smaller world (tests) and for a longer club list, so every club still gets
+    // members and a student ends up in about three clubs.
+    const size = Math.max(6, Math.round(r.int(lo, hi) * Math.min(1, total / 6000) * Math.min(1, 260 / clubRows.length)));
     const chosen = new Set<number>();
     for (let tries = 0; chosen.size < size && tries < size * 20; tries++) {
       const i = r.int(0, total - 1);

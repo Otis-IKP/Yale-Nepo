@@ -32,7 +32,7 @@ nobody has a map of which friend is in which club, or which friend of a friend i
 
 | | |
 |---|---|
-| Clubs and societies | 186, each with a description |
+| Clubs and societies | 545, each with a description |
 | Companies | About 780, built from the summer work Yale students shared with the career office |
 | Sign-in | A 6-digit code emailed to an `@yale.edu` address, then a NetID checked against the Yale directory |
 | Tests | 195 automated tests, including one for every privacy rule |

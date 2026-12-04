@@ -181,9 +181,12 @@ right after the request that queued them, and the cron `/api/internal/jobs/tick`
 counted in Postgres (`rate_limits`, `src/lib/rateLimit.ts`), so a limit holds across every server instance.
 Only a hash of each key is stored.
 
-**The club list** is `scripts/data/clubs.json`: 186 clubs and societies with a name, short name,
-aliases, category, one-line description and link. Most come from the public Yale Connect directory of
-registered Yale College organisations (`yaleconnect.yale.edu/club_signup?view=all`); a few publications
+**The club list** is `scripts/data/clubs.json`: 545 clubs and societies with a name, short name,
+aliases, category, one-line description and link. It covers every Yale College registered student
+organisation and club sports team in the public Yale Connect directory
+(`yaleconnect.yale.edu/club_signup?view=all&group_type=…`, one page per category, because the single
+"all" page stops at about 1,000 groups), with descriptions summarised from each group's mission there.
+Graduate and professional school groups, offices and varsity teams are left out. A few publications
 and the senior societies, which are not registered there, come from Yale's student-publications page and
 the Yale Alumni Magazine. It holds organisations only, never people. `pnpm db:seed --clubs` loads it into
 whatever database `DATABASE_URL` points at and can be re-run safely.
@@ -412,7 +415,7 @@ the app at `app.yalenepo.xyz` and the website at `yalenepo.xyz`. The database is
 run by a deploy; someone runs `pnpm db:migrate` against the production `DATABASE_URL`.
 
 Every migration in `drizzle/` up to `0005_email_signin` has been applied to production. The production
-database holds the 186 clubs, the summer 2025 peer list (about 780 companies, 686 of them with a
+database holds the 545 clubs, the summer 2025 peer list (about 780 companies, 686 of them with a
 description) and the directory people those rows needed. Sign-in codes are sent through Resend from
 `signin@yalenepo.xyz`; the domain is verified there, and its DNS is at Porkbun, not Vercel.
 
