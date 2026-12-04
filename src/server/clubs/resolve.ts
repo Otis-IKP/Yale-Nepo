@@ -3,10 +3,19 @@ import type { Db } from "@/server/db/client";
 import { clubAliases, clubs, type Club } from "@/server/db/schema";
 import { normalizeClubName } from "./aliases";
 
-export type ClubCard = { id: string; slug: string; name: string; short_name: string | null; category: string | null };
+export type OrgKind = "club" | "employer";
+export type ClubCard = {
+  id: string;
+  slug: string;
+  name: string;
+  short_name: string | null;
+  category: string | null;
+  /** `employer` for a place students spent a summer; everything works the same, only the wording differs. */
+  kind: OrgKind;
+};
 
-export function toClubCard(c: Pick<Club, "id" | "slug" | "name" | "shortName" | "category">): ClubCard {
-  return { id: c.id, slug: c.slug, name: c.name, short_name: c.shortName, category: c.category };
+export function toClubCard(c: Pick<Club, "id" | "slug" | "name" | "shortName" | "category" | "kind">): ClubCard {
+  return { id: c.id, slug: c.slug, name: c.name, short_name: c.shortName, category: c.category, kind: c.kind as OrgKind };
 }
 
 export type ResolveResult = { club: Club | null; candidates: Club[]; confidence: number };
@@ -19,16 +28,21 @@ const MIN_LEAD = 0.15;
  * Exact alias match → confidence 1. Otherwise the best trigram match when it
  * is at least 0.6 and at least 0.15 ahead of the runner-up club. Otherwise up
  * to 3 candidates and `club: null`, so the caller can ask "Did you mean…?".
+ *
+ * Only student clubs by default: a club someone lists on LinkedIn or types in
+ * must never land on an employer. A path search passes `kind: "any"`.
  */
-export async function resolveClub(db: Db, text: string): Promise<ResolveResult> {
+export async function resolveClub(db: Db, text: string, opts: { kind?: OrgKind | "any" } = {}): Promise<ResolveResult> {
   const norm = normalizeClubName(text);
   if (!norm) return { club: null, candidates: [], confidence: 0 };
+  const kind = opts.kind ?? "club";
+  const ofKind = kind === "any" ? sql`true` : eq(clubs.kind, kind);
 
   const [exact] = await db
     .select({ club: clubs })
     .from(clubAliases)
     .innerJoin(clubs, eq(clubs.id, clubAliases.clubId))
-    .where(and(eq(clubAliases.aliasNorm, norm), ne(clubs.status, "hidden")));
+    .where(and(eq(clubAliases.aliasNorm, norm), ne(clubs.status, "hidden"), ofKind));
   if (exact) return { club: exact.club, candidates: [exact.club], confidence: 1 };
 
   // Best alias per club, ranked by similarity.
@@ -37,7 +51,7 @@ export async function resolveClub(db: Db, text: string): Promise<ResolveResult> 
     .select({ clubId: clubAliases.clubId, sim })
     .from(clubAliases)
     .innerJoin(clubs, eq(clubs.id, clubAliases.clubId))
-    .where(ne(clubs.status, "hidden"))
+    .where(and(ne(clubs.status, "hidden"), ofKind))
     .groupBy(clubAliases.clubId)
     .having(sql`max(similarity(${clubAliases.aliasNorm}, ${norm})) > 0.2`)
     .orderBy(desc(sim))

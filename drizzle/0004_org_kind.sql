@@ -1,0 +1,1 @@
+ALTER TABLE "clubs" ADD COLUMN "kind" text DEFAULT 'club' NOT NULL;

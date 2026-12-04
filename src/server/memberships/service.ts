@@ -18,7 +18,9 @@ export type MembershipSource =
   | "linkedin_url"
   | "public_roster"
   | "web_research"
-  | "seed";
+  | "seed"
+  /** The career office's summer peer list: the student told Yale where they worked. Written only by experiences/summer.ts. */
+  | "ocs_peer_list";
 export type MembershipRole = "member" | "board" | "alum";
 export type EvidenceSourceType = "club_site" | "yale_connect" | "campus_news" | "linkedin" | "other";
 export type Evidence = { url: string; quote?: string | null; source_type: EvidenceSourceType };
@@ -32,6 +34,7 @@ const SOURCE_ROLE_RANK: Record<string, number> = {
   linkedin_pdf: 1,
   self_report: 1,
   seed: 1,
+  ocs_peer_list: 1,
 };
 
 /** Did the claim come from the person themselves (self-report, own PDF, own URL)? */
@@ -256,7 +259,8 @@ export async function listMyMemberships(db: Db, netid: string): Promise<MyMember
     .select({ m: memberships, club: clubs })
     .from(memberships)
     .innerJoin(clubs, eq(clubs.id, memberships.clubId))
-    .where(eq(memberships.netid, netid))
+    // "My clubs" is clubs only; summer work comes from the career office's list and is not edited here.
+    .where(and(eq(memberships.netid, netid), eq(clubs.kind, "club")))
     .orderBy(desc(memberships.createdAt));
   const shown = rows.filter((r) => r.m.status !== "rejected" && r.m.status !== "unverified");
   if (shown.length === 0) return [];
@@ -299,6 +303,7 @@ export type SelfReportInput = {
 /** "I'm in this club": a `claimed` membership plus a validation job. */
 export async function createSelfReport(db: Db, netid: string, input: SelfReportInput): Promise<Membership> {
   const club = input.clubId ? await getClubById(db, input.clubId) : await resolveOrCreateClub(db, input.clubName ?? "");
+  if (club.kind !== "club") throw new AppError("invalid_request", "Only clubs can be added here.");
   const row = await upsertMembership(db, {
     netid,
     clubId: club.id,

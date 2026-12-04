@@ -18,9 +18,9 @@ export const POST = appRoute(async ({ req, db, me }) => {
   const input = await parseBody(req, body);
   let clubId = input.club_id;
   if (!clubId) {
-    const resolved = await resolveClub(db, input.club_text!);
+    const resolved = await resolveClub(db, input.club_text!, { kind: "any" });
     if (!resolved.club) {
-      throw new AppError("club_not_found", "We couldn't tell which club you meant.", {
+      throw new AppError("club_not_found", "We couldn't tell which club or company you meant.", {
         candidates: resolved.candidates.map(toClubCard),
       });
     }

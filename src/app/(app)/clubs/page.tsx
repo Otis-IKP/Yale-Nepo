@@ -11,12 +11,15 @@ import { CLUB_CATEGORIES, listClubs } from "@/server/clubs/service";
 
 export const metadata: Metadata = { title: "Clubs" };
 
-export default async function ClubsPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string }> }) {
+export default async function ClubsPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; kind?: string }> }) {
   const params = await searchParams;
   const { db, me } = await pageUser("/clubs");
   const q = params.q?.trim().slice(0, 80) || undefined;
-  const category = (CLUB_CATEGORIES as readonly string[]).includes(params.category ?? "") ? params.category : undefined;
-  const clubs = await listClubs(db, me.viewer, { q, category });
+  const employers = params.kind === "employer";
+  const category =
+    !employers && (CLUB_CATEGORIES as readonly string[]).includes(params.category ?? "") ? params.category : undefined;
+  const clubs = await listClubs(db, me.viewer, { q, category, kind: employers ? "employer" : "club", limit: employers ? 1000 : undefined });
+  const noun = employers ? "companies" : "clubs";
   const href = (cat?: string) => {
     const sp = new URLSearchParams();
     if (q) sp.set("q", q);
@@ -26,19 +29,43 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
   };
 
   return (
-    <Page title="Clubs">
+    <Page title={employers ? "Companies" : "Clubs"}>
+      <nav aria-label="Clubs or companies" className="mb-3 grid grid-cols-2 gap-2">
+        {[
+          { label: "Clubs", to: "/clubs", on: !employers },
+          { label: "Companies", to: "/clubs?kind=employer", on: employers },
+        ].map((t) => (
+          <Link
+            key={t.label}
+            href={t.to}
+            aria-current={t.on ? "page" : undefined}
+            className={cn(
+              "flex h-11 items-center justify-center rounded-xl border text-sm font-medium",
+              t.on ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
+            )}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+      {employers ? (
+        <p className="mb-3 text-sm text-muted-foreground">
+          Places Yale students spent a summer, from the career office&apos;s peer list. Open one to see who was there.
+        </p>
+      ) : null}
       <form action="/clubs" role="search" className="flex gap-2">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input type="search" name="q" defaultValue={q ?? ""} aria-label="Search clubs" placeholder="Search clubs" className="h-11 rounded-xl pl-9" />
+          <Input type="search" name="q" defaultValue={q ?? ""} aria-label={`Search ${noun}`} placeholder={`Search ${noun}`} className="h-11 rounded-xl pl-9" />
         </div>
         {category ? <input type="hidden" name="category" value={category} /> : null}
+        {employers ? <input type="hidden" name="kind" value="employer" /> : null}
         <Button type="submit" size="tap" variant="outline">
           Search
         </Button>
       </form>
 
-      <nav aria-label="Categories" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Categories" className={cn("-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1", employers && "hidden")}>
         {[undefined, ...CLUB_CATEGORIES].map((cat) => {
           const active = cat === category;
           return (
@@ -58,9 +85,15 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
       </nav>
 
       {clubs.length === 0 ? (
-        <EmptyState title="No clubs match" className="mt-4" action={<Link href="/clubs" className="font-medium text-primary underline underline-offset-4">Show all clubs</Link>}>
-          Try the full name or initials. If you&apos;re in a club that isn&apos;t listed, add it from Me and it will show up here.
-        </EmptyState>
+        employers ? (
+          <EmptyState title="No companies match" className="mt-4" action={<Link href="/clubs?kind=employer" className="font-medium text-primary underline underline-offset-4">Show all companies</Link>}>
+            Only places on the career office&apos;s summer peer list appear here. Try a shorter name.
+          </EmptyState>
+        ) : (
+          <EmptyState title="No clubs match" className="mt-4" action={<Link href="/clubs" className="font-medium text-primary underline underline-offset-4">Show all clubs</Link>}>
+            Try the full name or initials. If you&apos;re in a club that isn&apos;t listed, add it from Me and it will show up here.
+          </EmptyState>
+        )
       ) : (
         <ul className="mt-4 divide-y rounded-2xl border">
           {clubs.map((c) => (
@@ -69,9 +102,11 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{c.name}</span>
                   <span className="block truncate text-sm text-muted-foreground">
-                    {[c.short_name !== c.name ? c.short_name : null, c.category, `${c.member_count} known ${c.member_count === 1 ? "member" : "members"}`]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {employers
+                      ? `${c.member_count} Yale ${c.member_count === 1 ? "student" : "students"}`
+                      : [c.short_name !== c.name ? c.short_name : null, c.category, `${c.member_count} known ${c.member_count === 1 ? "member" : "members"}`]
+                          .filter(Boolean)
+                          .join(" · ")}
                   </span>
                 </span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />

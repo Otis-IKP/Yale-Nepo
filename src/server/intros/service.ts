@@ -155,6 +155,7 @@ export async function draftIntro(
     connectorFirstName: result.connector.first_name,
     clubName: club.name,
     clubShort: clubShort(club),
+    orgKind: club.kind as "club" | "employer",
     link,
     sameCollege: Boolean(requester.college && requester.college === result.connector.college),
     sameYear: Boolean(requester.year && requester.year === result.connector.year),

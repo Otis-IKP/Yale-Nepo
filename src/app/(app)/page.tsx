@@ -21,7 +21,7 @@ export default async function Home() {
   const waiting = incoming.filter((i) => i.status === "sent");
 
   return (
-    <Page title="Which club do you want in on?">
+    <Page title="Which club or company are you aiming for?">
       <ClubSearch />
 
       {!me.user.onboardingDoneAt ? (
@@ -71,7 +71,7 @@ export default async function Home() {
       <SectionTitle>Recent searches</SectionTitle>
       {recent.length === 0 ? (
         <p className="rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-          Nothing yet. Search for a club above to see who can get you in.
+          Nothing yet. Search for a club or a company above to see who can help.
         </p>
       ) : (
         <ul className="divide-y rounded-2xl border">

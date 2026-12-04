@@ -101,10 +101,10 @@ export default async function IntroPage({ params }: { params: Promise<{ id: stri
       <div className="divide-y rounded-2xl border px-4">
         <PersonRow person={intro.requester} detail="Asking" />
         <PersonRow person={intro.connector} detail="Asked to help" />
-        {intro.target ? <PersonRow person={intro.target} detail={`In ${intro.club.short_name ?? intro.club.name}`} /> : null}
+        {intro.target ? <PersonRow person={intro.target} detail={`${intro.club.kind === "employer" ? "Was at" : "In"} ${intro.club.short_name ?? intro.club.name}`} /> : null}
       </div>
 
-      <SectionTitle>Club</SectionTitle>
+      <SectionTitle>{intro.club.kind === "employer" ? "Company" : "Club"}</SectionTitle>
       <Link href={`/clubs/${intro.club.slug}`} className="flex min-h-14 items-center rounded-2xl border px-4 font-medium hover:bg-muted">
         {intro.club.name}
       </Link>

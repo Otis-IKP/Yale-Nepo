@@ -12,6 +12,7 @@ export type ClubOption = {
   name: string;
   short_name: string | null;
   category: string | null;
+  kind?: "club" | "employer";
   member_count?: number;
 };
 
@@ -29,6 +30,7 @@ export function ClubTypeahead({
   large = false,
   disabled = false,
   label = "Search clubs",
+  includeEmployers = false,
 }: {
   onSelect: (club: ClubOption) => void;
   /** Called with the typed name when `allowUnknown` and the user picks "Add …". */
@@ -39,6 +41,8 @@ export function ClubTypeahead({
   large?: boolean;
   disabled?: boolean;
   label?: string;
+  /** Also search the places students spent a summer (Home only). */
+  includeEmployers?: boolean;
 }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<ClubOption[]>([]);
@@ -67,7 +71,7 @@ export function ClubTypeahead({
     const run = ++latest.current;
     const timer = setTimeout(async () => {
       try {
-        const res = await api<{ clubs: ClubOption[] }>(`/api/clubs?q=${encodeURIComponent(term)}`);
+        const res = await api<{ clubs: ClubOption[] }>(`/api/clubs?q=${encodeURIComponent(term)}${includeEmployers ? "&kind=any" : ""}`);
         if (run !== latest.current) return;
         setResults(res.clubs.slice(0, 8));
         setSearched(true);
@@ -78,7 +82,7 @@ export function ClubTypeahead({
       }
     }, 200);
     return () => clearTimeout(timer);
-  }, [q]);
+  }, [q, includeEmployers]);
 
   function reset() {
     onQueryChange("");
@@ -142,7 +146,9 @@ export function ClubTypeahead({
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{club.name}</span>
                 <span className="block truncate text-sm text-muted-foreground">
-                  {[club.short_name !== club.name ? club.short_name : null, club.category].filter(Boolean).join(" · ")}
+                  {club.kind === "employer"
+                    ? `Summer work · ${club.member_count ?? 0} Yale ${club.member_count === 1 ? "student" : "students"}`
+                    : [club.short_name !== club.name ? club.short_name : null, club.category].filter(Boolean).join(" · ")}
                 </span>
               </span>
             </button>
@@ -168,7 +174,9 @@ export function ClubTypeahead({
       </ul>
 
       {searched && results.length === 0 && !showCreate && !loading ? (
-        <p className="mt-2 px-1 text-sm text-muted-foreground">No club matches “{term}”. Try its full name or initials.</p>
+        <p className="mt-2 px-1 text-sm text-muted-foreground">
+          {includeEmployers ? `Nothing matches “${term}”. Try a club's full name or initials, or a company name.` : `No club matches “${term}”. Try its full name or initials.`}
+        </p>
       ) : null}
     </div>
   );

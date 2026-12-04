@@ -11,6 +11,8 @@ export type IntroDraftInput = {
   connectorFirstName: string;
   clubName: string;
   clubShort: string;
+  /** `employer`: the ask is about a place the friend (or someone they know) spent a summer, not a club. */
+  orgKind?: "club" | "employer";
   link:
     | { kind: "member" | "board"; title: string | null }
     | {
@@ -32,6 +34,17 @@ const schema = z.object({ message: z.string().min(1).max(600) });
 export function templateDraft(i: IntroDraftInput): string {
   const club = i.clubShort;
   const note = i.note?.trim() ? ` ${i.note.trim().replace(/\s+/g, " ")}` : "";
+  if (i.orgKind === "employer") {
+    if (i.link.kind === "knows_member") {
+      const m = i.link.memberFirstName;
+      return i.tone === "polite"
+        ? `Hi ${i.connectorFirstName}, I'm interested in ${club} and I think you know ${m}, who spent a summer there. Would you be open to introducing us?${note} Completely fine if not.`
+        : `hey ${i.connectorFirstName}, i'm looking at ${club} and saw you know ${m}, who was there over the summer. any chance you could intro us?${note} no worries if not`;
+    }
+    return i.tone === "polite"
+      ? `Hi ${i.connectorFirstName}, I'm interested in ${club} and saw you spent a summer there. Would you have ten minutes to tell me what it was like and how you got it?${note} Completely fine if you're busy.`
+      : `hey ${i.connectorFirstName}, i'm looking at ${club} and saw you were there over the summer. could i ask you a couple things about what it was like and how you got it?${note} no worries if you're slammed`;
+  }
   if (i.link.kind === "knows_member") {
     const m = i.link.memberFirstName;
     return i.tone === "polite"
@@ -45,8 +58,16 @@ export function templateDraft(i: IntroDraftInput): string {
 
 /** Runs inline (no job): no web search, fast model. */
 export async function draftIntroMessage(db: Db, input: IntroDraftInput): Promise<string> {
-  const link =
-    input.link.kind === "knows_member"
+  const employer = input.orgKind === "employer";
+  const link = employer
+    ? input.link.kind === "knows_member"
+      ? `${input.connectorFirstName} did not work there but knows ${input.link.memberFirstName}, who spent a summer there${
+          input.link.memberTitle ? ` (${input.link.memberTitle})` : ""
+        }${input.link.via === "shared_club" && input.link.sharedClub ? ` (they are in ${input.link.sharedClub} together)` : " (they are friends)"}. Ask for an intro to ${input.link.memberFirstName}.`
+      : `${input.connectorFirstName} spent a summer working there${
+          input.link.title ? ` (${input.link.title})` : ""
+        }. Ask for a quick chat about what the work was like and how they got the position.`
+    : input.link.kind === "knows_member"
       ? `${input.connectorFirstName} is not in the club but knows ${input.link.memberFirstName}, who is ${
           input.link.memberTitle ? `the club's ${input.link.memberTitle}` : "a member"
         }${input.link.via === "shared_club" && input.link.sharedClub ? ` (they are in ${input.link.sharedClub} together)` : " (they are friends)"}. Ask for an intro to ${input.link.memberFirstName}.`
@@ -59,7 +80,7 @@ export async function draftIntroMessage(db: Db, input: IntroDraftInput): Promise
   const user = [
     tag("requester_first_name", input.requesterFirstName),
     tag("connector_first_name", input.connectorFirstName),
-    tag("club", `${input.clubName}${input.clubShort !== input.clubName ? ` (${input.clubShort})` : ""}`),
+    tag(employer ? "employer" : "club", `${input.clubName}${input.clubShort !== input.clubName ? ` (${input.clubShort})` : ""}`),
     tag("link", link),
     tag("relationship_hints", hints || "none"),
     tag("tone", input.tone),

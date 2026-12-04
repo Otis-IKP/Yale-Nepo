@@ -9,6 +9,8 @@ export type ExplainInput = {
   tie: Tie;
   connectorFirstName: string;
   clubShort: string;
+  /** `employer` switches to "interned at X in summer 2025" wording. */
+  orgKind?: "club" | "employer";
 } & (
   | {
       kind: "member";
@@ -18,7 +20,7 @@ export type ExplainInput = {
       evidenceSource: string | null;
     }
   | { kind: "via_friend"; targetName: string; targetRole: Role; targetTitle: string | null }
-  | { kind: "via_shared_club"; targetName: string; targetRole: Role; sharedClub: string }
+  | { kind: "via_shared_club"; targetName: string; targetRole: Role; targetTitle?: string | null; sharedClub: string }
 );
 
 const VOWEL = /^[aeiou]/i;
@@ -50,7 +52,40 @@ export function evidenceSuffix(status: VisibleStatus, evidenceSource: string | n
   return " (self-reported)";
 }
 
+/**
+ * "interned at Acme in summer 2025", from the title the summer import writes
+ * ("Summer intern, 2025"). Exported so screens can say the same thing.
+ */
+export function workedAt(employer: string, title: string | null): string {
+  const t = title?.toLowerCase() ?? "";
+  const verb = t.includes("intern")
+    ? "interned"
+    : t.includes("research")
+      ? "did research"
+      : t.includes("volunteer")
+        ? "volunteered"
+        : t.includes("study")
+          ? "studied"
+          : "worked";
+  const year = title?.match(/\b(20\d{2})\b/)?.[1];
+  return `${verb} at ${employer}${year ? ` in summer ${year}` : ""}`;
+}
+
+function explainEmployer(input: ExplainInput): string {
+  const F = input.connectorFirstName;
+  const added = input.tie === "one_sided";
+  if (input.kind === "member") {
+    const did = workedAt(input.clubShort, input.title);
+    return added ? `You added ${F}, who ${did}.` : `${F} is your friend and ${did}.`;
+  }
+  const did = workedAt(input.clubShort, input.targetTitle ?? null);
+  const lead = added ? `You added ${F}, who is` : `${F} is your friend and is`;
+  if (input.kind === "via_friend") return `${lead} friends with ${input.targetName}, who ${did}.`;
+  return `${lead} in ${input.sharedClub} with ${input.targetName}, who ${did}.`;
+}
+
 export function explainPath(input: ExplainInput): string {
+  if (input.orgKind === "employer") return explainEmployer(input);
   const F = input.connectorFirstName;
   const lead = input.tie === "one_sided" ? `You added ${F}, who is` : `${F} is your friend and`;
   const is = input.tie === "one_sided" ? "" : " is";

@@ -110,6 +110,8 @@ export const clubs = pgTable("clubs", {
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   shortName: text("short_name"),
+  /** `club` is a student organisation; `employer` is somewhere students spent a summer (built from summer_experiences). */
+  kind: text("kind").notNull().default("club"), // club | employer
   category: text("category"),
   website: text("website"),
   description: text("description"),
@@ -151,7 +153,7 @@ export const memberships = pgTable(
     isCurrent: boolean("is_current").notNull().default(true),
     status: text("status").notNull(), // claimed | verified | likely | unverified | disputed | rejected
     confidence: real("confidence").notNull().default(0.5),
-    source: text("source").notNull(), // self_report | linkedin_pdf | linkedin_url | public_roster | web_research | seed
+    source: text("source").notNull(), // self_report | linkedin_pdf | linkedin_url | public_roster | web_research | seed | ocs_peer_list
     lastCheckedAt: ts("last_checked_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

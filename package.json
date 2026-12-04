@@ -14,6 +14,7 @@
     "worker": "node --env-file-if-exists=.env.local --import tsx scripts/worker.ts",
     "sync:directory": "node --env-file-if-exists=.env.local --import tsx scripts/sync-directory.ts",
     "import:summer": "node --env-file-if-exists=.env.local --import tsx scripts/import-summer.ts",
+    "sync:employers": "node --env-file-if-exists=.env.local --import tsx scripts/sync-employers.ts",
     "crawl:clubs": "node --env-file-if-exists=.env.local --import tsx scripts/crawl-clubs.ts",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -23,6 +23,8 @@ const SHARE_TTL_MS = DAY_MS;
 
 /** Section 11.5: queue a roster crawl when stale, and friend research when results are thin. */
 async function queueResearch(db: Db, club: Club, results: PathResult[], friendNetids: string[]): Promise<boolean> {
+  // Employers have no roster to crawl, and researching a friend's clubs would not find where they interned.
+  if (club.kind === "employer") return false;
   let pending = false;
   const e = env();
   const clubStale =
@@ -90,8 +92,8 @@ export async function getSearch(db: Db, requesterNetid: string, searchId: string
   const found = await findPaths(db, requesterNetid, club.id, limit);
   await db.update(pathSearches).set({ results: found.results }).where(eq(pathSearches.id, row.id));
   // Research is still pending while any job this search could have queued is unfinished.
-  const keys = [`crawl_roster:${club.id}`, ...found.friendNetids.map((n) => `research_person:${n}`)];
-  const open = await db
+  const keys = club.kind === "employer" ? [] : [`crawl_roster:${club.id}`, ...found.friendNetids.map((n) => `research_person:${n}`)];
+  const open = keys.length === 0 ? [] : await db
     .select({ id: jobs.id })
     .from(jobs)
     .where(and(inArray(jobs.dedupeKey, keys), inArray(jobs.status, ["queued", "running"])))

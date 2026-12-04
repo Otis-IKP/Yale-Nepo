@@ -23,6 +23,27 @@ function emptyState(reason: EmptyReason | null, club: PathSearchResponse["club"]
       {text}
     </Link>
   );
+  if (club.kind === "employer") {
+    if (reason === "no_friends") {
+      return {
+        title: "Add friends first",
+        body: "NEPO finds people through friends you've added. Add a few and search again.",
+        action: link("/friends?tab=find", "Find friends"),
+      };
+    }
+    if (reason === "already_member") {
+      return {
+        title: `You're listed at ${label} yourself`,
+        body: "Friends interested in it may be pointed to you. Try another company or a club.",
+        action: link("/", "Search again"),
+      };
+    }
+    return {
+      title: `None of your friends are connected to ${label} yet`,
+      body: "Nobody you've added spent a summer there or is friends with someone who did. Add more friends and NEPO will look again.",
+      action: link(`/clubs/${club.slug}`, `See who was at ${label}`),
+    };
+  }
   switch (reason) {
     case "no_friends":
       return {
@@ -51,7 +72,7 @@ function emptyState(reason: EmptyReason | null, club: PathSearchResponse["club"]
   }
 }
 
-function ConnectorCard({ result, onAsk }: { result: PathResult; onAsk: () => void }) {
+function ConnectorCard({ result, onAsk, employer }: { result: PathResult; onAsk: () => void; employer: boolean }) {
   const c = result.connector;
   const status = result.link.type === "member" ? result.link.status : result.target?.status;
   const evidence = result.link.type === "member" ? result.link.evidence_url : null;
@@ -62,7 +83,9 @@ function ConnectorCard({ result, onAsk }: { result: PathResult; onAsk: () => voi
         <div className="min-w-0 flex-1">
           <div className="truncate font-medium">{c.name}</div>
           <div className="truncate text-sm text-muted-foreground">
-            {[personMeta(c), result.hops === 1 ? "In the club" : "Knows a member"].filter(Boolean).join(" · ")}
+            {[personMeta(c), employer ? (result.hops === 1 ? "Was there" : "Knows someone who was") : result.hops === 1 ? "In the club" : "Knows a member"]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
         </div>
         {status ? <StatusBadge status={status} evidenceUrl={evidence} /> : null}
@@ -128,7 +151,7 @@ export function PathResults({ initial }: { initial: PathSearchResponse }) {
       ) : (
         <ol className="space-y-3">
           {data.results.map((r) => (
-            <ConnectorCard key={r.connector.netid} result={r} onAsk={() => setAsking(r)} />
+            <ConnectorCard key={r.connector.netid} result={r} onAsk={() => setAsking(r)} employer={data.club.kind === "employer"} />
           ))}
         </ol>
       )}

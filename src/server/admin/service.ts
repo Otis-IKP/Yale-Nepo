@@ -76,7 +76,10 @@ export async function crawlClub(db: Db, clubId: string) {
 
 /** Queue a roster crawl for every active club. Respects the per-club TTL unless forced. */
 export async function crawlAllClubs(db: Db, force = false) {
-  const rows = await db.select({ id: clubs.id }).from(clubs).where(ne(clubs.status, "hidden"));
+  const rows = await db
+    .select({ id: clubs.id })
+    .from(clubs)
+    .where(and(ne(clubs.status, "hidden"), eq(clubs.kind, "club")));
   let enqueued = 0;
   for (const c of rows) {
     const res = await enqueue(db, "crawl_roster", { club_id: c.id }, { force });

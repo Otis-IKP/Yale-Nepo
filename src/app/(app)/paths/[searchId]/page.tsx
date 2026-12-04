@@ -25,7 +25,7 @@ export default async function PathsPage({ params }: { params: Promise<{ searchId
   const n = search.results.length;
   return (
     <Page
-      title={`Your way into ${search.club.short_name ?? search.club.name}`}
+      title={`${search.club.kind === "employer" ? "Who you know at" : "Your way into"} ${search.club.short_name ?? search.club.name}`}
       back="/"
       subtitle={
         <>

@@ -1,6 +1,8 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import { addAliases, slugify } from "@/server/clubs/aliases";
+import { uniqueSlug } from "@/server/clubs/service";
 import type { Db } from "@/server/db/client";
-import { summerExperiences } from "@/server/db/schema";
+import { clubs, memberships, people, summerExperiences } from "@/server/db/schema";
 import { upsertFromDirectory } from "@/server/people/service";
 import { yaliesPeople } from "@/server/yalies/client";
 import type { YaliesPerson } from "@/server/yalies/types";
@@ -17,7 +19,11 @@ export type PeerListRow = {
   country: string;
 };
 
+/** Memberships written from the peer list carry this source, so they can be rebuilt or removed as a set. */
+export const PEER_LIST_SOURCE = "ocs_peer_list";
+
 export type ImportStats = {
+  employers: number;
   rows: number;
   imported: number;
   people: number;
@@ -131,6 +137,7 @@ export async function importSummerExperiences(
 ): Promise<ImportStats> {
   const source = `ocs_peer_list_${summerYear}`;
   const stats: ImportStats = {
+    employers: 0,
     rows: rows.length,
     imported: 0,
     people: 0,
@@ -183,10 +190,123 @@ export async function importSummerExperiences(
   });
   stats.imported = values.length;
   stats.people = seen.size;
+  stats.employers = (await syncEmployers(db)).employers;
   return stats;
+}
+
+const LEGAL_SUFFIX = /\s+(inc|incorporated|llc|llp|lp|ltd|limited|corp|corporation|co|company|plc)$/;
+
+/** Two spellings of one employer share a key: case, punctuation, "The" and "Inc."/"LLC" endings are ignored. */
+export function employerKey(name: string): string {
+  let s = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^the /, "");
+  while (LEGAL_SUFFIX.test(s)) s = s.replace(LEGAL_SUFFIX, "");
+  return s;
+}
+
+/** The peer list's "Type of Position" as the short title shown beside a person, e.g. "Summer intern, 2025". */
+export function summerTitle(kind: string | null, year: number): string {
+  const k = kind?.toLowerCase() ?? "";
+  const what = k.includes("intern")
+    ? "Summer intern"
+    : k.includes("research")
+      ? "Summer research"
+      : k.includes("volunteer")
+        ? "Summer volunteer"
+        : k.includes("study")
+          ? "Summer study"
+          : k.includes("job")
+            ? "Summer job"
+            : "Summer";
+  return what === "Summer" ? `Summer ${year}` : `${what}, ${year}`;
+}
+
+/**
+ * Makes summer work behave like a club. Every employer in `summer_experiences`
+ * gets an organisation of kind `employer` (found again by its key, so spelling
+ * variants share one), and every listed student who worked there gets a
+ * self-reported membership in it. Path finding, intros and the organisation
+ * page then work exactly as they do for clubs. Rebuilt from scratch each time,
+ * so it always matches the table.
+ */
+export async function syncEmployers(db: Db): Promise<{ employers: number; memberships: number }> {
+  const rows = await db
+    .select({ e: summerExperiences })
+    .from(summerExperiences)
+    .innerJoin(people, eq(people.netid, summerExperiences.netid))
+    .where(eq(people.visibility, "listed"))
+    .orderBy(desc(summerExperiences.summerYear));
+
+  type Group = { spellings: Map<string, number>; rows: (typeof summerExperiences.$inferSelect)[] };
+  const groups = new Map<string, Group>();
+  for (const { e } of rows) {
+    const key = employerKey(e.employer);
+    if (!key) continue;
+    const g: Group = groups.get(key) ?? { spellings: new Map(), rows: [] };
+    g.spellings.set(e.employer, (g.spellings.get(e.employer) ?? 0) + 1);
+    g.rows.push(e);
+    groups.set(key, g);
+  }
+
+  const existing = await db.select().from(clubs).where(eq(clubs.kind, "employer"));
+  const byKey = new Map(existing.map((c) => [employerKey(c.name), c]));
+  const wanted: (typeof memberships.$inferInsert)[] = [];
+  for (const [key, g] of groups) {
+    const name = [...g.spellings.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0].slice(0, 120);
+    let org = byKey.get(key);
+    if (!org) {
+      [org] = await db
+        .insert(clubs)
+        .values({ slug: await uniqueSlug(db, slugify(name)), name, kind: "employer", status: "active" })
+        .returning();
+      byKey.set(key, org);
+    }
+    await addAliases(db, org.id, [...g.spellings.keys()]);
+    // One membership per student and employer: the most recent summer (rows are newest first).
+    const done = new Set<string>();
+    for (const e of g.rows) {
+      if (done.has(e.netid)) continue;
+      done.add(e.netid);
+      wanted.push({
+        netid: e.netid,
+        clubId: org.id,
+        role: "member",
+        title: summerTitle(e.kind, e.summerYear),
+        startYear: e.summerYear,
+        endYear: e.summerYear,
+        isCurrent: true,
+        status: "claimed", // the student reported it to the career office themselves
+        confidence: 0.7,
+        source: PEER_LIST_SOURCE,
+      });
+    }
+  }
+
+  await db.transaction(async (tx) => {
+    await tx.delete(memberships).where(eq(memberships.source, PEER_LIST_SOURCE));
+    for (let i = 0; i < wanted.length; i += 500) {
+      await tx.insert(memberships).values(wanted.slice(i, i + 500)).onConflictDoNothing();
+    }
+    // An employer nobody is listed under any more disappears from search and pages.
+    const live = [...new Set(wanted.map((w) => w.clubId))];
+    const stale = existing.filter((c) => !live.includes(c.id)).map((c) => c.id);
+    if (stale.length > 0) await tx.update(clubs).set({ status: "hidden" }).where(inArray(clubs.id, stale));
+    if (live.length > 0) {
+      await tx.update(clubs).set({ status: "active" }).where(and(inArray(clubs.id, live), eq(clubs.kind, "employer")));
+    }
+  });
+  return { employers: groups.size, memberships: wanted.length };
 }
 
 /** Hiding or deleting removes what the peer list said about the person (privacy rules 5 and 12). */
 export async function forgetSummerExperiences(db: Pick<Db, "delete">, netid: string): Promise<void> {
   await db.delete(summerExperiences).where(eq(summerExperiences.netid, netid));
+  await db.delete(memberships).where(and(eq(memberships.netid, netid), eq(memberships.source, PEER_LIST_SOURCE)));
 }

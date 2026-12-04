@@ -1,12 +1,12 @@
 import { and, asc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 import { AppError } from "@/lib/errors";
-import type { Db } from "@/server/db/client";
+import type { Db, Tx } from "@/server/db/client";
 import { clubAliases, clubs, memberships, people, users, type Club } from "@/server/db/schema";
 import { enqueue } from "@/server/jobs/queue";
 import { toPersonCard, type PersonCard } from "@/server/people/service";
 import { visibleMembership, visiblePerson, type Viewer } from "@/server/privacy/visibility";
 import { addAliases, normalizeClubName, slugify } from "./aliases";
-import { resolveClub, toClubCard, type ClubCard } from "./resolve";
+import { resolveClub, toClubCard, type ClubCard, type OrgKind } from "./resolve";
 
 export const CLUB_CATEGORIES = [
   "finance",
@@ -33,7 +33,7 @@ export async function getClubBySlug(db: Db, slug: string): Promise<Club> {
   return club;
 }
 
-async function uniqueSlug(db: Db, base: string): Promise<string> {
+export async function uniqueSlug(db: Db | Tx, base: string): Promise<string> {
   let slug = base;
   for (let i = 2; i < 50; i++) {
     const [taken] = await db.select({ id: clubs.id }).from(clubs).where(eq(clubs.slug, slug));
@@ -72,9 +72,11 @@ export type ClubListItem = ClubCard & { status: string; member_count: number };
 export async function listClubs(
   db: Db,
   viewer: Viewer,
-  opts: { q?: string; category?: string; limit?: number } = {},
+  opts: { q?: string; category?: string; limit?: number; kind?: OrgKind | "any" } = {},
 ): Promise<ClubListItem[]> {
   const conditions = [ne(clubs.status, "hidden")];
+  const kind = opts.kind ?? "club";
+  if (kind !== "any") conditions.push(eq(clubs.kind, kind));
   if (opts.category) conditions.push(eq(clubs.category, opts.category));
   const q = opts.q?.trim();
   if (q) {

@@ -35,6 +35,8 @@ export default function PrivacyPage() {
             <li>
               Where you worked over the summer, if you added yourself to the Yale career office&apos;s summer peer
               list: the employer, its industry, the kind of role and the city. Nothing else from that list is kept.
+              Signed-in Yale students can see that you were there, and NEPO may suggest a friend of yours ask you
+              about it, the same way it does for clubs.
             </li>
           </ul>
           <p className="mt-2 text-muted-foreground">

@@ -1,6 +1,7 @@
 import { crawlAllClubs } from "@/server/admin/service";
 import { migrateDb, type Db } from "@/server/db/client";
 import { syncDirectory } from "@/server/yalies/sync";
+import { syncEmployers } from "@/server/experiences/summer";
 import { purgeDemo, seed, seedClubs } from "./seed";
 
 /**
@@ -17,6 +18,8 @@ export const tasks = {
   seed: (db: Db) => seed(db),
   /** Clubs only, with no demo people. This is the one to run against production. */
   "seed-clubs": async (db: Db) => ({ clubs: (await seedClubs(db)).size }),
+  /** Rebuilds the employer organisations and internship links from summer_experiences. */
+  "sync-employers": (db: Db) => syncEmployers(db),
   "seed-purge": (db: Db) => purgeDemo(db),
   "sync-directory": (db: Db) => syncDirectory(db, { log: (m) => console.log(`[sync] ${m}`) }),
   "crawl-clubs": (db: Db, args?: { force?: boolean }) => crawlAllClubs(db, Boolean(args?.force)),

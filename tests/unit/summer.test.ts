@@ -1,11 +1,16 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import type { Db } from "@/server/db/client";
-import { people, summerExperiences } from "@/server/db/schema";
-import { importSummerExperiences, parseCsv, peerListRows, type DirectoryByEmail } from "@/server/experiences/summer";
+import { listClubMembers, listClubs } from "@/server/clubs/service";
+import { resolveClub } from "@/server/clubs/resolve";
+import { clubs, jobs, memberships, people, summerExperiences } from "@/server/db/schema";
+import { employerKey, importSummerExperiences, parseCsv, peerListRows, type DirectoryByEmail } from "@/server/experiences/summer";
+import { createIntro, draftIntro } from "@/server/intros/service";
+import { createSelfReport, listMyMemberships } from "@/server/memberships/service";
+import { searchPaths } from "@/server/paths/service";
 import { deleteAccount, updateMe } from "@/server/me/service";
 import { createTestDb } from "../helpers/db";
-import { currentUser, makePerson, makeUser } from "../helpers/factory";
+import { currentUser, makeFriends, makePerson, makeUser } from "../helpers/factory";
 
 let db: Db;
 let close: () => Promise<void>;
@@ -58,6 +63,7 @@ describe("summer peer list", () => {
   test("finds each person in the directory by email, keeps rows with an employer for listed people, and never stores the email or major", async () => {
     const stats = await load();
     expect(stats).toEqual({
+      employers: 3, // Smith Jones, Soup Kitchen, Publisher Ltd
       rows: 6,
       imported: 3,
       people: 2,
@@ -86,15 +92,59 @@ describe("summer peer list", () => {
     for (const secret of ["@yale.edu", "Economics", "English", "Junior", "Hidden Labs", "Gallery"]) expect(stored).not.toContain(secret);
   });
 
+  test("each employer becomes an organisation that works like a club: search, why, draft and intro", async () => {
+    expect(employerKey("The Smith, Jones & Co.")).toBe(employerKey("smith jones and co"));
+    // Found by a path search, never when resolving a club someone typed or listed on LinkedIn.
+    expect((await resolveClub(db, "Smith, Jones & Co")).club).toBeNull();
+    const org = (await resolveClub(db, "smith jones and co", { kind: "any" })).club!;
+    expect(org).toMatchObject({ kind: "employer", name: "Smith, Jones & Co", status: "active" });
+
+    const viewer = { netid: "rq1", isDemo: false };
+    await makeUser(db, "rq1", { person: { firstName: "Rae", lastName: "Quester" } });
+    await makeFriends(db, "rq1", "ai1");
+    // The club list stays clubs only; companies are their own list.
+    expect((await listClubs(db, viewer)).some((c) => c.kind === "employer")).toBe(false);
+    expect((await listClubs(db, viewer, { kind: "employer" })).map((c) => [c.name, c.member_count])).toEqual([
+      ["Publisher Ltd", 1],
+      ["Smith, Jones & Co", 1],
+      ["Soup Kitchen", 1],
+    ]);
+    expect(await listClubMembers(db, viewer, org.id)).toMatchObject([
+      { person: { netid: "ai1" }, title: "Summer intern, 2025", status: "claimed" },
+    ]);
+
+    const search = await searchPaths(db, { requesterNetid: "rq1", clubId: org.id, channel: "app" });
+    expect(search.club.kind).toBe("employer");
+    expect(search.results).toHaveLength(1);
+    expect(search.results[0].why).toBe("Ada is your friend and interned at Smith, Jones & Co in summer 2025.");
+    // Nothing to crawl or research for an employer.
+    expect(search.pending_research).toBe(false);
+    expect(await db.select().from(jobs)).toHaveLength(0);
+
+    const { message } = await draftIntro(db, { requesterNetid: "rq1", searchId: search.search_id, connectorNetid: "ai1" });
+    expect(message).toMatch(/Ada/);
+    expect(message).toMatch(/Smith, Jones & Co/);
+    expect(message).not.toMatch(/recruit|join/i);
+    const intro = await createIntro(db, { requesterNetid: "rq1", searchId: search.search_id, connectorNetid: "ai1", message, channel: "app" });
+    expect(intro.club).toMatchObject({ kind: "employer", name: "Smith, Jones & Co" });
+
+    // Nobody adds themselves to an employer, and summer work stays out of "My clubs".
+    await expect(createSelfReport(db, "rq1", { clubId: org.id })).rejects.toMatchObject({ code: "invalid_request" });
+    expect(await listMyMemberships(db, "eu1")).toEqual([]);
+  });
+
   test("loading the same summer again replaces it instead of doubling it", async () => {
     await load();
     expect(await db.select().from(summerExperiences)).toHaveLength(3);
+    expect(await db.select().from(memberships).where(eq(memberships.source, "ocs_peer_list"))).toHaveLength(3);
+    expect(await db.select().from(clubs).where(eq(clubs.kind, "employer"))).toHaveLength(3);
   });
 
   test("hiding yourself or deleting your account removes your rows, and a later import leaves you out", async () => {
     const eve = await currentUser(db, "eu1");
     await updateMe(db, eve, { visibility: "hidden" });
     expect(await db.select().from(summerExperiences).where(eq(summerExperiences.netid, "eu1"))).toHaveLength(0);
+    expect(await db.select().from(memberships).where(eq(memberships.netid, "eu1"))).toHaveLength(0);
     expect((await load()).skipped_hidden).toBe(2);
 
     await db.update(people).set({ visibility: "listed" }).where(eq(people.netid, "eu1"));

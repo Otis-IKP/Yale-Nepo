@@ -46,9 +46,14 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
   const oneHop = paths.results.filter((r) => r.hops === 1).length;
   const twoHop = paths.results.filter((r) => r.hops === 2).length;
   const label = club.shortName?.trim() || club.name;
+  const employer = club.kind === "employer";
 
   return (
-    <Page title={club.name} back="/clubs" subtitle={[club.shortName !== club.name ? club.shortName : null, club.category].filter(Boolean).join(" · ")}>
+    <Page
+      title={club.name}
+      back={employer ? "/clubs?kind=employer" : "/clubs"}
+      subtitle={employer ? "Where Yale students spent a summer" : [club.shortName !== club.name ? club.shortName : null, club.category].filter(Boolean).join(" · ")}
+    >
       {club.description ? <p className="text-[0.95rem] leading-relaxed">{club.description}</p> : null}
       {club.website ? (
         <a href={club.website} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4">
@@ -59,20 +64,30 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
 
       {!isMember ? (
         <p className="mt-3 rounded-xl bg-muted px-4 py-3 text-sm">
-          {oneHop + twoHop === 0
-            ? "None of your friends connect you to this club yet."
-            : `${oneHop} ${oneHop === 1 ? "friend is" : "friends are"} in ${label}${twoHop > 0 ? `, and ${twoHop} more ${twoHop === 1 ? "knows" : "know"} someone who is` : ""}.`}
+          {employer
+            ? oneHop + twoHop === 0
+              ? "None of your friends worked here or know someone who did, as far as NEPO can tell."
+              : `${oneHop} ${oneHop === 1 ? "friend" : "friends"} worked at ${label}${twoHop > 0 ? `, and ${twoHop} more ${twoHop === 1 ? "knows" : "know"} someone who did` : ""}.`
+            : oneHop + twoHop === 0
+              ? "None of your friends connect you to this club yet."
+              : `${oneHop} ${oneHop === 1 ? "friend is" : "friends are"} in ${label}${twoHop > 0 ? `, and ${twoHop} more ${twoHop === 1 ? "knows" : "know"} someone who is` : ""}.`}
         </p>
       ) : null}
 
       <div className="mt-3">
-        <ClubActions clubId={club.id} clubLabel={label} isMember={isMember} />
+        <ClubActions clubId={club.id} clubLabel={label} isMember={isMember} employer={employer} />
       </div>
 
       {members.length === 0 ? (
-        <EmptyState title="No members known yet" className="mt-6">
-          NEPO hasn&apos;t found a public roster for {label}. If you&apos;re a member, tap &ldquo;I&apos;m in this club&rdquo; so friends can find you.
-        </EmptyState>
+        employer ? (
+          <EmptyState title="Nobody listed" className="mt-6">
+            No one on the career office&apos;s summer peer list is shown for {label} right now.
+          </EmptyState>
+        ) : (
+          <EmptyState title="No members known yet" className="mt-6">
+            NEPO hasn&apos;t found a public roster for {label}. If you&apos;re a member, tap &ldquo;I&apos;m in this club&rdquo; so friends can find you.
+          </EmptyState>
+        )
       ) : (
         <>
           {board.length > 0 ? (
@@ -83,7 +98,7 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
           ) : null}
           {rest.length > 0 ? (
             <>
-              <SectionTitle>Members</SectionTitle>
+              <SectionTitle>{employer ? "Yale students who were here" : "Members"}</SectionTitle>
               <MemberList members={rest} />
             </>
           ) : null}

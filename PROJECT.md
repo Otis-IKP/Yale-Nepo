@@ -7,9 +7,11 @@ same change.
 
 ## Goal
 
-NEPO helps a Yale student get into a club through people they already know. The student says which club
-they want. NEPO finds which of their friends is best placed to introduce them to someone in that club,
-explains why, and drafts a short message asking for the intro. The student sends that message themselves.
+NEPO helps a Yale student reach a club or a company through people they already know. The student says
+which club they want to join, or which company they want to hear about. NEPO finds which of their friends
+is best placed to help (a friend who is in the club or interned at the company, or a friend who knows
+someone who did), explains why, and drafts a short message asking for the chat or the intro. The student
+sends that message themselves.
 
 ## Rules that do not bend
 
@@ -181,9 +183,23 @@ looks each row's Yale email up in the Yale directory (Yalies) to find the NetID,
 every directory person is saved, keeps the employer, industry, kind of role and city, and drops the email,
 major and class year. Rows with no employer, for people not in the directory, or for hidden people are
 skipped; hiding or
-deleting an account removes that person's rows. The data is stored but not yet shown anywhere in the app
-or used in path finding. The list itself holds names and emails: it is gitignored and must never be
+deleting an account removes that person's rows. The list itself holds names and emails: it is gitignored and must never be
 committed, because the GitHub repository is public.
+
+**Companies work like clubs.** After an import, `syncEmployers` (also `pnpm sync:employers`) turns every
+employer into an organisation in the `clubs` table with `kind = 'employer'`, and gives each listed student
+who was there a membership in it (`source = 'ocs_peer_list'`, status `claimed` because the student
+reported it, title such as "Summer intern, 2025"). From there everything a club has applies unchanged:
+search, path finding, the organisation page, drafts, intros and the inbox. The differences are deliberate
+and small:
+
+- Wording. A "why" sentence reads "Jordan is your friend and interned at Amazon in summer 2025", and the
+  draft asks what the work was like and how they got it, never for a referral.
+- No research. Employers are never roster-crawled and never trigger friend research.
+- Clubs stay clubs. Resolving a typed or LinkedIn club name only matches `kind = 'club'`; only a path
+  search matches both. The Clubs screen has a separate Companies list, nobody can add themselves to an
+  employer, and summer work does not appear under "My clubs".
+- Spelling variants of one employer ("Acme Inc.", "The Acme") share one organisation.
 
 ### 2.4 Path finding
 
@@ -272,7 +288,8 @@ They are tested in `tests/unit/privacy*.test.ts`, `jobs.test.ts` and `regression
    stored: their major, email or phone.
 3. **Public sources for research.** No LinkedIn login, cookies or headless browser. The one source that is
    not public is the career office's summer peer list, which the owner downloads and imports by hand.
-4. **Evidence or nothing.** A non-user's membership exists only with a cited evidence URL.
+4. **Evidence or nothing.** A non-user's club membership exists only with a cited evidence URL. Summer
+   work is the one exception: its source is the career office's list the student put themselves on.
 5. **Opt-out that sticks.** "Hide me from NEPO" removes you from search, paths, graphs and research.
 6. **Friend lists stay private.** A path reveals one friendship at a time, only to that person's friends,
    and only if they allow it.
@@ -326,7 +343,8 @@ cd website && npm install && npm run dev    # http://localhost:4321
 | `pnpm db:migrate`, `pnpm db:seed` | Schema; clubs and demo data (`--clubs` loads only the clubs, `--purge` removes every demo person) |
 | `pnpm worker` | Job loop for agent jobs |
 | `pnpm sync:directory` | Bulk-import Yale College from Yalies |
-| `pnpm import:summer <file.csv> --year 2025` | Load the career office's summer peer list (see section 2.3) |
+| `pnpm import:summer <file.csv> --year 2025` | Load the career office's summer peer list and rebuild companies (see section 2.3) |
+| `pnpm sync:employers` | Rebuild companies and internship links from the stored summer work |
 | `pnpm crawl:clubs` | Queue a roster crawl for every club (`--force` ignores the 14-day TTL) |
 | `pnpm test`, `pnpm test:e2e` | Unit/integration tests; Playwright run of the demo |
 | `pnpm typecheck`, `pnpm lint`, `pnpm build` | Checks and production build |

@@ -6,7 +6,18 @@ import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api";
 
 /** "Find my way in" runs a path search; "I'm in this club" self-reports a membership. */
-export function ClubActions({ clubId, clubLabel, isMember }: { clubId: string; clubLabel: string; isMember: boolean }) {
+export function ClubActions({
+  clubId,
+  clubLabel,
+  isMember,
+  employer = false,
+}: {
+  clubId: string;
+  clubLabel: string;
+  isMember: boolean;
+  /** A place students spent a summer: the search works the same, but nobody adds themselves here. */
+  employer?: boolean;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState<"find" | "join" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +52,9 @@ export function ClubActions({ clubId, clubLabel, isMember }: { clubId: string; c
   if (isMember || joined) {
     return (
       <p className="rounded-xl bg-muted px-4 py-3 text-sm">
-        You&apos;re in {clubLabel}. Friends looking for a way in may be pointed to you. Manage your clubs under Me.
+        {employer
+          ? `You're listed as having spent a summer at ${clubLabel}. Friends interested in it may be pointed to you.`
+          : `You're in ${clubLabel}. Friends looking for a way in may be pointed to you. Manage your clubs under Me.`}
       </p>
     );
   }
@@ -49,11 +62,13 @@ export function ClubActions({ clubId, clubLabel, isMember }: { clubId: string; c
   return (
     <div className="space-y-2">
       <Button size="tap" className="w-full" onClick={find} disabled={pending !== null}>
-        {pending === "find" ? "Looking…" : "Find my way in"}
+        {pending === "find" ? "Looking…" : employer ? "Find who I know here" : "Find my way in"}
       </Button>
-      <Button size="tap" variant="outline" className="w-full" onClick={join} disabled={pending !== null}>
-        {pending === "join" ? "Adding…" : "I'm in this club"}
-      </Button>
+      {employer ? null : (
+        <Button size="tap" variant="outline" className="w-full" onClick={join} disabled={pending !== null}>
+          {pending === "join" ? "Adding…" : "I'm in this club"}
+        </Button>
+      )}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
