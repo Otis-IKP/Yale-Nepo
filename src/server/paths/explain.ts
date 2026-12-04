@@ -29,6 +29,12 @@ function article(word: string): string {
   return VOWEL.test(word) ? "an" : "a";
 }
 
+/** "a YSIG analyst", or for a name that starts with "the": "a member of the Dramat", "a producer at the Dramat". */
+function memberOf(clubShort: string, word: string): string {
+  if (/^the /i.test(clubShort)) return `${article(word)} ${word} ${word.endsWith("member") ? "of" : "at"} ${clubShort}`;
+  return `${article(clubShort)} ${clubShort} ${word}`;
+}
+
 function roleWord(role: Role, title: string | null): string {
   if (title?.trim()) return title.trim().toLowerCase();
   if (role === "board") return "board member";
@@ -92,15 +98,14 @@ export function explainPath(input: ExplainInput): string {
 
   if (input.kind === "member") {
     const word = roleWord(input.role, input.title);
-    const a = input.tie === "one_sided" ? ` ${article(input.clubShort)}` : ` ${article(input.clubShort)}`;
-    return `${lead}${a} ${input.clubShort} ${word}${evidenceSuffix(input.status, input.evidenceSource)}.`;
+    return `${lead} ${memberOf(input.clubShort, word)}${evidenceSuffix(input.status, input.evidenceSource)}.`;
   }
   if (input.kind === "via_friend") {
     const word = roleWord(input.targetRole, input.targetTitle);
     const possessive =
       input.targetRole === "board" && input.targetTitle
         ? `${input.clubShort}'s ${word}`
-        : `${article(input.clubShort)} ${input.clubShort} ${word}`;
+        : memberOf(input.clubShort, word);
     return `${lead}${is} friends with ${input.targetName}, ${possessive}.`;
   }
   const tail =

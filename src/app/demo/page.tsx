@@ -23,14 +23,14 @@ export default async function DemoPage() {
         <Wordmark />
       </header>
       <main className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col items-center justify-center gap-10 py-8 lg:flex-row lg:gap-20">
-        <PathSketch className="w-full max-w-[360px] lg:order-2 lg:max-w-[520px]" />
+        <PathSketch className="hidden w-full lg:order-2 lg:block lg:max-w-[520px]" />
         <div className="w-full max-w-[500px] lg:order-1">
           <p className="font-mono text-xs text-muted-foreground">Demo</p>
           <h1 className="mt-4 font-display text-[2.5rem] leading-[0.98] font-semibold tracking-[-0.04em] text-balance lg:text-[3.5rem]">
             NEPO, if all of Yale were on it.
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-            You&apos;ll be Maya, a sophomore in Berkeley with about thirty friends. Search any club or company, see who
+            You&apos;ll be Maya, a sophomore in Berkeley with a few dozen friends. Search any club or company, see who
             can get you in, and have the ask drafted for you.
           </p>
           <ul className="mt-6 space-y-2 border-t pt-5 text-sm leading-relaxed text-muted-foreground">

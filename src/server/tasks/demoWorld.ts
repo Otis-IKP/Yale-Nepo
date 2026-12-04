@@ -8,7 +8,7 @@ import { purgePeople, seed } from "./seed";
  * The demo world: NEPO as it would look if all of Yale College used it. Every student is made up
  * (`is_demo`, `directory_source = 'demo_world'`, NetIDs `demo_s00001`…), so real viewers never see
  * them and demo viewers see nobody else (privacy/visibility.ts). Each has an account, a few clubs,
- * perhaps a summer at one of the companies, and a couple of dozen friends.
+ * perhaps a summer at one of the companies, and two or three dozen friends.
  *
  * Built from a fixed seed, so every run gives the same world; re-running replaces the previous one.
  */
@@ -47,16 +47,16 @@ const YEARS = [2027, 2028, 2029, 2030];
 
 /** Typical size of a club in each category, as [smallest, largest]. */
 const CLUB_SIZE: Record<string, [number, number]> = {
-  publication: [35, 110],
-  politics: [30, 110],
-  finance: [25, 60],
-  consulting: [25, 50],
-  tech: [20, 80],
-  arts: [12, 45],
-  cultural: [20, 90],
-  service: [15, 60],
-  sports: [15, 40],
-  other: [12, 45],
+  publication: [50, 160],
+  politics: [50, 170],
+  finance: [40, 100],
+  consulting: [40, 80],
+  tech: [35, 130],
+  arts: [25, 80],
+  cultural: [40, 150],
+  service: [30, 100],
+  sports: [30, 70],
+  other: [25, 80],
 };
 const BOARD_TITLES: Record<string, string[]> = {
   publication: ["Editor in Chief", "Managing Editor", "Publisher", "Features Editor", "Design Editor"],
@@ -294,10 +294,10 @@ export async function seedDemoWorld(db: Db, opts: { students?: number } = {}): P
 
   // The scripted students join the crowd: Maya gets a full friend list, the others a dozen each.
   const core: [string, number][] = [
-    ["demo_maya", 28],
-    ["demo_jordan", 14],
-    ["demo_priya", 14],
-    ["demo_sam", 14],
+    ["demo_maya", 45],
+    ["demo_jordan", 20],
+    ["demo_priya", 20],
+    ["demo_sam", 20],
   ];
   const coreRows = await db.select().from(people).where(and(eq(people.isDemo, true), ne(people.directorySource, DEMO_WORLD_SOURCE)));
   for (const [netid, count] of core) {

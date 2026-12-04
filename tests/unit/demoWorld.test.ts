@@ -72,10 +72,11 @@ describe("the public demo", () => {
     const mine = await db.select().from(friendships).where(eq(friendships.requesterNetid, a.person.netid));
     expect(mine.filter((f) => f.status === "accepted").length).toBeGreaterThan(20);
 
-    // The scripted path still leads: Jordan, her friend, is in YSIG.
+    // Maya's scripted friend Jordan is still a way into YSIG, among the paths the crowd adds.
     const ysig = (await resolveClub(db, "ysig")).club!;
-    const search = await searchPaths(db, { requesterNetid: a.person.netid, clubId: ysig.id, channel: "app" });
-    expect(search.results[0].connector.netid).toBe("demo_jordan");
+    const search = await searchPaths(db, { requesterNetid: a.person.netid, clubId: ysig.id, channel: "app", limit: 10 });
+    expect(search.results[0].hops).toBe(1);
+    expect(search.results.map((r) => r.connector.netid)).toContain("demo_jordan");
     expect(search.pending_research).toBe(false);
     const { message } = await draftIntro(db, { requesterNetid: a.person.netid, searchId: search.search_id, connectorNetid: "demo_jordan" });
     expect(message).toMatch(/Jordan/);
