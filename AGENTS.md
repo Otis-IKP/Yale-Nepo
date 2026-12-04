@@ -1,3 +1,9 @@
+## Read PROJECT.md first
+
+[PROJECT.md](PROJECT.md) is the source of truth for what NEPO does, its goals and the rules that do not
+bend (NEPO drafts messages and never sends them; Yale only; privacy rules; Claude only). Read it before
+changing anything, and update it in the same change when behaviour changes on purpose.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

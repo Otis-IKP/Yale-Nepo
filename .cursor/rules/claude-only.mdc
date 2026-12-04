@@ -11,3 +11,4 @@ globs:
 - Otis owns the app (`src/`), whose research agents live in `src/server/claude/` and `src/server/agents/`. Arden owns `website/`.
 - There is no text bot. NEPO drafts intro messages (`src/server/agents/introDrafter.ts`); the student sends them. Do not add SMS, iMessage or other outbound messaging.
 - No Campus Shape references. Keep student-voice drafts, not recruiter voice.
+- `PROJECT.md` is the source of truth for what the repo does and its goals. Read it first.
