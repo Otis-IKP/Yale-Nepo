@@ -205,6 +205,10 @@ and small:
 - Wording. A "why" sentence reads "Jordan is your friend and interned at Amazon in summer 2025", and the
   draft asks what the work was like and how they got it, never for a referral.
 - No research. Employers are never roster-crawled and never trigger friend research.
+- Descriptions. Each company page opens with one line saying what the organisation is, as a club page
+  does. The lines live in `scripts/data/employers.json` (written once from a web search of each name)
+  and `syncEmployers` copies them onto the companies. An employer that could not be identified, or that
+  names a private person, has no line.
 - Clubs stay clubs. Resolving a typed or LinkedIn club name only matches `kind = 'club'`; only a path
   search matches both. The Clubs screen has a separate Companies list, nobody can add themselves to an
   employer, and summer work does not appear under "My clubs".

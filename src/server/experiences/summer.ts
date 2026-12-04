@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { addAliases, slugify } from "@/server/clubs/aliases";
 import { uniqueSlug } from "@/server/clubs/service";
@@ -239,7 +241,27 @@ export function summerTitle(kind: string | null, year: number): string {
  * page then work exactly as they do for clubs. Rebuilt from scratch each time,
  * so it always matches the table.
  */
-export async function syncEmployers(db: Db): Promise<{ employers: number; memberships: number }> {
+/**
+ * One-line descriptions of employers, from scripts/data/employers.json, by employer key. They were written
+ * from a web search of each name; an employer that could not be identified has none.
+ */
+export function employerDescriptions(): Map<string, string> {
+  const out = new Map<string, string>();
+  try {
+    const file = path.join(process.cwd(), "scripts/data/employers.json");
+    for (const e of JSON.parse(fs.readFileSync(file, "utf8")) as { name: string; description: string }[]) {
+      if (e.description) out.set(employerKey(e.name), e.description);
+    }
+  } catch {
+    // No file (for example in a deployed function): employers simply keep the description they have.
+  }
+  return out;
+}
+
+export async function syncEmployers(
+  db: Db,
+  descriptions: Map<string, string> = employerDescriptions(),
+): Promise<{ employers: number; memberships: number }> {
   const rows = await db
     .select({ e: summerExperiences })
     .from(summerExperiences)
@@ -270,6 +292,10 @@ export async function syncEmployers(db: Db): Promise<{ employers: number; member
         .values({ slug: await uniqueSlug(db, slugify(name)), name, kind: "employer", status: "active" })
         .returning();
       byKey.set(key, org);
+    }
+    const description = descriptions.get(key);
+    if (description && org.description !== description) {
+      await db.update(clubs).set({ description }).where(eq(clubs.id, org.id));
     }
     await addAliases(db, org.id, [...g.spellings.keys()]);
     // One membership per student and employer: the most recent summer (rows are newest first).

@@ -96,8 +96,10 @@ describe("summer peer list", () => {
     expect(employerKey("The Smith, Jones & Co.")).toBe(employerKey("smith jones and co"));
     // "N/A" typed into the employer box is not a company.
     await db.insert(summerExperiences).values({ netid: "ai1", summerYear: 2025, employer: "N/A", source: "test" });
-    await syncEmployers(db);
+    await syncEmployers(db, new Map([[employerKey("Smith, Jones and Co."), "Law firm in New Haven."]]));
     expect(await db.select().from(clubs).where(eq(clubs.name, "N/A"))).toHaveLength(0);
+    // A description from the employers file lands on the company, however its name was spelled.
+    expect((await db.select().from(clubs).where(eq(clubs.name, "Smith, Jones & Co")))[0].description).toBe("Law firm in New Haven.");
     await db.delete(summerExperiences).where(eq(summerExperiences.source, "test"));
     // Found by a path search, never when resolving a club someone typed or listed on LinkedIn.
     expect((await resolveClub(db, "Smith, Jones & Co")).club).toBeNull();
