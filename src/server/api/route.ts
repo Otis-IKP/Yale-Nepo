@@ -98,7 +98,7 @@ export function cronRoute(handler: (ctx: Base) => Promise<Result>) {
 }
 
 /**
- * No authentication. Allowed only for the CAS routes and the token-gated
+ * No authentication. Allowed only for the sign-in routes and the token-gated
  * graph endpoint (privacy rule 1); the route test keeps an explicit allowlist.
  */
 export function publicRoute(

@@ -4,7 +4,7 @@ import { describeForLog } from "@/lib/errors";
 import { pickRosterMatch } from "@/lib/names";
 import * as introRoute from "@/app/api/intros/[id]/route";
 import { tag } from "@/server/agents/shared";
-import { safeNext } from "@/server/auth/cas";
+import { safeNext } from "@/server/auth/next";
 import { isCitedHost, classifySource } from "@/server/claude/evidence";
 import { collectCitations } from "@/server/claude/runAgent";
 import type { Db } from "@/server/db/client";

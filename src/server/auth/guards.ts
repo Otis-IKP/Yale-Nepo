@@ -37,7 +37,7 @@ export async function getCurrentUser(db: Db): Promise<CurrentUser | null> {
 
 export async function requireUser(db: Db): Promise<CurrentUser> {
   const me = await getCurrentUser(db);
-  if (!me) throw new AppError("unauthenticated", "Sign in with Yale to continue.");
+  if (!me) throw new AppError("unauthenticated", "Sign in with your Yale email to continue.");
   return me;
 }
 

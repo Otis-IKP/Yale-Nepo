@@ -3,8 +3,8 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 
 /**
- * Privacy rule 1: every API route requires a CAS session (or the cron
- * secret), except the CAS routes and the token-gated graph endpoint. This
+ * Privacy rule 1: every API route requires a signed-in session (or the cron
+ * secret), except the sign-in routes and the token-gated graph endpoint. This
  * scans every route file so a new unguarded handler fails the build.
  */
 const API_DIR = path.join(process.cwd(), "src/app/api");
@@ -19,8 +19,9 @@ function walk(dir: string, name: string): string[] {
 }
 
 const PUBLIC_ALLOWLIST = new Set([
-  "auth/cas/login/route.ts",
-  "auth/cas/callback/route.ts",
+  "auth/email/start/route.ts", // emails a code to an @yale.edu address only; rate limited
+  "auth/email/verify/route.ts",
+  "auth/email/netid/route.ts", // needs the verified-email session cookie
   "auth/dev-login/route.ts", // refused unless DEV_LOGIN_ENABLED, and always in production
   "auth/demo-login/route.ts", // off unless DEMO_LOGIN_CODE is set; needs the code; seeded demo accounts only
   "auth/logout/route.ts",

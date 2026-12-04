@@ -21,7 +21,7 @@ const paths = [
 
 const privacy = [
   ["Nobody is contacted by NEPO", "No texts, emails or notifications. Messages leave from your phone, or wait in your friend’s NEPO inbox."],
-  ["Yale only", "Everything past sign-in needs a Yale NetID."],
+  ["Yale only", "Signing in takes a code sent to your @yale.edu email."],
   ["Friend lists stay private", "A path shows one friendship at a time, only to that person’s friends, and only if they allow it."],
   ["No is one tap", "Friends decline without a reason. You only ever see “not right now”."],
   [
@@ -49,7 +49,7 @@ const privacy = [
           loginUrl ? (
             <>
               <a class="btn btn-primary" href={loginUrl}>
-                Sign in with Yale NetID <span aria-hidden="true">→</span>
+                Sign in with your Yale email <span aria-hidden="true">→</span>
               </a>
               <a class="link" href="#how">
                 How it works
@@ -149,7 +149,7 @@ const privacy = [
     {
       loginUrl ? (
         <a class="cta" href={loginUrl}>
-          <span class="label">Sign in with your Yale NetID</span>
+          <span class="label">Sign in with your Yale email</span>
           <span class="cta-line">
             Search a club or company <span class="accent" aria-hidden="true">→</span>
           </span>

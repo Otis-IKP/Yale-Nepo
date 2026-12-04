@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, errorMessage } from "@/lib/api";
 
-/** Local development only (DEV_LOGIN_ENABLED=1): sign in as any NetID without CAS. */
+/** Local development only (DEV_LOGIN_ENABLED=1): sign in as any NetID with no email check. */
 export function DevLoginForm({ next }: { next: string }) {
   const [netid, setNetid] = useState("demo_maya");
   const [pending, setPending] = useState(false);
@@ -28,7 +28,7 @@ export function DevLoginForm({ next }: { next: string }) {
   return (
     <form onSubmit={submit} className="space-y-2 rounded-2xl bg-band p-5">
       <Label htmlFor="dev-netid" className="text-xs text-muted-foreground">
-        Development sign-in (skips CAS)
+        Development sign-in (skips email)
       </Label>
       <div className="flex gap-2">
         <Input

@@ -3,7 +3,14 @@ import { getIronSession, type IronSession } from "iron-session";
 import { cookies } from "next/headers";
 import { env, requireEnv } from "@/server/env";
 
-export type SessionData = { userId?: string; netid?: string; via?: "cas" | "dev" };
+export type SessionData = {
+  userId?: string;
+  netid?: string;
+  via?: "email" | "dev";
+  /** An @yale.edu address whose code was just verified, waiting for the NetID step. Lives only in the encrypted cookie. */
+  pendingEmail?: string;
+  pendingEmailAt?: number;
+};
 
 export const SESSION_COOKIE = "nepo_session";
 

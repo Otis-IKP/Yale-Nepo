@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="border-b border-foreground pb-2.5 text-[15px] font-semibold">Who can use NEPO</h2>
           <p className="mt-3 text-muted-foreground">
-            Only people who sign in with a Yale NetID. Nothing about any student is shown to anyone who has not signed
+            Only people who sign in with a Yale email address and a matching NetID. Nothing about any student is shown to anyone who has not signed
             in.
           </p>
         </section>
@@ -53,6 +53,11 @@ export default function PrivacyPage() {
             receive. Your friend list is visible only to you. If you upload a LinkedIn PDF, it is read once and
             discarded; only the list of organisations and roles is kept.
           </p>
+          <p className="mt-2 text-muted-foreground">
+            You sign in with a code sent to your Yale email. NEPO does not keep the address: it stores a scrambled
+            fingerprint of it, which lets it recognise you next time and cannot be used to email you. The only email
+            NEPO ever sends is that sign-in code, to you.
+          </p>
         </section>
 
         <section>
@@ -66,7 +71,7 @@ export default function PrivacyPage() {
         <section className="rounded-2xl bg-band p-5">
           <h2 className="border-b border-foreground pb-2.5 text-[15px] font-semibold">How to remove yourself</h2>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
-            <li>Sign in with your NetID. You do not need to finish setting up an account.</li>
+            <li>Sign in with your Yale email. You do not need to finish setting up an account.</li>
             <li>
               Open <span className="font-medium text-foreground">Me</span> and turn on{" "}
               <span className="font-medium text-foreground">Hide me from NEPO</span>.
