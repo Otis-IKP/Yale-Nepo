@@ -1,11 +1,28 @@
+import { CircleCheck, CircleHelp, Link2, TriangleAlert, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const STYLES: Record<string, { label: string; className: string }> = {
-  verified: { label: "Verified", className: "bg-success-soft text-success" },
-  likely: { label: "Likely", className: "bg-warning-soft text-warning" },
-  claimed: { label: "Self-reported", className: "bg-muted text-muted-foreground" },
+const STYLES: Record<string, { label: string; className: string; icon: React.ReactNode }> = {
+  verified: {
+    label: "Verified",
+    className: "bg-success-soft text-success",
+    icon: <CircleCheck className="size-3.5" aria-hidden />,
+  },
+  likely: {
+    label: "Likely",
+    className: "bg-warning-soft text-warning",
+    icon: <CircleHelp className="size-3.5" aria-hidden />,
+  },
+  claimed: {
+    label: "Self-reported",
+    className: "bg-muted text-muted-foreground",
+    icon: <UserRound className="size-3.5" aria-hidden />,
+  },
   // Shown only to the owner.
-  disputed: { label: "Couldn't confirm", className: "bg-destructive/10 text-destructive" },
+  disputed: {
+    label: "Couldn't confirm",
+    className: "bg-destructive/10 text-destructive",
+    icon: <TriangleAlert className="size-3.5" aria-hidden />,
+  },
 };
 
 /**
@@ -19,13 +36,14 @@ export function StatusBadge({ status, evidenceUrl, className }: { status: string
   const body = (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1 rounded-full px-2 font-mono text-[11px] whitespace-nowrap",
+        "inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap",
         style.className,
         className,
       )}
     >
+      {style.icon}
       {style.label}
-      {evidenceUrl ? <span aria-hidden>↗</span> : null}
+      {evidenceUrl ? <Link2 className="size-3" aria-hidden /> : null}
     </span>
   );
   if (!evidenceUrl) return body;
