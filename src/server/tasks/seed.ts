@@ -21,7 +21,7 @@ import { upsertMembership } from "@/server/memberships/service";
  * shown to a non-demo viewer.
  */
 
-type SeedClub = { name: string; short_name: string; aliases: string[]; category: string; description?: string };
+type SeedClub = { name: string; short_name: string; aliases: string[]; category: string; description?: string; website?: string };
 
 type DemoPerson = {
   netid: string;
@@ -90,17 +90,23 @@ function loadClubs(): SeedClub[] {
   return JSON.parse(fs.readFileSync(file, "utf8")) as SeedClub[];
 }
 
+const fields = (c: SeedClub) => ({
+  name: c.name,
+  shortName: c.short_name,
+  category: c.category,
+  description: c.description ?? null,
+  website: c.website ?? null,
+});
+
+/** Loads scripts/data/clubs.json. Safe to re-run: clubs are matched on their slug and updated in place. */
 export async function seedClubs(db: Db): Promise<Map<string, string>> {
   const idByShort = new Map<string, string>();
   for (const c of loadClubs()) {
     const slug = slugify(c.short_name || c.name);
     const [row] = await db
       .insert(clubs)
-      .values({ slug, name: c.name, shortName: c.short_name, category: c.category, description: c.description ?? null })
-      .onConflictDoUpdate({
-        target: clubs.slug,
-        set: { name: c.name, shortName: c.short_name, category: c.category, description: c.description ?? null },
-      })
+      .values({ slug, ...fields(c) })
+      .onConflictDoUpdate({ target: clubs.slug, set: fields(c) })
       .returning();
     await addAliases(db, row.id, [c.name, c.short_name, ...c.aliases]);
     idByShort.set(c.short_name, row.id);

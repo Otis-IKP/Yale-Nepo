@@ -167,6 +167,13 @@ right after the request that queued them, and the cron `/api/internal/jobs/tick`
 counted in Postgres (`rate_limits`, `src/lib/rateLimit.ts`), so a limit holds across every server instance.
 Only a hash of each key is stored.
 
+**The club list** is `scripts/data/clubs.json`: about 185 clubs and societies with a name, short name,
+aliases, category, one-line description and link. Most come from the public Yale Connect directory of
+registered Yale College organisations (`yaleconnect.yale.edu/club_signup?view=all`); a few publications
+and the senior societies, which are not registered there, come from Yale's student-publications page and
+the Yale Alumni Magazine. It holds organisations only, never people. `pnpm db:seed --clubs` loads it into
+whatever database `DATABASE_URL` points at and can be re-run safely.
+
 ### 2.4 Path finding
 
 `src/server/paths/findPaths.ts`. Given a requester R and a club C:
@@ -280,7 +287,7 @@ Postgres (PGlite) in `.data/`, and Yalies and Claude are mocked.
 pnpm install
 cp .env.example .env.local     # defaults work as they are
 pnpm db:migrate                # create the schema
-pnpm db:seed                   # 20 clubs and the demo people
+pnpm db:seed                   # the club list and the demo people
 pnpm dev                       # http://localhost:3000
 ```
 
@@ -303,7 +310,7 @@ cd website && npm install && npm run dev    # http://localhost:4321
 | Command | What it does |
 |---|---|
 | `pnpm dev` | App on :3000 |
-| `pnpm db:migrate`, `pnpm db:seed` | Schema; demo data (`--purge` removes every demo person) |
+| `pnpm db:migrate`, `pnpm db:seed` | Schema; clubs and demo data (`--clubs` loads only the clubs, `--purge` removes every demo person) |
 | `pnpm worker` | Job loop for agent jobs |
 | `pnpm sync:directory` | Bulk-import Yale College from Yalies |
 | `pnpm crawl:clubs` | Queue a roster crawl for every club (`--force` ignores the 14-day TTL) |
