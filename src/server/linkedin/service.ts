@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { AppError } from "@/lib/errors";
 import type { Affiliation } from "@/server/agents/shared";
 import { createUnreviewedClub } from "@/server/clubs/service";
+import { isBlockedClubName } from "@/server/clubs/blocked";
 import { resolveClub } from "@/server/clubs/resolve";
 import type { Db } from "@/server/db/client";
 import { experiences, jobs, people, users, type User } from "@/server/db/schema";
@@ -129,6 +130,8 @@ export async function applyAffiliations(
       continue;
     }
     const resolved = await resolveClub(db, a.org_name);
+    // A senior society on a profile is skipped, not added (clubs/blocked.ts).
+    if (!resolved.club && isBlockedClubName(a.org_name)) continue;
     const club = resolved.club ?? (await createUnreviewedClub(db, a.org_name));
     const membership = await upsertMembership(db, {
       netid: user.netid,

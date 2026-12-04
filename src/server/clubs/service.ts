@@ -1,4 +1,4 @@
-import { and, asc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { AppError } from "@/lib/errors";
 import type { Db, Tx } from "@/server/db/client";
 import { clubAliases, clubs, memberships, people, users, type Club } from "@/server/db/schema";
@@ -6,6 +6,7 @@ import { enqueue } from "@/server/jobs/queue";
 import { toPersonCard, type PersonCard } from "@/server/people/service";
 import { visibleMembership, visiblePerson, type Viewer } from "@/server/privacy/visibility";
 import { addAliases, normalizeClubName, slugify } from "./aliases";
+import { isBlockedClubName } from "@/server/clubs/blocked";
 import { resolveClub, toClubCard, type ClubCard, type OrgKind } from "./resolve";
 
 export const CLUB_CATEGORIES = [
@@ -44,13 +45,14 @@ export async function uniqueSlug(db: Db | Tx, base: string): Promise<string> {
 }
 
 /**
- * A club name NEPO has not seen before: created as `unreviewed` (searchable,
- * flagged in /admin) with the given name as its first alias, and a roster
- * crawl is queued.
+ * A club name NEPO has not seen before: created as `unreviewed` with the given name as its first
+ * alias, and a roster crawl is queued. Until an admin approves it in /admin it is listed only for the
+ * people who are in it; anyone else who types the same name joins the same club.
  */
 export async function createUnreviewedClub(db: Db, name: string): Promise<Club> {
   const clean = name.trim().replace(/\s+/g, " ").slice(0, 120);
   if (!normalizeClubName(clean)) throw new AppError("invalid_request", "Club name is empty.");
+  if (isBlockedClubName(clean)) throw new AppError("club_not_allowed", "NEPO doesn't list senior societies.");
   const [club] = await db
     .insert(clubs)
     .values({ slug: await uniqueSlug(db, slugify(clean)), name: clean, status: "unreviewed", category: "other" })
@@ -74,7 +76,9 @@ export async function listClubs(
   viewer: Viewer,
   opts: { q?: string; category?: string; limit?: number; kind?: OrgKind | "any" } = {},
 ): Promise<ClubListItem[]> {
-  const conditions = [ne(clubs.status, "hidden")];
+  // Clubs a student added that nobody has checked yet are listed only for the people in them.
+  const mine = db.select({ id: memberships.clubId }).from(memberships).where(eq(memberships.netid, viewer.netid));
+  const conditions = [or(eq(clubs.status, "active"), and(eq(clubs.status, "unreviewed"), inArray(clubs.id, mine)))!];
   const kind = opts.kind ?? "club";
   if (kind !== "any") conditions.push(eq(clubs.kind, kind));
   if (opts.category) conditions.push(eq(clubs.category, opts.category));

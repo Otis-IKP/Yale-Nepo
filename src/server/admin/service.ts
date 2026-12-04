@@ -1,9 +1,10 @@
-import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, notInArray, sql } from "drizzle-orm";
 import { AppError } from "@/lib/errors";
-import { toClubCard } from "@/server/clubs/resolve";
+import { addAliases } from "@/server/clubs/aliases";
+import { resolveClub, toClubCard } from "@/server/clubs/resolve";
 import { CLUB_CATEGORIES } from "@/server/clubs/service";
 import type { Db } from "@/server/db/client";
-import { agentRuns, clubs, jobs, people, unmatchedRosterNames } from "@/server/db/schema";
+import { agentRuns, clubAliases, clubs, intros, jobs, memberships, pathSearches, people, unmatchedRosterNames } from "@/server/db/schema";
 import { enqueue } from "@/server/jobs/queue";
 import { upsertMembership } from "@/server/memberships/service";
 import { classifySource } from "@/server/claude/evidence";
@@ -119,9 +120,93 @@ export async function updateClub(
   return { ...toClubCard(club), status: club.status };
 }
 
+const SOURCE_LABEL: Record<string, string> = {
+  self_report: "typed it in",
+  linkedin_pdf: "on their LinkedIn",
+  linkedin_url: "on their LinkedIn",
+  public_roster: "on a public roster",
+  web_research: "found by research",
+};
+
+/**
+ * Clubs waiting for an admin to confirm they exist: ones a student typed in, or that a LinkedIn import
+ * or research named for the first time. Each comes with what helps to decide: who is in it and how it
+ * got here, whether the roster crawl found a site, and existing clubs with a similar name (a likely
+ * duplicate to merge into).
+ */
 export async function listUnreviewedClubs(db: Db) {
   const rows = await db.select().from(clubs).where(eq(clubs.status, "unreviewed")).orderBy(desc(clubs.createdAt)).limit(100);
-  return rows.map((c) => ({ ...toClubCard(c), status: c.status, website: c.website }));
+  if (rows.length === 0) return [];
+  const members = await db
+    .select({ clubId: memberships.clubId, source: memberships.source, first: people.firstName, last: people.lastName, netid: people.netid })
+    .from(memberships)
+    .innerJoin(people, eq(people.netid, memberships.netid))
+    .where(inArray(memberships.clubId, rows.map((c) => c.id)));
+  const out = [];
+  for (const c of rows) {
+    const mine = members.filter((m) => m.clubId === c.id);
+    const similar = (await resolveClub(db, c.name)).candidates.filter((x) => x.id !== c.id && x.status === "active").slice(0, 3);
+    out.push({
+      ...toClubCard(c),
+      status: c.status,
+      website: c.website,
+      description: c.description,
+      category: c.category,
+      created_at: c.createdAt.toISOString(),
+      roster_crawled_at: c.rosterCrawledAt?.toISOString() ?? null,
+      member_count: mine.length,
+      added_by: mine.slice(0, 5).map((m) => ({ netid: m.netid, name: `${m.first} ${m.last}`.trim(), how: SOURCE_LABEL[m.source] ?? m.source })),
+      similar: similar.map((x) => ({ id: x.id, name: x.name, slug: x.slug })),
+    });
+  }
+  return out;
+}
+
+export async function countUnreviewedClubs(db: Db): Promise<number> {
+  const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(clubs).where(eq(clubs.status, "unreviewed"));
+  return row?.n ?? 0;
+}
+
+async function unreviewedClub(db: Db, id: string) {
+  const [club] = await db.select().from(clubs).where(eq(clubs.id, id));
+  if (!club) throw new AppError("club_not_found", "That club does not exist.");
+  if (club.status !== "unreviewed") throw new AppError("invalid_state", "That club is not waiting for review.");
+  return club;
+}
+
+/** The club does not exist (or should not be listed): hide it and drop the memberships people claimed in it. */
+export async function rejectClub(db: Db, id: string) {
+  const club = await unreviewedClub(db, id);
+  await db.transaction(async (tx) => {
+    await tx.delete(memberships).where(eq(memberships.clubId, club.id));
+    await tx.update(clubs).set({ status: "hidden" }).where(eq(clubs.id, club.id));
+  });
+  return { ok: true };
+}
+
+/**
+ * The club is one NEPO already has under another name: move its members, searches and intros to that
+ * club, remember the name as an alias so it resolves there next time, and hide the duplicate.
+ */
+export async function mergeClub(db: Db, id: string, intoId: string) {
+  const club = await unreviewedClub(db, id);
+  if (id === intoId) throw new AppError("invalid_request", "Pick a different club to merge into.");
+  const [target] = await db.select().from(clubs).where(eq(clubs.id, intoId));
+  if (!target || target.status !== "active" || target.kind !== "club") {
+    throw new AppError("club_not_found", "Pick a listed club to merge into.");
+  }
+  await db.transaction(async (tx) => {
+    // Someone already in the target keeps that membership; everyone else moves across.
+    const already = tx.select({ netid: memberships.netid }).from(memberships).where(eq(memberships.clubId, target.id));
+    await tx.update(memberships).set({ clubId: target.id }).where(and(eq(memberships.clubId, club.id), notInArray(memberships.netid, already)));
+    await tx.delete(memberships).where(eq(memberships.clubId, club.id));
+    await tx.update(pathSearches).set({ clubId: target.id }).where(eq(pathSearches.clubId, club.id));
+    await tx.update(intros).set({ clubId: target.id }).where(eq(intros.clubId, club.id));
+    await tx.delete(clubAliases).where(eq(clubAliases.clubId, club.id));
+    await addAliases(tx, target.id, [club.name]);
+    await tx.update(clubs).set({ status: "hidden" }).where(eq(clubs.id, club.id));
+  });
+  return { ok: true, into: toClubCard(target) };
 }
 
 export async function listUnmatchedNames(db: Db) {

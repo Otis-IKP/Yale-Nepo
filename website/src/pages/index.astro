@@ -123,6 +123,11 @@ const privacy = [
       <p><span class="dot dot-likely" /><strong>Likely</strong> — public sources point that way but don’t confirm it.</p>
       <p><span class="dot dot-self" /><strong>Self-reported</strong> — added by the student, and marked as such.</p>
     </div>
+    <p class="missing">
+      <strong>Your club isn’t listed?</strong> NEPO starts with every Yale College organisation on Yale Connect. If yours is newer
+      or unregistered, add it yourself under Me: you’re in it straight away, and it appears for everyone once NEPO has checked
+      that it exists.
+    </p>
     <p class="more"><a class="link" href="/how">Read how NEPO finds a path, and what it keeps private</a></p>
   </section>
 
@@ -298,6 +303,16 @@ const privacy = [
     margin-top: 40px;
     font-size: 15px;
     color: var(--muted);
+  }
+  .missing {
+    margin-top: 28px;
+    max-width: 720px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .missing strong {
+    color: var(--ink);
+    font-weight: 600;
   }
   .legend strong {
     color: var(--ink);

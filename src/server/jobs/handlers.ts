@@ -5,6 +5,7 @@ import { runPersonResearcher } from "@/server/agents/personResearcher";
 import { runProfileExtractor } from "@/server/agents/profileExtractor";
 import { runProfileReader } from "@/server/agents/profileReader";
 import { runRosterCrawler } from "@/server/agents/rosterCrawler";
+import { isBlockedClubName } from "@/server/clubs/blocked";
 import { createUnreviewedClub } from "@/server/clubs/service";
 import { resolveClub } from "@/server/clubs/resolve";
 import type { Db } from "@/server/db/client";
@@ -280,7 +281,7 @@ const researchPerson: JobHandler = async (db, job) => {
       continue;
     }
     const strong = evidence.some((e) => isStrongSource(e.source_type));
-    const club = resolved.club ?? (strong ? await createUnreviewedClub(db, a.org_name) : null);
+    const club = resolved.club ?? (strong && !isBlockedClubName(a.org_name) ? await createUnreviewedClub(db, a.org_name) : null);
     if (!club) {
       dropped++;
       continue;

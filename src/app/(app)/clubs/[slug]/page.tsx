@@ -56,6 +56,12 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
       kicker={employer ? "Where Yale students spent a summer" : [club.shortName !== club.name ? club.shortName : null, club.category].filter(Boolean).join(" · ")}
     >
       <div className="max-w-3xl">
+      {club.status === "unreviewed" ? (
+        <p className="mb-4 max-w-2xl rounded-2xl bg-band px-4 py-3 text-sm text-muted-foreground">
+          A student added this club and NEPO hasn&apos;t checked it yet. Until it has, only the people in it see it in
+          the Clubs list.
+        </p>
+      ) : null}
       {club.description ? <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">{club.description}</p> : null}
       {club.website ? (
         <a href={club.website} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[15px] underline underline-offset-4 hover:text-brand">

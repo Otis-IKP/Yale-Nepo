@@ -12,6 +12,7 @@ export const ERROR_CODES = {
 
   person_not_found: 404,
   club_not_found: 404,
+  club_not_allowed: 403,
   membership_not_found: 404,
   friendship_not_found: 404,
   intro_not_found: 404,

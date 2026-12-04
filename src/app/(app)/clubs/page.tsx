@@ -93,7 +93,7 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
           </EmptyState>
         ) : (
           <EmptyState title="No clubs match" className="mt-4" action={<Link href="/clubs" className="font-medium underline underline-offset-4 hover:text-brand">Show all clubs</Link>}>
-            Try the full name or initials. If you&apos;re in a club that isn&apos;t listed, add it from Me and it will show up here.
+            Try the full name or initials. If you&apos;re in a club that isn&apos;t listed, add it from Me. It shows here for everyone once NEPO has checked that it exists.
           </EmptyState>
         )
       ) : (

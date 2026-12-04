@@ -41,7 +41,8 @@ JSON in and out. Errors are `{ "error": { "code", "message" } }` with an HTTP st
 
 Admin (NetIDs in `ADMIN_NETIDS`): `GET /api/admin/jobs`, `POST /api/admin/jobs/{id}/retry`,
 `GET /api/admin/agent-runs?job_id=`, `GET /api/admin/overview`, `POST /api/admin/clubs/{id}/crawl`,
-`POST /api/admin/clubs/crawl-all`, `PATCH /api/admin/clubs/{id}`, `POST /api/admin/roster-names/{id}/resolve`.
+`POST /api/admin/clubs/crawl-all`, `PATCH /api/admin/clubs/{id}` (edit, or approve with `status: "active"`),
+`POST /api/admin/clubs/{id}/reject`, `POST /api/admin/clubs/{id}/merge` (`{ into_id }`), `POST /api/admin/roster-names/{id}/resolve`.
 
 ## Graph endpoint (share token)
 

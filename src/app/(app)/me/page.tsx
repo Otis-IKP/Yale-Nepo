@@ -11,6 +11,7 @@ import { SettingsToggles } from "@/components/me/SettingsToggles";
 import { ThemeSwitch } from "@/components/me/ThemeSwitch";
 import { Button } from "@/components/ui/button";
 import { THEME_COOKIE, parseTheme } from "@/lib/theme";
+import { countUnreviewedClubs } from "@/server/admin/service";
 import { pageUser } from "@/server/auth/page";
 import { linkedinStatus } from "@/server/linkedin/service";
 import { getMe } from "@/server/me/service";
@@ -25,6 +26,7 @@ export default async function MePage() {
     listMyMemberships(db, me.person.netid),
     linkedinStatus(db, me.user),
   ]);
+  const toCheck = me.isAdmin ? await countUnreviewedClubs(db) : 0;
   const meta = personMeta(profile.user);
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
 
@@ -93,7 +95,9 @@ export default async function MePage() {
         <>
           <SectionTitle>Admin</SectionTitle>
           <Link href="/admin" className="flex min-h-14 items-center gap-2 border-b font-semibold hover:text-brand">
-            <span className="flex-1">Jobs, club review and roster names</span>
+            <span className="flex-1">
+              {toCheck > 0 ? `${toCheck} ${toCheck === 1 ? "club" : "clubs"} to check` : "Club checks, jobs and roster names"}
+            </span>
             <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
           </Link>
         </>

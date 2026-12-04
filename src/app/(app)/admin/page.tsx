@@ -5,6 +5,7 @@ import { RosterNamesPanel } from "@/components/admin/RosterNamesPanel";
 import { Page, SectionTitle } from "@/components/app/Page";
 import { listJobs, listUnmatchedNames, listUnreviewedClubs } from "@/server/admin/service";
 import { pageAdmin } from "@/server/auth/page";
+import { CLUB_CATEGORIES } from "@/server/clubs/service";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -21,11 +22,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   ]);
   return (
     <Page title="Admin" back="/me">
-      <SectionTitle className="mt-0">Job queue</SectionTitle>
-      <JobsPanel counts={jobs.counts} jobs={jobs.jobs} filter={filter} />
+      <SectionTitle className="mt-0">Clubs</SectionTitle>
+      <ClubsPanel unreviewed={unreviewed} categories={CLUB_CATEGORIES} />
 
-      <SectionTitle>Clubs</SectionTitle>
-      <ClubsPanel unreviewed={unreviewed} />
+      <SectionTitle>Job queue</SectionTitle>
+      <JobsPanel counts={jobs.counts} jobs={jobs.jobs} filter={filter} />
 
       <SectionTitle>Unmatched roster names</SectionTitle>
       <RosterNamesPanel names={names} />

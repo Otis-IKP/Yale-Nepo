@@ -188,8 +188,20 @@ organisation and club sports team in the public Yale Connect directory
 "all" page stops at about 1,000 groups), with descriptions summarised from each group's mission there.
 Graduate and professional school groups, offices and varsity teams are left out. A few publications,
 which are not registered there, come from Yale's student-publications page. The senior ("secret")
-societies are deliberately not listed. It holds organisations only, never people. `pnpm db:seed --clubs` loads it into
+societies are deliberately not listed, and nobody can add one: `src/server/clubs/blocked.ts` refuses
+their names wherever a club would be created. It holds organisations only, never people. `pnpm db:seed --clubs` loads it into
 whatever database `DATABASE_URL` points at and can be re-run safely.
+
+**Clubs that students add.** A student whose club is not listed types its name under Me and chooses
+"Add as a new club" (a LinkedIn import or research can also name a club for the first time). The club is
+created as `unreviewed`: the student is in it straight away, anyone else who types the same name joins
+the same club, but it appears in the Clubs list and the search box only for the people in it. An admin
+checks it at `/admin` under "Clubs to check" (the Me page shows admins how many are waiting). Each card
+says who added it and how, whether the roster search found a site, links to search the web and Yale
+Connect for it, and existing clubs with a similar name. The admin then does one of three things:
+**approve** (optionally correcting the name, short name, category, website and description), which lists
+it for everyone; **merge** it into a club NEPO already has, which moves its members there and keeps the
+name as an alias; or **reject** it, which hides it and drops the memberships claimed in it.
 
 **Summer work** is in `summer_experiences`, one row per student and employer, loaded from the Yale career
 office's summer peer list (students add themselves to that list so classmates can ask about the work).
@@ -296,7 +308,7 @@ Mobile-first. Phones get a bottom tab bar and wide screens (1024px and up) a sid
 sections: **Home** (one search for clubs and companies, recent searches, pending requests), **Friends**,
 **Clubs** (with a separate Companies list), **Intros** (incoming and outgoing) and **Me** (LinkedIn, clubs,
 privacy toggles, appearance, delete account). There is also three-step onboarding, path results with an Ask sheet, `/i/{token}` for connectors,
-and `/admin` (job queue, agent runs, roster names to match). On wide screens the Ask sheet opens as a panel on
+and `/admin` (clubs to check, job queue, agent runs, roster names to match). On wide screens the Ask sheet opens as a panel on
 the right. The app is light or dark (the Paper look in both; colours are tokens in `src/app/globals.css`, so
 components never hard-code a colour). **Appearance** on the Me page offers Light, Dark or Match device, the
 default, which follows the device's setting. The choice is a `nepo-theme` cookie set in the browser (it holds

@@ -259,6 +259,10 @@ export function MyClubs({
           onCreate={(name) => add({ club_name: name })}
         />
         {busy === "add" ? <p className="mt-2 px-1 text-sm text-muted-foreground">Adding…</p> : null}
+        <p className="mt-2 px-1 text-sm text-muted-foreground">
+          Not in the list? Type its full name and choose “Add as a new club”. You&apos;ll be in it straight away; it shows
+          for everyone else once NEPO has checked that it exists.
+        </p>
       </div>
 
       {error ? (
