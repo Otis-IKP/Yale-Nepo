@@ -8,6 +8,7 @@ import type { Db } from "@/server/db/client";
 import { clubs, jobs, pathSearches, people, type Club } from "@/server/db/schema";
 import { env } from "@/server/env";
 import { enqueue } from "@/server/jobs/queue";
+import { isDemoVisitorNetid } from "@/server/privacy/visibility";
 import { clubShort, findPaths, type EmptyReason, type PathResult } from "./findPaths";
 
 export type PathSearchResponse = {
@@ -66,8 +67,11 @@ export async function searchPaths(
     .insert(pathSearches)
     .values({ requesterNetid: input.requesterNetid, clubId: club.id, channel: input.channel, results: found.results })
     .returning();
+  // A visitor to the public demo never sets research going.
   const pending =
-    found.emptyReason === "already_member" ? false : await queueResearch(db, club, found.results, found.friendNetids);
+    found.emptyReason === "already_member" || (await isDemoVisitorNetid(db, input.requesterNetid))
+      ? false
+      : await queueResearch(db, club, found.results, found.friendNetids);
   return {
     search_id: row.id,
     club: toClubCard(club),
@@ -92,7 +96,7 @@ export async function getSearch(db: Db, requesterNetid: string, searchId: string
   const found = await findPaths(db, requesterNetid, club.id, limit);
   await db.update(pathSearches).set({ results: found.results }).where(eq(pathSearches.id, row.id));
   // Research is still pending while any job this search could have queued is unfinished.
-  const keys = club.kind === "employer" ? [] : [`crawl_roster:${club.id}`, ...found.friendNetids.map((n) => `research_person:${n}`)];
+  const keys = club.kind === "employer" || (await isDemoVisitorNetid(db, requesterNetid)) ? [] : [`crawl_roster:${club.id}`, ...found.friendNetids.map((n) => `research_person:${n}`)];
   const open = keys.length === 0 ? [] : await db
     .select({ id: jobs.id })
     .from(jobs)

@@ -15,7 +15,7 @@ import {
   type Person,
 } from "@/server/db/schema";
 import { toPersonCard, type PersonCard } from "@/server/people/service";
-import { visibleMembership, visiblePerson } from "@/server/privacy/visibility";
+import { viewerOf, visibleMembership, visiblePerson } from "@/server/privacy/visibility";
 import { explainPath } from "./explain";
 import { comparePaths, scorePath, type Role, type Tie, type VisibleStatus } from "./score";
 
@@ -71,7 +71,7 @@ export async function findPaths(db: Db, requesterNetid: string, clubId: string, 
   if (!requester) throw new AppError("person_not_found");
   const [club] = await db.select().from(clubs).where(eq(clubs.id, clubId));
   if (!club || club.status === "hidden") throw new AppError("club_not_found", "That club does not exist.");
-  const viewer = { netid: requester.netid, isDemo: requester.isDemo };
+  const viewer = viewerOf(requester);
   const short = clubShort(club);
 
   // Already a member? (Any of the requester's own non-rejected, current claims counts.)

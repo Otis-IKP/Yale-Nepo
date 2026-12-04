@@ -24,6 +24,7 @@ const PUBLIC_ALLOWLIST = new Set([
   "auth/email/netid/route.ts", // needs the verified-email session cookie
   "auth/dev-login/route.ts", // refused unless DEV_LOGIN_ENABLED, and always in production
   "auth/demo-login/route.ts", // off unless DEMO_LOGIN_CODE is set; needs the code; seeded demo accounts only
+  "auth/demo/start/route.ts", // off unless DEMO_PUBLIC is set; creates a made-up student who sees only made-up students
   "auth/logout/route.ts",
   "public/graph/[share_token]/route.ts", // gated by a 24-hour share token
 ]);
@@ -73,15 +74,18 @@ describe("every page is behind sign-in", () => {
     expect(admin).toMatch(/await pageAdmin\(/);
   });
 
-  test("the only pages outside the authenticated shell are login, privacy and the token page", () => {
+  test("the only pages outside the authenticated shell are login, privacy, the demo entrance and the token page", () => {
     const pages = walk(APP_DIR, "page.tsx")
       .map((file) => path.relative(APP_DIR, file).split(path.sep).join("/"))
       .filter((rel) => !rel.startsWith("(app)/"));
-    expect(pages.sort()).toEqual(["(auth)/login/page.tsx", "i/[token]/page.tsx", "privacy/page.tsx"]);
+    expect(pages.sort()).toEqual(["(auth)/login/page.tsx", "demo/page.tsx", "i/[token]/page.tsx", "privacy/page.tsx"]);
   });
 
   test("the public pages read no directory data", () => {
     const privacy = fs.readFileSync(path.join(APP_DIR, "privacy/page.tsx"), "utf8");
     expect(privacy).not.toMatch(/getDb|@\/server\//);
+    // The demo entrance only checks whether the demo is switched on.
+    const demo = fs.readFileSync(path.join(APP_DIR, "demo/page.tsx"), "utf8");
+    expect(demo).not.toMatch(/getDb|@\/server\/(?!auth\/demo")/);
   });
 });

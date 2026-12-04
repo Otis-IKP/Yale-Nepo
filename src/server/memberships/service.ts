@@ -1,9 +1,10 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { AppError } from "@/lib/errors";
 import { resolveOrCreateClub, getClubById } from "@/server/clubs/service";
-import { toClubCard, type ClubCard } from "@/server/clubs/resolve";
+import { resolveClub, toClubCard, type ClubCard } from "@/server/clubs/resolve";
+import { isDemoVisitorNetid } from "@/server/privacy/visibility";
 import type { Db } from "@/server/db/client";
-import { clubs, membershipEvidence, memberships, users, type Membership } from "@/server/db/schema";
+import { clubs, membershipEvidence, memberships, users, type Club, type Membership } from "@/server/db/schema";
 import { enqueue } from "@/server/jobs/queue";
 
 /**
@@ -302,7 +303,15 @@ export type SelfReportInput = {
 
 /** "I'm in this club": a `claimed` membership plus a validation job. */
 export async function createSelfReport(db: Db, netid: string, input: SelfReportInput): Promise<Membership> {
-  const club = input.clubId ? await getClubById(db, input.clubId) : await resolveOrCreateClub(db, input.clubName ?? "");
+  // A visitor to the public demo picks from the clubs that exist: no new clubs, and nothing is researched.
+  const visitor = await isDemoVisitorNetid(db, netid);
+  let club: Club;
+  if (input.clubId) club = await getClubById(db, input.clubId);
+  else if (visitor) {
+    const found = (await resolveClub(db, input.clubName ?? "")).club;
+    if (!found) throw new AppError("club_not_found", "Pick a club from the list. New clubs can't be added in the demo.");
+    club = found;
+  } else club = await resolveOrCreateClub(db, input.clubName ?? "");
   if (club.kind !== "club") throw new AppError("invalid_request", "Only clubs can be added here.");
   const row = await upsertMembership(db, {
     netid,
@@ -316,7 +325,7 @@ export async function createSelfReport(db: Db, netid: string, input: SelfReportI
     source: "self_report",
     byOwner: true,
   });
-  await enqueue(db, "validate_membership", { membership_id: row!.id }, { force: true });
+  if (!visitor) await enqueue(db, "validate_membership", { membership_id: row!.id }, { force: true });
   return row!;
 }
 
@@ -349,7 +358,9 @@ export async function updateMyMembership(
     })
     .where(eq(memberships.id, m.id))
     .returning();
-  if (downgrade) await enqueue(db, "validate_membership", { membership_id: row.id }, { force: true });
+  if (downgrade && !(await isDemoVisitorNetid(db, netid))) {
+    await enqueue(db, "validate_membership", { membership_id: row.id }, { force: true });
+  }
   return row;
 }
 

@@ -6,6 +6,7 @@ import { resolveClub } from "@/server/clubs/resolve";
 import type { Db } from "@/server/db/client";
 import { experiences, jobs, people, users, type User } from "@/server/db/schema";
 import { enqueue } from "@/server/jobs/queue";
+import { isDemoVisitorNetid } from "@/server/privacy/visibility";
 import { upsertMembership, type MembershipSource } from "@/server/memberships/service";
 
 export type LinkedinStatus = "none" | "reading" | "ok" | "needs_pdf" | "mismatch" | "failed";
@@ -32,8 +33,16 @@ async function setStatus(db: Db, userId: string, status: LinkedinStatus, jobId?:
 
 export { setStatus as setLinkedinStatus };
 
+/** The public demo never reads a LinkedIn profile: it would spend research on an anonymous visitor's say-so. */
+async function refuseDemoVisitor(db: Db, netid: string): Promise<void> {
+  if (await isDemoVisitorNetid(db, netid)) {
+    throw new AppError("forbidden", "LinkedIn import is switched off in the demo. Add a club by name instead.");
+  }
+}
+
 /** Layer A: the user pastes their URL; a job reads the public page. */
 export async function submitLinkedinUrl(db: Db, user: User, rawUrl: string) {
+  await refuseDemoVisitor(db, user.netid);
   const url = cleanLinkedinUrl(rawUrl);
   await db.update(people).set({ linkedinUrl: url, linkedinUrlSource: "self" }).where(eq(people.netid, user.netid));
   const { job, enqueued } = await enqueue(db, "linkedin_read", { user_id: user.id, url }, { force: true });
@@ -51,6 +60,7 @@ export async function submitLinkedinUrl(db: Db, user: User, rawUrl: string) {
  * payload, and it is scrubbed when the job finishes.
  */
 export async function submitLinkedinPdfText(db: Db, user: User, text: string) {
+  await refuseDemoVisitor(db, user.netid);
   if (text.trim().length < 80) {
     throw new AppError("invalid_pdf", "We couldn't read any text in that PDF. Use LinkedIn's More → Save to PDF.");
   }

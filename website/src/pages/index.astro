@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Constellation from "../components/Constellation.astro";
 import PhoneFlow from "../components/PhoneFlow.astro";
-import { loginUrl } from "../lib/config";
+import { demoUrl, loginUrl } from "../lib/config";
 
 const paths = [
   {
@@ -51,6 +51,11 @@ const privacy = [
               <a class="btn btn-primary" href={loginUrl}>
                 Sign in with your Yale email <span aria-hidden="true">→</span>
               </a>
+              {demoUrl && (
+                <a class="btn btn-outline" href={demoUrl}>
+                  Try the demo
+                </a>
+              )}
               <a class="link" href="#how">
                 How it works
               </a>

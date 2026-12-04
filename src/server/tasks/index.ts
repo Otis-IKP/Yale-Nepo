@@ -2,6 +2,7 @@ import { crawlAllClubs } from "@/server/admin/service";
 import { migrateDb, type Db } from "@/server/db/client";
 import { syncDirectory } from "@/server/yalies/sync";
 import { syncEmployers } from "@/server/experiences/summer";
+import { purgeDemoWorld, seedDemoWorld } from "./demoWorld";
 import { purgeDemo, seed, seedClubs } from "./seed";
 
 /**
@@ -21,6 +22,9 @@ export const tasks = {
   /** Rebuilds the employer organisations and internship links from summer_experiences. */
   "sync-employers": (db: Db) => syncEmployers(db),
   "seed-purge": (db: Db) => purgeDemo(db),
+  /** The public demo's made-up student body (about 6,000 students); replaces any earlier one. */
+  "seed-world": (db: Db) => seedDemoWorld(db),
+  "seed-world-purge": (db: Db) => purgeDemoWorld(db),
   "sync-directory": (db: Db) => syncDirectory(db, { log: (m) => console.log(`[sync] ${m}`) }),
   "crawl-clubs": (db: Db, args?: { force?: boolean }) => crawlAllClubs(db, Boolean(args?.force)),
 } satisfies Record<string, (db: Db, args?: { force?: boolean }) => Promise<unknown>>;

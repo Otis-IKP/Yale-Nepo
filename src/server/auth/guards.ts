@@ -4,7 +4,7 @@ import { AppError } from "@/lib/errors";
 import type { Db } from "@/server/db/client";
 import { people, users, type Person, type User } from "@/server/db/schema";
 import { env } from "@/server/env";
-import type { Viewer } from "@/server/privacy/visibility";
+import { viewerOf, type Viewer } from "@/server/privacy/visibility";
 import { getSession } from "./session";
 
 export type CurrentUser = { user: User; person: Person; viewer: Viewer; isAdmin: boolean };
@@ -23,7 +23,7 @@ export async function loadCurrentUser(db: Db, userId: string): Promise<CurrentUs
   return {
     user: row.user,
     person: row.person,
-    viewer: { netid: row.person.netid, isDemo: row.person.isDemo },
+    viewer: viewerOf(row.person),
     isAdmin: isAdminNetid(row.person.netid),
   };
 }

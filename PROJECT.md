@@ -21,7 +21,8 @@ sends that message themselves.
   to the person signing in. Do not add SMS, iMessage, a chat bot, a phone number field or any
   other outbound or inbound messaging.
 - **Yale only.** Sign-in is by a code emailed to an @yale.edu address, then a NetID that the Yale directory
-  ties to that address. Everything past sign-in needs that session.
+  ties to that address. Everything past sign-in needs that session. The one way in without a Yale email is
+  the public demo (section 2.1), whose visitors see only made-up students.
 - **Privacy rules are requirements**, not preferences. They are listed in [section 3](#3-privacy-rules)
   and enforced by tests. A change that weakens one needs the owner's say-so.
 - **Only Claude.** Every model call goes to Claude through the Anthropic API. Do not add another provider.
@@ -113,6 +114,7 @@ parse, authorise and call them.
 |---|---|
 | **Sign-in** | By Yale email (`src/server/auth/emailLogin.ts`). The student enters an address, which must be exactly `name@yale.edu`; a 6-digit code is emailed through Resend (`RESEND_API_KEY`, sender `EMAIL_FROM`); it lasts 10 minutes and allows five tries. On a first sign-in they then enter their NetID, and the Yale directory (Yalies) entry for that NetID must carry the same email. If it does not, they are not let in, so nobody can claim someone else's NetID; this also excludes people who are not in the directory. Later sign-ins need only the code. NEPO does not store the address: codes and users are keyed by a keyed hash of it (`users.email_hash`). The session is an encrypted cookie (iron-session). Yale CAS is not used, because it needs Yale's permission. For local work, `DEV_LOGIN_ENABLED=1` adds a "sign in as NetID" box; it is always off in production. |
 | **Demo sign-in** | For showing a deployed app without a Yale mailbox. Setting `DEMO_LOGIN_CODE` (8+ characters) adds a "Demo sign-in" box to the login page. With that code a visitor can sign in as one of the seeded demo students (`demo_maya`, `demo_jordan`, `demo_priya`) and as nobody else; real NetIDs stay behind email sign-in. Attempts are rate-limited. Unset the variable to switch it off. |
+| **Public demo** | For showing NEPO as it would be if all of Yale used it. With `DEMO_PUBLIC=1`, the website's "Try the demo" link opens `/demo`, and pressing Start there signs the visitor in with no email (`src/server/auth/demo.ts`). Each visit gets its own throwaway student: a copy of the demo student Maya with her friends, under a new NetID (`directory_source = 'demo_visitor'`). The world around them is `pnpm db:seed --world` (`src/server/tasks/demoWorld.ts`): about 6,000 made-up students (`directory_source = 'demo_world'`) spread across the real clubs and companies, each with an account, a few clubs, perhaps a summer internship and two or three dozen friends, built from a fixed seed so every run gives the same world. A visitor sees only made-up students, never a real one and never another visitor; never reaches the Yale directory; cannot create a club or import LinkedIn; and never starts a research job. Their drafts are written by Claude up to 120 an hour across all visitors, then by a built-in template. Visits are rate-limited and deleted after a day by the cron. Every demo account sees a "Demo" banner. |
 | **Profile** | On first sign-in, the person's name, college, class year and photo come from the [Yalies](https://yalies.io) directory API. The client drops the phone, address, birthday and friend data Yalies returns before anything is stored. |
 
 ### 2.2 The friend graph
@@ -307,8 +309,9 @@ NEPO stores who knows whom and researches students who haven't signed up, so the
 They are tested in `tests/unit/privacy*.test.ts`, `jobs.test.ts` and `regressions.test.ts`.
 
 1. **Yale only.** Every page and API route needs a signed-in session or the cron secret. The
-   exceptions are sign-in and the token-gated graph endpoint. A test fails the build if a route skips its
-   guard.
+   exceptions are sign-in, the public demo's entrance and the token-gated graph endpoint. A test fails the
+   build if a route skips its guard. The real and the made-up worlds never mix: a real viewer never sees a
+   demo person, and a visitor to the public demo never sees a real one (`visiblePerson`).
 2. **Minimal data on non-users:** name, college, year, photo, club memberships with evidence, and summer
    work from the career office's peer list (employer, industry, kind of role, city). Never shown or newly
    stored: their major, email or phone.
@@ -366,7 +369,7 @@ cd website && npm install && npm run dev    # http://localhost:4321
 | Command | What it does |
 |---|---|
 | `pnpm dev` | App on :3000 |
-| `pnpm db:migrate`, `pnpm db:seed` | Schema; clubs and demo data (`--clubs` loads only the clubs, `--purge` removes every demo person) |
+| `pnpm db:migrate`, `pnpm db:seed` | Schema; clubs and demo data (`--clubs` loads only the clubs, `--world` builds the public demo's 6,000 made-up students, `--world --purge` removes them, `--purge` removes every demo person) |
 | `pnpm worker` | Job loop for agent jobs |
 | `pnpm sync:directory` | Bulk-import Yale College from Yalies |
 | `pnpm import:summer <file.csv> --year 2025` | Load the career office's summer peer list and rebuild companies (see section 2.3) |
@@ -401,7 +404,7 @@ crons. On a paid plan you can set it back to every minute.
 
 | Part | Variables |
 |---|---|
-| App | `DATABASE_URL` (Neon), `APP_URL` (the app's https origin), `RESEND_API_KEY` (set by the Vercel Resend integration), optionally `EMAIL_FROM`, `SESSION_SECRET` (32+ random characters), `CRON_SECRET`, `ADMIN_NETIDS`, `YALIES_API_KEY`, `ANTHROPIC_API_KEY`, optionally `CLAUDE_MODEL`, `MOCK_EXTERNAL=0`, `WEBSITE_ORIGIN=https://yalenepo.xyz`. Leave `DEV_LOGIN_ENABLED` unset. For a demo without a Yale mailbox, set `DEMO_LOGIN_CODE` and run `pnpm db:seed` against the database (section 2.1). With `NODE_ENV=production` the app refuses to run on the example secrets from `.env.example`, on secrets that are too short, or with a non-https `APP_URL`. |
+| App | `DATABASE_URL` (Neon), `APP_URL` (the app's https origin), `RESEND_API_KEY` (set by the Vercel Resend integration), optionally `EMAIL_FROM`, `SESSION_SECRET` (32+ random characters), `CRON_SECRET`, `ADMIN_NETIDS`, `YALIES_API_KEY`, `ANTHROPIC_API_KEY`, optionally `CLAUDE_MODEL`, `MOCK_EXTERNAL=0`, `WEBSITE_ORIGIN=https://yalenepo.xyz`. `DEMO_PUBLIC=1` opens the public demo (run `pnpm db:seed --world` against the database first). Leave `DEV_LOGIN_ENABLED` unset. For a demo without a Yale mailbox, set `DEMO_LOGIN_CODE` and run `pnpm db:seed` against the database (section 2.1). With `NODE_ENV=production` the app refuses to run on the example secrets from `.env.example`, on secrets that are too short, or with a non-https `APP_URL`. |
 | Website | `PUBLIC_APP_URL` (the app's origin), optionally `PUBLIC_GRAPH_SHARE_TOKEN`. |
 
 **Production today.** One Vercel project (`website`, team `spectral6`) deploys from the `main` branch:
@@ -453,8 +456,9 @@ tests/                   app tests (Vitest, in-memory Postgres, no network) and 
 - **Email sign-in has not been tried end to end with a real Yale mailbox.** The sending domain is verified
   and the code paths are tested, but nobody has yet received a code and signed in on production. The
   NetID step needs a working `YALIES_API_KEY` in Vercel.
-- **The website still says "Sign in with Yale"** on its buttons, from when sign-in was Yale CAS. The link
-  goes to the email sign-in page.
+- **Seeded demo accounts can see real students.** The three accounts behind `DEMO_LOGIN_CODE` (Maya,
+  Jordan, Priya) are shown every listed person, real ones included. Only visitors to the public demo are
+  held to made-up students. Leave `DEMO_LOGIN_CODE` unset in production unless that is acceptable.
 - **People outside the Yale College directory cannot sign in**, because their NetID cannot be confirmed.
 - **The cron runs once a day** on the current Vercel plan, so jobs that are not picked up right after
   their request can wait until 09:00 UTC.

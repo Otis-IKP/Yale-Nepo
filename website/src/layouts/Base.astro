@@ -5,7 +5,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
 import Logo from "../components/Logo.astro";
 import ThemeSwitch from "../components/ThemeSwitch.astro";
-import { appPrivacyUrl, loginUrl } from "../lib/config";
+import { appPrivacyUrl, demoUrl, loginUrl } from "../lib/config";
 
 interface Props {
   title: string;
@@ -19,6 +19,7 @@ const nav = [
   { href: "/#how", label: "How it works" },
   { href: "/#why", label: "Why this friend" },
   { href: "/#privacy", label: "Privacy" },
+  ...(demoUrl ? [{ href: demoUrl, label: "Try the demo" }] : []),
 ];
 ---
 
@@ -84,7 +85,7 @@ const nav = [
         {
           loginUrl ? (
             <a href={loginUrl} class="pill">
-              Sign in with Yale
+              Sign in
             </a>
           ) : (
             <a href="/how" class="pill">
@@ -105,7 +106,7 @@ const nav = [
           {
             loginUrl && (
               <a href={loginUrl} class="pill">
-                Sign in with Yale
+                Sign in
               </a>
             )
           }

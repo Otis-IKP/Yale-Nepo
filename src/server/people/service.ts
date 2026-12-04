@@ -2,7 +2,7 @@ import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { AppError } from "@/lib/errors";
 import type { Db } from "@/server/db/client";
 import { people, users, type Person } from "@/server/db/schema";
-import { visiblePerson, type Viewer } from "@/server/privacy/visibility";
+import { personVisibleTo, visiblePerson, type Viewer } from "@/server/privacy/visibility";
 import { yaliesLookup, yaliesPeople } from "@/server/yalies/client";
 import type { YaliesPerson } from "@/server/yalies/types";
 
@@ -133,8 +133,11 @@ export async function ensurePerson(db: Db, netidRaw: string): Promise<Person | n
 }
 
 export async function requireVisiblePerson(db: Db, netid: string, viewer: Viewer): Promise<Person> {
-  const person = await ensurePerson(db, netid);
-  if (!person || person.visibility !== "listed" || (person.isDemo && !viewer.isDemo)) {
+  // A visitor to the public demo never reaches the Yale directory: they can only look up the made-up students already stored.
+  const person = viewer.demoOnly
+    ? ((await db.select().from(people).where(eq(people.netid, netid.trim().toLowerCase())))[0] ?? null)
+    : await ensurePerson(db, netid);
+  if (!person || !personVisibleTo(person, viewer)) {
     throw new AppError("person_not_found", "No one with that NetID is in the directory.");
   }
   return person;
@@ -166,7 +169,7 @@ export async function searchDirectory(db: Db, viewer: Viewer, qRaw: string, limi
   };
 
   let rows = await local();
-  if (rows.length < 8 && q.length >= 3) {
+  if (!viewer.demoOnly && rows.length < 8 && q.length >= 3) {
     const remote = await yaliesPeople({ query: q, page: 0, page_size: 25 });
     if (remote.length > 0) {
       for (const y of remote) await upsertFromDirectory(db, y);

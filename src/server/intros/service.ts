@@ -6,6 +6,8 @@ import { toClubCard, type ClubCard } from "@/server/clubs/resolve";
 import type { Db } from "@/server/db/client";
 import { clubs, friendships, introEvents, intros, people, users, type Intro } from "@/server/db/schema";
 import { env } from "@/server/env";
+import { rateLimit } from "@/lib/rateLimit";
+import { isDemoVisitor } from "@/server/privacy/visibility";
 import { clubShort } from "@/server/paths/findPaths";
 import { getSearchResultFor } from "@/server/paths/service";
 import { getPersonCards, type PersonCard } from "@/server/people/service";
@@ -129,6 +131,20 @@ async function assertConnectorAvailable(db: Db, requesterNetid: string, connecto
   }
 }
 
+/**
+ * Drafts for visitors to the public demo are written by Claude only up to an hourly allowance shared by
+ * all visitors; past it they get the built-in wording, so an open demo cannot run up a bill.
+ */
+async function demoDraftFromTemplate(db: Db, requester: { isDemo: boolean; directorySource: string }): Promise<boolean> {
+  if (!isDemoVisitor(requester)) return false;
+  try {
+    await rateLimit(db, "demo-drafts:all", 120, 60 * 60_000);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 /** Draft the text a requester would send a connector. Fast enough to run inline. */
 export async function draftIntro(
   db: Db,
@@ -161,7 +177,7 @@ export async function draftIntro(
     sameYear: Boolean(requester.year && requester.year === result.connector.year),
     tone: input.tone ?? "casual",
     note: input.note,
-  });
+  }, { template: await demoDraftFromTemplate(db, requester) });
   return { message };
 }
 

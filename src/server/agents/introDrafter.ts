@@ -56,8 +56,9 @@ export function templateDraft(i: IntroDraftInput): string {
     : `hey ${i.connectorFirstName}, i'm thinking about going for ${club}. could i ask you a couple things about how recruiting works?${note} no worries if you're slammed`;
 }
 
-/** Runs inline (no job): no web search, fast model. */
-export async function draftIntroMessage(db: Db, input: IntroDraftInput): Promise<string> {
+/** Runs inline (no job): no web search, fast model. `template` skips the model and returns the built-in wording. */
+export async function draftIntroMessage(db: Db, input: IntroDraftInput, opts: { template?: boolean } = {}): Promise<string> {
+  if (opts.template) return templateDraft(input);
   const employer = input.orgKind === "employer";
   const link = employer
     ? input.link.kind === "knows_member"

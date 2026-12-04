@@ -224,7 +224,13 @@ export async function seed(db: Db): Promise<{ clubs: number; people: number }> {
 export async function purgeDemo(db: Db): Promise<{ people: number }> {
   const demo = await db.select({ netid: people.netid }).from(people).where(eq(people.isDemo, true));
   const netids = demo.map((d) => d.netid);
-  if (netids.length === 0) return { people: 0 };
+  for (let i = 0; i < netids.length; i += 500) await purgePeople(db, netids.slice(i, i + 500));
+  return { people: netids.length };
+}
+
+/** Remove these people and everything hanging off them: intros, searches, friendships, memberships, accounts. */
+export async function purgePeople(db: Db, netids: string[]): Promise<void> {
+  if (netids.length === 0) return;
   await db.transaction(async (tx) => {
     await tx
       .delete(intros)
@@ -248,5 +254,4 @@ export async function purgeDemo(db: Db): Promise<{ people: number }> {
     }
     await tx.delete(people).where(inArray(people.netid, netids));
   });
-  return { people: netids.length };
 }

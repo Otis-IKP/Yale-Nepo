@@ -45,6 +45,8 @@ const schema = z.object({
   DEV_LOGIN_ENABLED: flag,
   /** Set to switch on demo sign-in (seeded demo accounts only). Works in production, unlike dev login. */
   DEMO_LOGIN_CODE: optionalString,
+  /** Set to 1 to open the public demo at /demo: no sign-in, made-up students only (see auth/demo.ts). */
+  DEMO_PUBLIC: flag,
   // A blank or invalid value falls back to the default instead of failing every request.
   ENRICH_MAX_JOBS_PER_HOUR: z.coerce.number().int().positive().catch(120),
   ENRICH_PERSON_TTL_DAYS: z.coerce.number().positive().catch(30),
