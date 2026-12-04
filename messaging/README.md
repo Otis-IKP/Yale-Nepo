@@ -130,6 +130,25 @@ can look the intro up. Changing `WEBHOOK_SECRET` ends links that were already se
 A deploy that forgets `BACKEND_MODE=http` does not hand strangers the demo graph with live texting: `DRY_RUN` defaults to
 `true`, and mock mode with `DRY_RUN=false` refuses to start unless `ALLOW_MOCK_LIVE_SENDS=true`.
 
+## BlueBubbles instead of Sendblue
+
+BlueBubbles is free, open-source software that turns a Mac signed into iMessage into an API. Anyone with iMessage
+can text the Mac's Apple ID number and get a reply, with no contact list. It reaches iPhones only, unless an iPhone on
+the same Apple ID forwards SMS to the Mac. Use a separate Apple ID: Apple can flag accounts that send a lot of
+automated messages.
+
+1. On a Mac that stays awake (`caffeinate -dimsu`), install BlueBubbles Server from bluebubbles.app, sign Messages
+   into the Apple ID, set a server password, and turn on a Cloudflare or ngrok connection so it has an https URL.
+2. Set `MESSAGING_PROVIDER=bluebubbles`, `BLUEBUBBLES_URL` (that https URL, no trailing slash) and
+   `BLUEBUBBLES_PASSWORD` in `.env` or the Vercel project, and redeploy or restart.
+3. In BlueBubbles Server, under API & Webhooks, add a webhook for **New Messages**:
+   `https://<domain>/bot/webhooks/bluebubbles?secret=THE_WEBHOOK_SECRET` (locally, the tunnel URL without `/bot`).
+4. `GET /bot/health` shows `"provider":"bluebubbles"`. Text the Mac's number to test.
+
+Sends use AppleScript by default. If the Mac has the BlueBubbles Private API set up, `BLUEBUBBLES_METHOD=private-api`
+is faster. A text to someone with no chat yet (a connector who has never texted the number) starts a new iMessage chat.
+Group chats, tapbacks and messages from email addresses are ignored.
+
 ## Backend contract
 
 With `BACKEND_MODE=http` the bot calls the NEPO app's Bot API at `BACKEND_URL`, sending

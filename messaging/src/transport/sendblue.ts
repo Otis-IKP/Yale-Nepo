@@ -5,6 +5,7 @@ import { sameSecret } from "../util/secret";
 import { settleWithin } from "../util/settle";
 import { claimOnce, resetStateForTests, updateAsks } from "../state/store";
 import { noteOtherTextSent, recordConnectorAsk, resetConnectorAsksForTests } from "../agent/connectorAsks";
+import { sendViaBlueBubbles } from "./bluebubblesClient";
 
 const SEND_GAP_MS = 1100;
 /**
@@ -50,6 +51,18 @@ export function webhookDrained(): Promise<void> {
   return webhookTail;
 }
 
+/** Lets another inbound webhook (BlueBubbles) share the drain and the dedupe used here. */
+export function trackWebhookJob(job: Promise<void>): void {
+  webhookTail = webhookTail.then(
+    () => job,
+    () => job,
+  );
+}
+
+export function rememberWebhookKey(key: string): boolean {
+  return remember(key);
+}
+
 /**
  * Queue a text. Pass `ask` when the text is an intro request to a connector;
  * any other text to that phone ends the window for a YES/NO answer. Either way
@@ -72,7 +85,8 @@ export async function sendText(
         const wait = SEND_GAP_MS - (Date.now() - lastSentAt);
         if (wait > 0) await delay(wait);
       }
-      await postWithOneRetry(to, content);
+      if (config.MESSAGING_PROVIDER === "bluebubbles") await sendViaBlueBubbles(to, content);
+      else await postWithOneRetry(to, content);
       lastSentAt = Date.now();
     }
     const ask = options.ask;
@@ -107,10 +121,7 @@ export function mountSendblue(app: Express, handle: MessageHandler, options: { m
       const message = error instanceof Error ? error.message : "webhook failed";
       console.error(`sendblue webhook failed: ${message}`);
     });
-    webhookTail = webhookTail.then(
-      () => job,
-      () => job,
-    );
+    trackWebhookJob(job);
     await settleWithin(job, maxWaitMs);
     res.status(200).json({ ok: true });
   });

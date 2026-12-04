@@ -8,9 +8,21 @@ const envSchema = z
     CLAUDE_MODEL: z.string().min(1).default("claude-opus-5-5"),
     /** Thinking depth. Low keeps text replies quick; raise it if tool use gets sloppy. */
     CLAUDE_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).default("low"),
+    /** Which service carries the texts. Both webhooks are always mounted; this picks who sends. */
+    MESSAGING_PROVIDER: z.enum(["sendblue", "bluebubbles"]).default("sendblue"),
     SENDBLUE_API_KEY_ID: z.string().optional().default(""),
     SENDBLUE_API_SECRET: z.string().optional().default(""),
     SENDBLUE_FROM_NUMBER: z.string().optional().default(""),
+    /** The BlueBubbles Server's public https origin (Cloudflare tunnel or ngrok), no trailing slash. */
+    BLUEBUBBLES_URL: z
+      .string()
+      .optional()
+      .default("")
+      .transform((value) => value.trim().replace(/\/+$/, "")),
+    /** The server password set in the BlueBubbles Server app. */
+    BLUEBUBBLES_PASSWORD: z.string().optional().default(""),
+    /** apple-script works on any Mac; private-api is faster but needs the Private API set up on that Mac. */
+    BLUEBUBBLES_METHOD: z.enum(["apple-script", "private-api"]).default("apple-script"),
     WEBHOOK_SECRET: z.string().min(1, "WEBHOOK_SECRET is required"),
     BACKEND_MODE: z.enum(["mock", "http"]).default("mock"),
     BACKEND_URL: z.string().optional().default(""),
@@ -44,14 +56,26 @@ const envSchema = z
       });
     }
     if (!value.DRY_RUN) {
-      for (const key of ["SENDBLUE_API_KEY_ID", "SENDBLUE_API_SECRET", "SENDBLUE_FROM_NUMBER"] as const) {
+      const keys =
+        value.MESSAGING_PROVIDER === "bluebubbles"
+          ? (["BLUEBUBBLES_URL", "BLUEBUBBLES_PASSWORD"] as const)
+          : (["SENDBLUE_API_KEY_ID", "SENDBLUE_API_SECRET", "SENDBLUE_FROM_NUMBER"] as const);
+      for (const key of keys) {
         if (!value[key]) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [key],
-            message: `${key} is required when DRY_RUN=false`,
+            message: `${key} is required when DRY_RUN=false and MESSAGING_PROVIDER=${value.MESSAGING_PROVIDER}`,
           });
         }
+      }
+      const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(value.BLUEBUBBLES_URL);
+      if (value.MESSAGING_PROVIDER === "bluebubbles" && value.BLUEBUBBLES_URL && !value.BLUEBUBBLES_URL.startsWith("https://") && !local) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["BLUEBUBBLES_URL"],
+          message: "BLUEBUBBLES_URL must be an https URL, or http://localhost (the server password travels in it)",
+        });
       }
     }
     if (value.BACKEND_MODE === "http") {

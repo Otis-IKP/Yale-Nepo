@@ -8,6 +8,7 @@ import { clearAllSessions } from "./agent/session";
 import { handleMessage } from "./agent/handleMessage";
 import { mountSendblue, sendText } from "./transport/sendblue";
 import { mountWebchat } from "./transport/webchat";
+import { mountBlueBubbles } from "./transport/bluebubbles";
 import { smsLink } from "./util/smsLink";
 import { sameSecret } from "./util/secret";
 import { settleWithin } from "./util/settle";
@@ -57,7 +58,7 @@ export function createApp(options?: { backend?: Backend }): express.Express {
   });
   app.use(express.json());
   app.get("/health", (_req, res) => {
-    res.json({ ok: true, backend: config.BACKEND_MODE, dryRun: config.DRY_RUN });
+    res.json({ ok: true, backend: config.BACKEND_MODE, provider: config.MESSAGING_PROVIDER, dryRun: config.DRY_RUN });
   });
   app.post("/admin/reset", (req, res) => {
     const secret = typeof req.query.secret === "string" ? req.query.secret : "";
@@ -138,5 +139,6 @@ export function createApp(options?: { backend?: Backend }): express.Express {
   });
   mountWebchat(app);
   mountSendblue(app, handleMessage);
+  mountBlueBubbles(app, handleMessage);
   return app;
 }
