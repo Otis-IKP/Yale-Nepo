@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion · Live path graph</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 100%; box-sizing: border-box; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.body}}; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 20px; border-bottom: 1px solid {{t.line}}">
+<p style="margin: 0; font-family: {{t.mono}}; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: {{t.faint}}; display: flex; align-items: center; gap: 10px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{accent}}; display: inline-block"></span>Live path · You → {{club.short}}</p>
+<div role="group" aria-label="Pick a club" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 13px; color: {{t.faint}}; margin-right: 4px">Pick a club</span>
+<sc-for list="{{clubs}}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="height: 36px; min-width: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font-family: {{t.mono}}; font-size: 13px; font-weight: 500; cursor: pointer">{{c.short}}</button>
+</sc-for>
+</div>
+</div>
+<svg viewBox="{{vb}}" width="100%" style="display: block" role="img" aria-label="{{aria}}" onMouseLeave="{{unhover}}">
+<defs>
+<radialGradient id="npg-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="{{accent}}" stop-opacity="0.35"></stop>
+<stop offset="1" stop-color="{{accent}}" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+<sc-for list="{{bg}}" as="d" hint-placeholder-count="20">
+<circle cx="{{d.x}}" cy="{{d.y}}" r="{{d.r}}" style="fill: {{t.faint}}; opacity: {{d.o}}"></circle>
+</sc-for>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+<text x="{{c.x}}" y="34" style="fill: {{t.faint}}; font-family: {{t.mono}}; font-size: 12px; letter-spacing: 0.12em; text-anchor: middle">{{c.label}}</text>
+</sc-for>
+<sc-for list="{{base}}" as="e" hint-placeholder-count="6">
+<path d="{{e.d}}" fill="none" style="stroke: {{t.line2}}; stroke-width: 1.5; stroke-dasharray: {{e.dash}}"></path>
+</sc-for>
+<sc-for list="{{segs}}" as="s" hint-placeholder-count="3">
+<path d="{{s.d}}" pathLength="1" fill="none" style="stroke: {{s.color}}; stroke-width: {{s.w}}; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: {{s.off}}; transition: {{s.trans}}"></path>
+</sc-for>
+<circle cx="{{clubPos.x}}" cy="{{clubPos.y}}" r="{{clubPos.glow}}" fill="url(#npg-glow)"></circle>
+<sc-if value="{{anim}}" hint-placeholder-val="{{ true }}">
+<circle cx="{{clubPos.x}}" cy="{{clubPos.y}}" r="{{clubPos.r}}" fill="none" style="stroke: {{accent}}; stroke-width: 1.5">
+<animate attributeName="r" values="{{clubPos.pulse}}" dur="2.4s" repeatCount="indefinite"></animate>
+<animate attributeName="opacity" values="0.6;0" dur="2.4s" repeatCount="indefinite"></animate>
+</circle>
+</sc-if>
+<circle cx="{{clubPos.x}}" cy="{{clubPos.y}}" r="{{clubPos.r}}" style="fill: {{accent}}"></circle>
+<text x="{{clubPos.x}}" y="{{clubPos.ty}}" style="fill: {{t.accentInk}}; font-family: {{t.mono}}; font-size: {{clubPos.fs}}px; font-weight: 600; text-anchor: middle">{{club.short}}</text>
+<sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+<text x="{{clubPos.x}}" y="{{clubPos.ly}}" style="fill: {{t.muted}}; font-size: 13px; text-anchor: middle">{{club.name}}</text>
+</sc-if>
+<sc-for list="{{nodes}}" as="n" hint-placeholder-count="6">
+<g onMouseEnter="{{n.hover}}" style="transform: translate({{n.x}}px, {{n.y}}px); opacity: {{n.op}}; transition: opacity 400ms ease; cursor: default">
+<circle r="{{n.r}}" style="fill: {{n.fill}}; stroke: {{n.stroke}}; stroke-width: {{n.sw}}; transition: stroke 300ms ease"></circle>
+<text y="{{n.iy}}" style="fill: {{n.ink}}; font-family: {{t.mono}}; font-size: {{n.ifs}}px; font-weight: 500; text-anchor: middle">{{n.init}}</text>
+<text y="{{n.ly}}" style="fill: {{t.text}}; font-size: {{n.lfs}}px; font-weight: 500; text-anchor: middle">{{n.label}}</text>
+<sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+<text y="{{n.sy}}" style="fill: {{t.faint}}; font-size: 12px; text-anchor: middle">{{n.sub}}</text>
+</sc-if>
+</g>
+</sc-for>
+<g style="transform: translate({{ret.x}}px, {{ret.y}}px); transition: transform 500ms cubic-bezier(.4,0,.2,1)">
+<path d="{{ret.d}}" fill="none" style="stroke: {{accent}}; stroke-width: 2"></path>
+</g>
+<sc-if value="{{dotOn}}" hint-placeholder-val="{{ false }}">
+<circle r="5" style="fill: {{accent}}">
+<animateMotion dur="2.4s" repeatCount="indefinite" path="{{bestD}}"></animateMotion>
+</circle>
+</sc-if>
+</svg>
+<div style="display: flex; flex-wrap: wrap; gap: 20px 40px; padding: 20px 24px 24px; border-top: 1px solid {{t.line}}">
+<div style="flex: 1 1 420px; min-width: 0">
+<p style="margin: 0 0 10px; font-family: {{t.mono}}; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: {{t.faint}}">Why this path · {{path.via}}</p>
+<p aria-live="polite" style="margin: 0 0 14px; font-size: 19px; line-height: 1.45; min-height: 56px">{{typed}}<sc-if value="{{typing}}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; width: 2px; height: 20px; margin-left: 2px; vertical-align: -3px; background: {{accent}}"></span></sc-if></p>
+<div role="group" aria-label="Paths found" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
+<sc-for list="{{tabs}}" as="p" hint-placeholder-count="2">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid {{p.bd}}; background: {{p.bg}}; color: {{p.fg}}; font-family: {{t.body}}; font-size: 13px; cursor: pointer">{{p.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: {{t.faint}}">{{info}}</p>
+</div>
+<div style="flex: 0 1 300px; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="font-family: {{t.mono}}; font-size: 12px; letter-spacing: 0.12em; color: {{t.faint}}">SCORE</span><span style="font-family: {{t.mono}}; font-size: 12px; padding: 3px 10px; border-radius: 999px; color: {{badge.fg}}; border: 1px solid {{badge.bd}}">{{path.badge}}</span></div>
+<p style="margin: 6px 0 8px; font-family: {{t.display}}; font-weight: {{t.dispW}}; font-size: {{scoreSize}}px; line-height: 1; letter-spacing: -0.02em; color: {{accent}}">{{path.score}}</p>
+<p style="margin: 0; font-family: {{t.mono}}; font-size: 12px; line-height: 1.6; color: {{t.faint}}">{{path.math}}</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["signal","paper","quad"],"default":"signal"},"layout":{"editor":"enum","options":["wide","tall"],"default":"wide"},"accent":{"editor":"color","default":"#8BD3FF","options":["#8BD3FF","#D2440C","#FFD449"]},"$preview":{"width":1200,"height":760}}'>
+const NPG_THEMES = {
+  signal: { bg: '#0B0D10', line: '#1D232A', line2: '#2A313A', text: '#ECEEEA', muted: '#A4ABB3', faint: '#868E97', accent: '#8BD3FF', accentInk: '#06141C', cool: '#5F7286', node: '#12161B', body: "'Geist', system-ui, sans-serif", mono: "'Geist Mono', ui-monospace, monospace", display: "'Instrument Serif', Georgia, serif", dispW: 400, radius: '16px', badges: { Verified: ['#7BD88F', '#2F5A3A'], Likely: ['#FFB547', '#5C4520'], 'Self-reported': ['#A4ABB3', '#2A313A'] } },
+  paper: { bg: '#FFFFFF', line: '#E7E7E3', line2: '#D3D3CD', text: '#111111', muted: '#4F4F4F', faint: '#6B6B6B', accent: '#D2440C', accentInk: '#FFFFFF', cool: '#9C9C95', node: '#FFFFFF', body: "'Inter', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace", display: "'Inter Tight', 'Inter', sans-serif", dispW: 600, radius: '14px', badges: { Verified: ['#1E7A46', '#BFDCCB'], Likely: ['#8A5A00', '#E8D3A6'], 'Self-reported': ['#5C5C5C', '#D3D3CD'] } },
+  quad: { bg: '#00356B', line: '#1A4C80', line2: '#3A6CA3', text: '#FFFFFF', muted: '#D3E0F0', faint: '#B4C8E3', accent: '#FFD449', accentInk: '#0B1F38', cool: '#8DB3E2', node: '#0A3F78', body: "'DM Sans', system-ui, sans-serif", mono: "'DM Sans', system-ui, sans-serif", display: "'Bricolage Grotesque', 'DM Sans', sans-serif", dispW: 700, radius: '28px', badges: { Verified: ['#9BE8B4', '#3F7D63'], Likely: ['#FFC978', '#8A6A3A'], 'Self-reported': ['#D3E0F0', '#3A6CA3'] } }
+};
+const NPG_PEOPLE = {
+  you: { init: 'MC', label: 'You', sub: 'Maya · Berkeley ’28', info: 'Maya Chen · Berkeley ’28 · that’s you' },
+  jordan: { init: 'JL', label: 'Jordan L.', sub: 'Berkeley ’27', info: 'Jordan Lee · Berkeley ’27 · your friend · YSIG Analyst (verified)' },
+  priya: { init: 'PK', label: 'Priya K.', sub: 'Silliman ’28', info: 'Priya Kapoor · Silliman ’28 · your friend · friends with Sam and Theo' },
+  ana: { init: 'AM', label: 'Ana M.', sub: 'Pierson ’27', info: 'Ana Morales · Pierson ’27 · you added her; she hasn’t accepted yet' },
+  sam: { init: 'SW', label: 'Sam W.', sub: 'Trumbull ’26', info: 'Sam Wu · Trumbull ’26 · friends with Priya and Jordan · YSIG board (verified)' },
+  theo: { init: 'TR', label: 'Theo R.', sub: 'Davenport ’27', info: 'Theo Russo · Davenport ’27 · Priya’s friend · YPU member (likely)' }
+};
+const NPG_POS = {
+  wide: { you: [130, 250], jordan: [450, 120], priya: [450, 255], ana: [450, 390], sam: [770, 185], theo: [770, 330], club: [1065, 255] },
+  tall: { you: [180, 46], jordan: [62, 160], priya: [180, 160], ana: [298, 160], sam: [110, 278], theo: [250, 278], club: [180, 392] }
+};
+const NPG_BASE = [['you', 'jordan'], ['you', 'priya'], ['you', 'ana', true], ['jordan', 'sam'], ['priya', 'sam'], ['priya', 'theo']];
+const NPG_CLUBS = [
+  { short: 'YSIG', name: 'Yale Student Investment Group', paths: [
+    { chain: ['you', 'jordan', 'club'], via: 'Jordan', score: '0.93', badge: 'Verified', why: 'Jordan is your friend and a YSIG Analyst (confirmed on the club’s site).', math: '1.0 friend × 0.9 member × 1.0 verified × 1.0 load + 0.03 same college' },
+    { chain: ['you', 'priya', 'sam', 'club'], via: 'Priya → Sam', score: '0.63', badge: 'Verified', why: 'Priya is your friend, and her friend Sam is on the YSIG board.', math: '1.0 friend × 0.6 via a friend × 1.0 board × 1.0 verified + 0.03 same year' }
+  ] },
+  { short: 'YPU', name: 'Yale Political Union', paths: [
+    { chain: ['you', 'priya', 'theo', 'club'], via: 'Priya → Theo', score: '0.41', badge: 'Likely', why: 'Priya is your friend, and her friend Theo is a YPU member.', math: '1.0 friend × 0.48 via a friend × 0.8 likely × 1.0 load + 0.03 same year' }
+  ] },
+  { short: 'YDN', name: 'Yale Daily News', paths: [
+    { chain: ['you', 'ana', 'club'], via: 'Ana', score: '0.42', badge: 'Self-reported', why: 'You added Ana, who is on the YDN board. She hasn’t accepted your request yet.', math: '0.6 one-sided add × 1.0 board × 0.7 self-reported × 1.0 load' }
+  ] }
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { club: 0, focus: 0, drawn: false, dotOn: false, chars: 0, hover: null, user: false, reduced: false };
+  }
+  componentDidMount() {
+    const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.setState({ reduced }, () => this.restart());
+    this.typer = setInterval(() => {
+      const len = this.whyText().length;
+      if (this.state.chars < len) this.setState({ chars: this.state.reduced ? len : Math.min(len, this.state.chars + 2) });
+    }, 30);
+    this.cycler = setInterval(() => {
+      if (!this.state.user && !this.state.reduced) this.setState({ club: (this.state.club + 1) % NPG_CLUBS.length, focus: 0 }, () => this.restart());
+    }, 8000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.typer); clearInterval(this.cycler); clearTimeout(this.t1); clearTimeout(this.t2);
+  }
+  whyText() { return NPG_CLUBS[this.state.club].paths[this.state.focus].why; }
+  restart() {
+    clearTimeout(this.t1); clearTimeout(this.t2);
+    if (this.state.reduced) { this.setState({ drawn: true, dotOn: false, chars: this.whyText().length }); return; }
+    const segs = NPG_CLUBS[this.state.club].paths[this.state.focus].chain.length - 1;
+    this.setState({ drawn: false, dotOn: false, chars: 0 });
+    this.t1 = setTimeout(() => this.setState({ drawn: true }), 60);
+    this.t2 = setTimeout(() => this.setState({ dotOn: true }), 60 + segs * 450 + 600);
+  }
+  renderVals() {
+    const s = this.state;
+    const t = NPG_THEMES[this.props.theme] || NPG_THEMES.signal;
+    const accent = this.props.accent || t.accent;
+    const layout = this.props.layout === 'tall' ? 'tall' : 'wide';
+    const wide = layout === 'wide';
+    const pos = NPG_POS[layout];
+    const curve = (a, b) => wide
+      ? `M${a[0]} ${a[1]} C ${(a[0] + b[0]) / 2} ${a[1]}, ${(a[0] + b[0]) / 2} ${b[1]}, ${b[0]} ${b[1]}`
+      : `M${a[0]} ${a[1]} C ${a[0]} ${(a[1] + b[1]) / 2}, ${b[0]} ${(a[1] + b[1]) / 2}, ${b[0]} ${b[1]}`;
+    const club = NPG_CLUBS[s.club];
+    const path = club.paths[s.focus];
+    const segs = [];
+    club.paths.forEach((p, j) => {
+      const f = j === s.focus;
+      for (let k = 0; k < p.chain.length - 1; k++) {
+        segs.push({ d: curve(pos[p.chain[k]], pos[p.chain[k + 1]]), color: f ? accent : t.cool, w: f ? 3 : 2, off: s.drawn ? 0 : 1, trans: s.drawn ? `stroke-dashoffset 600ms cubic-bezier(.4,0,.2,1) ${k * 450 + (f ? 0 : 250)}ms` : 'none', o: f ? 1 : 0 });
+      }
+    });
+    segs.sort((a, b) => a.o - b.o);
+    const bestD = path.chain.slice(0, -1).map((id, k) => curve(pos[id], pos[path.chain[k + 1]])).join(' ');
+    const inPath = new Set(); const inFocus = new Set();
+    club.paths.forEach((p, j) => p.chain.forEach((id) => { inPath.add(id); if (j === s.focus) inFocus.add(id); }));
+    const R = wide ? 24 : 17;
+    const nodes = ['you', 'jordan', 'priya', 'ana', 'sam', 'theo'].map((id) => {
+      const me = id === 'you'; const f = inFocus.has(id); const r = me ? R + 4 : R;
+      return { x: pos[id][0], y: pos[id][1], r, init: NPG_PEOPLE[id].init, label: NPG_PEOPLE[id].label, sub: NPG_PEOPLE[id].sub,
+        fill: me ? t.text : t.node, ink: me ? t.bg : t.text, stroke: f ? accent : (inPath.has(id) ? t.cool : t.line2), sw: f ? 2.5 : 1.5,
+        op: me || inPath.has(id) ? 1 : 0.4, iy: wide ? 4.5 : 4, ifs: wide ? 13 : 11, ly: r + (wide ? 22 : 16), lfs: wide ? 15 : 12, sy: r + 40,
+        hover: () => this.setState({ hover: id }) };
+    });
+    const conn = pos[path.chain[1]]; const q = R + 10; const k = 8;
+    const ret = { x: conn[0], y: conn[1], d: `M${-q} ${-q + k} V${-q} H${-q + k} M${q - k} ${-q} H${q} V${-q + k} M${q} ${q - k} V${q} H${q - k} M${-q + k} ${q} H${-q} V${q - k}` };
+    const cr = wide ? 44 : 30;
+    const W = wide ? 1200 : 360; const H = wide ? 500 : 440;
+    const rnd = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+    const bg = Array.from({ length: wide ? 46 : 20 }, (_, i) => ({ x: (rnd(i + 1) * W).toFixed(1), y: (50 + rnd(i + 101) * (H - 60)).toFixed(1), r: (0.8 + rnd(i + 201) * 1.4).toFixed(2), o: (0.18 + rnd(i + 301) * 0.35).toFixed(2) }));
+    const len = path.why.length;
+    const badge = t.badges[path.badge];
+    return {
+      t, accent, wide, club, path, segs, bestD, nodes, ret, bg,
+      vb: wide ? '0 0 1200 500' : '0 0 360 440',
+      anim: !s.reduced,
+      dotOn: s.dotOn && !s.reduced,
+      clubPos: { x: pos.club[0], y: pos.club[1], r: cr, glow: cr * 2.6, pulse: `${cr};${cr + 22}`, ty: pos.club[1] + (wide ? 5.5 : 4.5), fs: wide ? 16 : 12, ly: pos.club[1] + cr + 26 },
+      cols: wide ? [{ x: 130, label: 'YOU' }, { x: 450, label: 'FRIENDS' }, { x: 770, label: 'THEIR FRIENDS' }, { x: 1065, label: 'CLUB' }] : [],
+      base: NPG_BASE.map(([a, b, pending]) => ({ d: curve(pos[a], pos[b]), dash: pending ? '4 6' : 'none' })),
+      clubs: NPG_CLUBS.map((c, i) => ({ short: c.short, pressed: i === s.club, bg: i === s.club ? accent : 'transparent', fg: i === s.club ? t.accentInk : t.muted, bd: i === s.club ? accent : t.line2, pick: () => this.setState({ club: i, focus: 0, user: true }, () => this.restart()) })),
+      tabs: club.paths.map((p, j) => ({ label: `Path ${j + 1} · ${p.via}`, pressed: j === s.focus, bg: j === s.focus ? t.text : 'transparent', fg: j === s.focus ? t.bg : t.muted, bd: j === s.focus ? t.text : t.line2, pick: () => this.setState({ focus: j, user: true }, () => this.restart()) })),
+      typed: path.why.slice(0, s.chars),
+      typing: s.chars < len,
+      info: s.hover ? NPG_PEOPLE[s.hover].info : (wide ? 'Hover a person to see how they connect.' : 'Pick a club above, or a path.'),
+      badge: { fg: badge[0], bd: badge[1] },
+      scoreSize: wide ? 64 : 52,
+      aria: `Paths from you to ${club.name}. ${path.why}`,
+      unhover: () => this.setState({ hover: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

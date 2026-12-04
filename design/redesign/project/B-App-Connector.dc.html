@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO · Intro request · Paper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111;text-decoration:none}a:hover{color:#D2440C}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Inter', system-ui, sans-serif; padding: 0 clamp(16px, 4vw, 48px) 48px">
+<header style="height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<a href="B-App-Home.dc.html" style="font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.03em; display: flex; align-items: center; gap: 5px">nepo<span style="width: 7px; height: 7px; border-radius: 50%; background: #D2440C; display: inline-block"></span></a>
+<span style="font-size: 14px; color: #6B6B6B">Signed in as Jordan Lee</span>
+</header>
+
+<main style="max-width: 640px; margin: 0 auto; padding-top: clamp(24px, 5vw, 64px)">
+<p style="margin: 0 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #6B6B6B">Intro request</p>
+<h1 style="margin: 0 0 14px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(40px, 4.6vw, 56px); line-height: 0.98; letter-spacing: -0.04em">Maya is asking for your help</h1>
+<p style="margin: 0 0 32px; font-size: 18px; line-height: 1.55; color: #4F4F4F">Say yes or no. Either is fine, and no reason is needed.</p>
+
+<div style="border-top: 1px solid #111111; padding-top: 20px">
+<div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px">
+<span style="width: 48px; height: 48px; border-radius: 50%; background: #F5F5F2; display: flex; align-items: center; justify-content: center; font-weight: 600">MC</span>
+<span style="flex: 1; min-width: 0"><strong style="display: block; font-size: 17px; font-weight: 600">Maya Chen</strong><span style="font-size: 14px; color: #6B6B6B">Berkeley ’28 · your friend · today</span></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #F5F5F2">A chat about YSIG</span>
+</div>
+<p style="margin: 0 0 24px; padding: 20px; background: #F5F5F2; border-radius: 4px 18px 18px 18px; font-size: 17px; line-height: 1.55">Hey Jordan! I’m thinking about rushing YSIG this semester and saw you’re an analyst. Would you be up for telling me a bit about it, or introducing me to someone on the board? Totally fine if not!</p>
+
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><button type="button" onClick="{{accept}}" style="flex: 1 1 180px; height: 56px; border: 0; border-radius: 999px; background: #111111; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 500; cursor: pointer">Accept</button><button type="button" onClick="{{decline}}" style="flex: 1 1 180px; height: 56px; border: 1px solid #D3D3CD; border-radius: 999px; background: #FFFFFF; color: #111111; font: inherit; font-size: 16px; cursor: pointer">Decline</button></div>
+<p style="margin: 14px 0 0; font-size: 14px; color: #6B6B6B">If you decline, Maya only sees “not right now”.</p>
+</sc-if>
+<sc-if value="{{yes}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 20px; border-radius: 16px; background: #EAF5EE">
+<p style="margin: 0 0 6px; font-size: 16px; font-weight: 600; color: #1E7A46">You said yes. What next</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.55">Reply to Maya directly and find a time to talk about YSIG.</p>
+</div>
+</sc-if>
+<sc-if value="{{no}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 20px; border-radius: 16px; background: #F5F5F2; font-size: 15px; line-height: 1.55">You passed on this one. Maya only sees “not right now”.</p>
+</sc-if>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 40px; padding-top: 16px; border-top: 1px solid #E7E7E3; font-size: 14px; color: #6B6B6B">
+<span>This link only works for you. NEPO didn’t send it; Maya did.</span>
+<a href="B-App-Intros.dc.html" style="text-decoration: underline; text-underline-offset: 3px">Go to NEPO</a>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { answer: null };
+  }
+  renderVals() {
+    const a = this.state.answer;
+    return {
+      open: !a, yes: a === 'yes', no: a === 'no',
+      accept: () => this.setState({ answer: 'yes' }), decline: () => this.setState({ answer: 'no' })
+    };
+  }
+}
+</script>
+</body>
+</html>

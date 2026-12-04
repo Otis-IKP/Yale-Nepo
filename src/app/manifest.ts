@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Yale NEPO",
     short_name: "NEPO",
-    description: "Get into Yale clubs through people you already know.",
+    description: "Reach Yale clubs and companies through people you already know.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

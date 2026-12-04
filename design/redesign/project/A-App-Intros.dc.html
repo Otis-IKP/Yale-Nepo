@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO app · Intros · Signal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D10}
+a{color:#ECEEEA;text-decoration:none}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0B0D10; color: #ECEEEA; font-family: 'Geist', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 1 1 220px; max-width: 248px; box-sizing: border-box; padding: 24px 16px; border-right: 1px solid #1D232A; display: flex; flex-direction: column; gap: 28px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 0 8px; font-weight: 600; font-size: 18px"><svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><circle cx="4" cy="8" r="3.2" fill="none" stroke="#8BD3FF" stroke-width="1.6"></circle><path d="M7.6 8 C 12 1.5, 18 14.5, 22.4 8" fill="none" stroke="#8BD3FF" stroke-width="1.6"></path><circle cx="26" cy="8" r="3.4" fill="#8BD3FF"></circle></svg>NEPO</a>
+<nav aria-label="App" style="display: grid; gap: 4px; font-size: 15px">
+<a href="A-App-Home.dc.html" style="height: 44px; padding: 0 12px; border-radius: 8px; display: flex; align-items: center; gap: 12px; color: #A4ABB3"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#A4ABB3" stroke-width="1.6"></circle><path d="M12 12l4 4" stroke="#A4ABB3" stroke-width="1.6"></path></svg>Home</a>
+<a href="A-App-Home.dc.html" style="height: 44px; padding: 0 12px; border-radius: 8px; display: flex; align-items: center; gap: 12px; color: #A4ABB3"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="6" r="3" fill="none" stroke="#A4ABB3" stroke-width="1.5"></circle><path d="M1.5 16c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" fill="none" stroke="#A4ABB3" stroke-width="1.5"></path></svg>Friends</a>
+<a href="A-App-Home.dc.html" style="height: 44px; padding: 0 12px; border-radius: 8px; display: flex; align-items: center; gap: 12px; color: #A4ABB3"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.2" fill="none" stroke="#A4ABB3" stroke-width="1.5"></circle><path d="M11.8 6.2l-1.6 4-4 1.6 1.6-4z" fill="none" stroke="#A4ABB3" stroke-width="1.5"></path></svg>Clubs</a>
+<a href="A-App-Intros.dc.html" aria-current="page" style="height: 44px; padding: 0 12px; border-radius: 8px; background: #151A20; display: flex; align-items: center; gap: 12px"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 10.5l2.2-7h9.6l2.2 7v4.5H2z M2 10.5h4l1 2h4l1-2h4" fill="none" stroke="#8BD3FF" stroke-width="1.5"></path></svg>Intros</a>
+<a href="A-App-Home.dc.html" style="height: 44px; padding: 0 12px; border-radius: 8px; display: flex; align-items: center; gap: 12px; color: #A4ABB3"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="6" r="3.4" fill="none" stroke="#A4ABB3" stroke-width="1.5"></circle><path d="M2.5 16.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5" fill="none" stroke="#A4ABB3" stroke-width="1.5"></path></svg>Me</a>
+</nav>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: clamp(24px, 4vw, 48px) clamp(16px, 3.5vw, 48px)">
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<div style="flex: 1 1 520px; min-width: 0">
+<p style="margin: 0 0 10px; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #868E97">INTROS</p>
+<h1 style="margin: 0 0 24px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 48px; line-height: 1; letter-spacing: -0.015em">Your <em style="color: #8BD3FF">asks</em>, both ways</h1>
+<div role="tablist" aria-label="Intros" style="display: flex; gap: 4px; border-bottom: 1px solid #1D232A; margin-bottom: 8px">
+<button type="button" role="tab" aria-selected="{{onSent}}" onClick="{{showSent}}" style="height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid {{sentLine}}; background: transparent; color: {{sentFg}}; font: inherit; font-size: 15px; cursor: pointer">You asked · 3</button>
+<button type="button" role="tab" aria-selected="{{onRecv}}" onClick="{{showRecv}}" style="height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid {{recvLine}}; background: transparent; color: {{recvFg}}; font: inherit; font-size: 15px; cursor: pointer">Asked of you · 1</button>
+</div>
+
+<sc-if value="{{onSent}}" hint-placeholder-val="{{ true }}">
+<ul style="list-style: none; margin: 0; padding: 0">
+<li style="display: flex; align-items: center; gap: 16px; padding: 18px 4px; border-bottom: 1px solid #1D232A; flex-wrap: wrap">
+<span style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #8BD3FF; display: flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-size: 12px">JL</span>
+<span style="flex: 1 1 220px; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">Jordan Lee <span style="font-weight: 400; color: #868E97">· YSIG</span></span><span style="display: block; font-size: 14px; color: #A4ABB3">Said yes today. Jordan will make the intro.</span></span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; color: #7BD88F; border: 1px solid #2F5A3A">ACCEPTED</span>
+<button type="button" onClick="{{noop}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #2A313A; background: transparent; color: #ECEEEA; font: inherit; font-size: 14px; cursor: pointer">Mark as done</button>
+</li>
+<li style="display: flex; align-items: center; gap: 16px; padding: 18px 4px; border-bottom: 1px solid #1D232A; flex-wrap: wrap">
+<span style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #2A313A; display: flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-size: 12px">PK</span>
+<span style="flex: 1 1 220px; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">Priya Kapoor <span style="font-weight: 400; color: #868E97">· YPU</span></span><span style="display: block; font-size: 14px; color: #A4ABB3">In Priya’s NEPO inbox since yesterday.</span></span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; color: #8BD3FF; border: 1px solid #284A5E">WAITING</span>
+<button type="button" onClick="{{noop}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #2A313A; background: transparent; color: #ECEEEA; font: inherit; font-size: 14px; cursor: pointer">Cancel ask</button>
+</li>
+<li style="display: flex; align-items: center; gap: 16px; padding: 18px 4px; border-bottom: 1px solid #1D232A; flex-wrap: wrap">
+<span style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #2A313A; display: flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-size: 12px; color: #868E97">AM</span>
+<span style="flex: 1 1 220px; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">Ana Morales <span style="font-weight: 400; color: #868E97">· YDN</span></span><span style="display: block; font-size: 14px; color: #A4ABB3">Not right now. NEPO won’t suggest Ana for YDN for 30 days.</span></span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; color: #A4ABB3; border: 1px solid #2A313A">NOT RIGHT NOW</span>
+</li>
+</ul>
+</sc-if>
+
+<sc-if value="{{onRecv}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 16px; background: #12161B; border: 1px solid #1D232A; border-radius: 12px; padding: 22px">
+<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px"><span style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #FFB547; display: flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-size: 12px">BO</span><span style="font-size: 16px; line-height: 1.35"><strong style="font-weight: 600">Ben Okafor</strong> wants an intro to the Dramat<br><span style="font-size: 13px; color: #868E97">Saybrook ’27 · your friend · 2 hours ago</span></span></div>
+<p style="margin: 0 0 18px; padding: 14px; background: #171C22; border-radius: 10px; font-size: 15px; line-height: 1.55; color: #D5D9DD">Hi Maya! I’d love to audition for the Dramat this spring. Could you introduce me to someone on the board, or tell me how it works? No worries if not.</p>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" onClick="{{accept}}" style="flex: 1 1 160px; height: 48px; border: 0; border-radius: 8px; background: #8BD3FF; color: #06141C; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Accept</button><button type="button" onClick="{{decline}}" style="flex: 1 1 160px; height: 48px; border: 1px solid #2A313A; border-radius: 8px; background: transparent; color: #ECEEEA; font: inherit; font-size: 15px; cursor: pointer">Not right now</button></div>
+<p style="margin: 10px 0 0; font-size: 13px; color: #868E97">No reason needed. Ben only ever sees “not right now”.</p>
+</sc-if>
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 15px; color: {{answerColor}}">{{answerText}}</p>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<aside aria-label="How an ask moves" style="flex: 1 1 260px; min-width: 0; max-width: 340px; border: 1px solid #1D232A; border-radius: 12px; padding: 22px">
+<p style="margin: 0 0 18px; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #868E97">HOW AN ASK MOVES</p>
+<ol style="list-style: none; margin: 0; padding: 0 0 0 20px; border-left: 1px solid #2A313A; display: grid; gap: 18px">
+<li style="position: relative"><span style="position: absolute; left: -25px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #2A313A"></span><strong style="font-weight: 600; font-size: 15px">Drafted</strong><span style="display: block; font-size: 13px; color: #868E97">NEPO writes it. Only you see it.</span></li>
+<li style="position: relative"><span style="position: absolute; left: -25px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #8BD3FF"></span><strong style="font-weight: 600; font-size: 15px">Sent</strong><span style="display: block; font-size: 13px; color: #868E97">By you, from Messages or into their NEPO inbox.</span></li>
+<li style="position: relative"><span style="position: absolute; left: -25px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #7BD88F"></span><strong style="font-weight: 600; font-size: 15px">Accepted</strong><span style="display: block; font-size: 13px; color: #868E97">Or “not right now”, with no reason.</span></li>
+<li style="position: relative"><span style="position: absolute; left: -25px; top: 5px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #7BD88F; box-sizing: border-box"></span><strong style="font-weight: 600; font-size: 15px">Done</strong><span style="display: block; font-size: 13px; color: #868E97">You mark it once the intro happens.</span></li>
+</ol>
+<p style="margin: 20px 0 0; font-size: 13px; line-height: 1.55; color: #868E97">Answers show up here the next time you open NEPO. NEPO doesn’t notify anyone.</p>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'sent', answer: null };
+  }
+  renderVals() {
+    const s = this.state;
+    const sent = s.tab === 'sent';
+    return {
+      onSent: sent, onRecv: !sent,
+      sentLine: sent ? '#8BD3FF' : 'transparent', sentFg: sent ? '#ECEEEA' : '#868E97',
+      recvLine: !sent ? '#8BD3FF' : 'transparent', recvFg: !sent ? '#ECEEEA' : '#868E97',
+      showSent: () => this.setState({ tab: 'sent' }), showRecv: () => this.setState({ tab: 'recv' }),
+      open: !s.answer, answered: !!s.answer,
+      answerText: s.answer === 'yes' ? 'Accepted. Ben will see it next time he opens NEPO.' : 'Declined. Ben will see “not right now”, and no reason.',
+      answerColor: s.answer === 'yes' ? '#7BD88F' : '#A4ABB3',
+      accept: () => this.setState({ answer: 'yes' }), decline: () => this.setState({ answer: 'no' }),
+      noop: () => {}
+    };
+  }
+}
+</script>
+</body>
+</html>

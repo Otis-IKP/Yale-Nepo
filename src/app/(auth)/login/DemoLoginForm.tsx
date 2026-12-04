@@ -27,9 +27,9 @@ export function DemoLoginForm({ next, accounts }: { next: string; accounts: { ne
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-2xl border p-4">
+    <form onSubmit={submit} className="space-y-3 rounded-2xl bg-band p-5">
       <div>
-        <p className="text-sm font-medium">Demo sign-in</p>
+        <p className="text-sm font-semibold">Demo sign-in</p>
         <p className="text-xs text-muted-foreground">Try NEPO as a sample student. No Yale account needed.</p>
       </div>
       <div className="space-y-1">
@@ -41,7 +41,7 @@ export function DemoLoginForm({ next, accounts }: { next: string; accounts: { ne
           name="netid"
           value={netid}
           onChange={(e) => setNetid(e.target.value)}
-          className="h-11 w-full rounded-lg border bg-background px-3 text-base"
+          className="h-11 w-full rounded-xl border border-input bg-background px-3 text-base"
         >
           {accounts.map((a) => (
             <option key={a.netid} value={a.netid}>

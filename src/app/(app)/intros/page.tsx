@@ -19,7 +19,7 @@ export default async function IntrosPage({ searchParams }: { searchParams: Promi
 
   return (
     <Page title="Intros">
-      <nav aria-label="Intro boxes" className="flex rounded-xl bg-muted p-1">
+      <nav aria-label="Intro boxes" className="flex h-11 gap-6 border-b border-foreground">
         {(
           [
             ["incoming", "Incoming", "/intros"],
@@ -31,8 +31,10 @@ export default async function IntrosPage({ searchParams }: { searchParams: Promi
             href={href}
             aria-current={box === key ? "page" : undefined}
             className={cn(
-              "flex h-10 flex-1 items-center justify-center rounded-lg text-sm font-medium",
-              box === key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground",
+              "relative flex h-full items-center text-[15px] font-semibold focus-visible:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+              box === key
+                ? "text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-brand"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {label}
@@ -40,7 +42,7 @@ export default async function IntrosPage({ searchParams }: { searchParams: Promi
         ))}
       </nav>
 
-      <div className="mt-4 space-y-3">
+      <div className="mt-6 grid max-w-3xl gap-3">
         {intros.length === 0 && box === "incoming" ? (
           <EmptyState icon={<Inbox />} title="No one has asked you yet">
             When a friend asks you for an intro through NEPO, it shows up here. You can always say no.

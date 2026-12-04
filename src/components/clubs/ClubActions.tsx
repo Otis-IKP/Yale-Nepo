@@ -51,7 +51,7 @@ export function ClubActions({
 
   if (isMember || joined) {
     return (
-      <p className="rounded-xl bg-muted px-4 py-3 text-sm">
+      <p className="text-[15px]">
         {employer
           ? `You're listed as having spent a summer at ${clubLabel}. Friends interested in it may be pointed to you.`
           : `You're in ${clubLabel}. Friends looking for a way in may be pointed to you. Manage your clubs under Me.`}
@@ -60,12 +60,12 @@ export function ClubActions({
   }
 
   return (
-    <div className="space-y-2">
-      <Button size="tap" className="w-full" onClick={find} disabled={pending !== null}>
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      <Button size="tap" className="w-full sm:w-auto sm:px-7" onClick={find} disabled={pending !== null}>
         {pending === "find" ? "Looking…" : employer ? "Find who I know here" : "Find my way in"}
       </Button>
       {employer ? null : (
-        <Button size="tap" variant="outline" className="w-full" onClick={join} disabled={pending !== null}>
+        <Button size="tap" variant="outline" className="w-full sm:w-auto sm:px-7" onClick={join} disabled={pending !== null}>
           {pending === "join" ? "Adding…" : "I'm in this club"}
         </Button>
       )}

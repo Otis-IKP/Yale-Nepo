@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO app · Intros · Signal · phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D10}
+a{color:#ECEEEA;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0D10; color: #ECEEEA; font-family: 'Geist', system-ui, sans-serif">
+<div style="padding: 20px 20px 100px">
+<p style="margin: 12px 0 8px; font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #868E97">INTROS</p>
+<h1 style="margin: 0 0 18px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 40px; line-height: 1; letter-spacing: -0.015em">Your <em style="color: #8BD3FF">asks</em></h1>
+<div role="tablist" aria-label="Intros" style="display: flex; padding: 3px; border: 1px solid #2A313A; border-radius: 8px; margin-bottom: 14px">
+<button type="button" role="tab" aria-selected="{{onSent}}" onClick="{{showSent}}" style="flex: 1; height: 40px; border: 0; border-radius: 6px; background: {{sentBg}}; color: {{sentFg}}; font: inherit; font-size: 14px; cursor: pointer">You asked · 3</button>
+<button type="button" role="tab" aria-selected="{{onRecv}}" onClick="{{showRecv}}" style="flex: 1; height: 40px; border: 0; border-radius: 6px; background: {{recvBg}}; color: {{recvFg}}; font: inherit; font-size: 14px; cursor: pointer">Asked of you · 1</button>
+</div>
+
+<sc-if value="{{onSent}}" hint-placeholder-val="{{ true }}">
+<ul style="list-style: none; margin: 0; padding: 0">
+<li style="padding: 16px 0; border-bottom: 1px solid #1D232A">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><span style="font-size: 16px; font-weight: 600">Jordan Lee <span style="font-weight: 400; color: #868E97">· YSIG</span></span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #7BD88F; border: 1px solid #2F5A3A">ACCEPTED</span></div>
+<p style="margin: 0 0 10px; font-size: 14px; color: #A4ABB3">Said yes today. Jordan will make the intro.</p>
+<button type="button" onClick="{{noop}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #2A313A; background: transparent; color: #ECEEEA; font: inherit; font-size: 14px">Mark as done</button>
+</li>
+<li style="padding: 16px 0; border-bottom: 1px solid #1D232A">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><span style="font-size: 16px; font-weight: 600">Priya Kapoor <span style="font-weight: 400; color: #868E97">· YPU</span></span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #8BD3FF; border: 1px solid #284A5E">WAITING</span></div>
+<p style="margin: 0 0 10px; font-size: 14px; color: #A4ABB3">In Priya’s NEPO inbox since yesterday.</p>
+<button type="button" onClick="{{noop}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #2A313A; background: transparent; color: #ECEEEA; font: inherit; font-size: 14px">Cancel ask</button>
+</li>
+<li style="padding: 16px 0; border-bottom: 1px solid #1D232A">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><span style="font-size: 16px; font-weight: 600">Ana Morales <span style="font-weight: 400; color: #868E97">· YDN</span></span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #A4ABB3; border: 1px solid #2A313A">NOT RIGHT NOW</span></div>
+<p style="margin: 0; font-size: 14px; color: #A4ABB3">NEPO won’t suggest Ana for YDN for 30 days.</p>
+</li>
+</ul>
+<p style="margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #868E97">Answers show up here the next time you open NEPO. Nobody gets notified.</p>
+</sc-if>
+
+<sc-if value="{{onRecv}}" hint-placeholder-val="{{ false }}">
+<div style="background: #12161B; border: 1px solid #1D232A; border-radius: 12px; padding: 16px">
+<p style="margin: 0 0 4px; font-size: 16px; font-weight: 600">Ben Okafor <span style="font-weight: 400; color: #868E97">· the Dramat</span></p>
+<p style="margin: 0 0 12px; font-size: 13px; color: #868E97">Saybrook ’27 · your friend · 2 hours ago</p>
+<p style="margin: 0 0 16px; padding: 14px; background: #171C22; border-radius: 10px; font-size: 15px; line-height: 1.55; color: #D5D9DD">Hi Maya! I’d love to audition for the Dramat this spring. Could you introduce me to someone on the board, or tell me how it works? No worries if not.</p>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{accept}}" style="width: 100%; height: 48px; border: 0; border-radius: 8px; background: #8BD3FF; color: #06141C; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Accept</button>
+<button type="button" onClick="{{decline}}" style="width: 100%; height: 48px; margin-top: 8px; border: 1px solid #2A313A; border-radius: 8px; background: transparent; color: #ECEEEA; font: inherit; font-size: 15px; cursor: pointer">Not right now</button>
+<p style="margin: 10px 0 0; font-size: 13px; color: #868E97; text-align: center">No reason needed. Ben only sees “not right now”.</p>
+</sc-if>
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 15px; color: {{answerColor}}">{{answerText}}</p>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; padding-bottom: 22px; border-top: 1px solid #1D232A; background: #0B0D10; display: flex; font-size: 11px">
+<a href="A-Phone-Home.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #868E97"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#868E97" stroke-width="1.6"></circle><path d="M12 12l4 4" stroke="#868E97" stroke-width="1.6"></path></svg>Home</a>
+<a href="A-Phone-Home.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #868E97"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="6" r="3" fill="none" stroke="#868E97" stroke-width="1.5"></circle><path d="M1.5 16c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" fill="none" stroke="#868E97" stroke-width="1.5"></path></svg>Friends</a>
+<a href="A-Phone-Home.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #868E97"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.2" fill="none" stroke="#868E97" stroke-width="1.5"></circle><path d="M11.8 6.2l-1.6 4-4 1.6 1.6-4z" fill="none" stroke="#868E97" stroke-width="1.5"></path></svg>Clubs</a>
+<a href="A-Phone-Intros.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #8BD3FF"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 10.5l2.2-7h9.6l2.2 7v4.5H2z M2 10.5h4l1 2h4l1-2h4" fill="none" stroke="#8BD3FF" stroke-width="1.5"></path></svg>Intros</a>
+<a href="A-Phone-Home.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #868E97"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="6" r="3.4" fill="none" stroke="#868E97" stroke-width="1.5"></circle><path d="M2.5 16.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5" fill="none" stroke="#868E97" stroke-width="1.5"></path></svg>Me</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'sent', answer: null };
+  }
+  renderVals() {
+    const s = this.state;
+    const sent = s.tab === 'sent';
+    return {
+      onSent: sent, onRecv: !sent,
+      sentBg: sent ? '#ECEEEA' : 'transparent', sentFg: sent ? '#0B0D10' : '#A4ABB3',
+      recvBg: !sent ? '#ECEEEA' : 'transparent', recvFg: !sent ? '#0B0D10' : '#A4ABB3',
+      showSent: () => this.setState({ tab: 'sent' }), showRecv: () => this.setState({ tab: 'recv' }),
+      open: !s.answer, answered: !!s.answer,
+      answerText: s.answer === 'yes' ? 'Accepted. Ben will see it next time he opens NEPO.' : 'Declined. Ben will see “not right now”, and no reason.',
+      answerColor: s.answer === 'yes' ? '#7BD88F' : '#A4ABB3',
+      accept: () => this.setState({ answer: 'yes' }), decline: () => this.setState({ answer: 'no' }),
+      noop: () => {}
+    };
+  }
+}
+</script>
+</body>
+</html>

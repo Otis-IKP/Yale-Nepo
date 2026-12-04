@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO app · Friends · Paper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111;text-decoration:none}a:hover{color:#D2440C}
+input::placeholder{color:#9C9C95}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: #111111; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 1 1 200px; max-width: 232px; box-sizing: border-box; padding: 28px 24px; border-right: 1px solid #E7E7E3; display: flex; flex-direction: column; gap: 40px">
+<a href="B-Landing.dc.html" style="font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.03em; display: flex; align-items: center; gap: 5px">nepo<span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C; display: inline-block"></span></a>
+<nav aria-label="App" style="display: grid; gap: 2px; font-size: 16px">
+<a href="B-App-Home.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Home</a>
+<a href="B-App-Friends.dc.html" aria-current="page" style="height: 40px; display: flex; align-items: center; gap: 10px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C"></span>Friends</a>
+<a href="B-App-Clubs.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Clubs</a>
+<a href="B-App-Intros.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Intros<span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #D2440C">1</span></a>
+<a href="B-App-Me.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Me</a>
+</nav>
+<p style="margin: auto 0 0; font-size: 14px; line-height: 1.4"><strong style="font-weight: 600">Maya Chen</strong><br><span style="color: #6B6B6B">Berkeley ’28</span></p>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: clamp(28px, 4.5vw, 64px) clamp(16px, 4vw, 64px)">
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+<div style="flex: 1 1 520px; min-width: 0">
+<h1 style="margin: 0 0 28px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 52px; line-height: 0.98; letter-spacing: -0.04em">Friends</h1>
+<div role="tablist" aria-label="Friends" style="display: flex; gap: 28px; border-bottom: 1px solid #111111">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; padding: 0; border: 0; border-bottom: 3px solid {{t.line}}; margin-bottom: -1px; background: transparent; color: {{t.fg}}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{t.label}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{onFriends}}" hint-placeholder-val="{{ true }}">
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); column-gap: 32px">
+<sc-for list="{{friends}}" as="f" hint-placeholder-count="6">
+<li style="display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid #E7E7E3">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #F5F5F2; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">{{f.init}}</span>
+<span style="flex: 1; min-width: 0"><strong style="display: block; font-size: 16px; font-weight: 600">{{f.name}}</strong><span style="font-size: 14px; color: #6B6B6B">{{f.meta}}</span></span>
+<button type="button" aria-label="{{f.aria}}" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2L2 10" stroke="#6B6B6B" stroke-width="1.5"></path></svg></button>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+
+<sc-if value="{{onRequests}}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 24px 0 4px; font-size: 15px; font-weight: 600">Asked to add you</h2>
+<div style="display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid #E7E7E3; flex-wrap: wrap">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #F5F5F2; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">LP</span>
+<span style="flex: 1 1 200px; min-width: 0"><strong style="display: block; font-size: 16px; font-weight: 600">Lena Park</strong><span style="font-size: 14px; color: #6B6B6B">Morse ’28</span></span>
+<sc-if value="{{lenaOpen}}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 8px"><button type="button" onClick="{{acceptLena}}" style="height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: #111111; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Accept</button><button type="button" onClick="{{declineLena}}" style="height: 40px; padding: 0 18px; border: 1px solid #D3D3CD; border-radius: 999px; background: #FFFFFF; color: #111111; font: inherit; font-size: 14px; cursor: pointer">Decline</button></span></sc-if>
+<sc-if value="{{lenaDone}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: {{lenaColor}}">{{lenaText}}</span></sc-if>
+</div>
+<h2 style="margin: 32px 0 4px; font-size: 15px; font-weight: 600">You added</h2>
+<div style="display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid #E7E7E3; flex-wrap: wrap">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #F5F5F2; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">AM</span>
+<span style="flex: 1 1 200px; min-width: 0"><strong style="display: block; font-size: 16px; font-weight: 600">Ana Morales</strong><span style="font-size: 14px; color: #6B6B6B">Pierson ’27 · waiting for them to accept</span></span>
+<button type="button" style="height: 40px; padding: 0; border: 0; background: transparent; color: #4F4F4F; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Cancel request</button>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid #E7E7E3; flex-wrap: wrap">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px dashed #C9C9C2; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #6B6B6B">LB</span>
+<span style="flex: 1 1 200px; min-width: 0"><strong style="display: block; font-size: 16px; font-weight: 600">Leo Brandt</strong><span style="font-size: 14px; color: #6B6B6B">Not on NEPO yet. Send them your invite link.</span></span>
+<button type="button" onClick="{{copy}}" style="height: 40px; padding: 0 18px; border: 1px solid #D3D3CD; border-radius: 999px; background: #FFFFFF; color: #111111; font: inherit; font-size: 14px; cursor: pointer">{{copyLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{onFind}}" hint-placeholder-val="{{ false }}">
+<label style="display: block; margin: 24px 0 24px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search the Yale directory by name</span><input type="search" placeholder="Search Yale by name" style="width: 100%; box-sizing: border-box; height: 52px; padding: 0 16px; border: 1px solid #D3D3CD; border-radius: 12px; font: inherit; font-size: 16px; background: #FFFFFF; color: #111111"></label>
+<h2 style="margin: 0 0 4px; font-size: 15px; font-weight: 600">People you may know</h2>
+<p style="margin: 0 0 8px; font-size: 13px; color: #6B6B6B">From your clubs, college and class year.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); column-gap: 32px; border-top: 1px solid #111111">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="4">
+<li style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E7E7E3">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #F5F5F2; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">{{p.init}}</span>
+<span style="flex: 1; min-width: 0"><strong style="display: block; font-size: 15px; font-weight: 600">{{p.name}}</strong><span style="font-size: 13px; color: #6B6B6B">{{p.meta}}</span></span>
+<button type="button" onClick="{{p.toggle}}" aria-pressed="{{p.added}}" aria-label="{{p.aria}}" style="height: 40px; min-width: 72px; padding: 0 16px; border-radius: 999px; border: 1px solid {{p.bd}}; background: {{p.bg}}; color: {{p.fg}}; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">{{p.label}}</button>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</div>
+
+<aside aria-label="How friends work" style="flex: 1 1 240px; min-width: 0; max-width: 300px; padding-top: 12px">
+<p style="margin: 0 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">How friends work</p>
+<ol style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #111111">
+<li style="padding: 14px 0; border-bottom: 1px solid #E7E7E3; font-size: 15px; line-height: 1.5"><strong style="font-weight: 600">Only you see this list.</strong> <span style="color: #4F4F4F">Nobody can browse who your friends are.</span></li>
+<li style="padding: 14px 0; border-bottom: 1px solid #E7E7E3; font-size: 15px; line-height: 1.5"><strong style="font-weight: 600">Paths start here.</strong> <span style="color: #4F4F4F">NEPO only finds ways in through people on this list.</span></li>
+<li style="padding: 14px 0; border-bottom: 1px solid #E7E7E3; font-size: 15px; line-height: 1.5"><strong style="font-weight: 600">Not on NEPO yet?</strong> <span style="color: #4F4F4F">Add them anyway. You get an invite link to send yourself.</span></li>
+</ol>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["friends","requests","find"],"default":"friends"},"$preview":{"width":1280,"height":820}}'>
+const FR_FRIENDS = [
+  ['JL', 'Jordan Lee', 'Berkeley ’27'], ['PK', 'Priya Kapoor', 'Silliman ’28'], ['BO', 'Ben Okafor', 'Saybrook ’27'],
+  ['CN', 'Chloe Nguyen', 'Branford ’28'], ['MH', 'Marcus Hill', 'Davenport ’27'], ['SR', 'Sofia Reyes', 'Grace Hopper ’28']
+];
+const FR_PEOPLE = [
+  { id: 'talia', init: 'TB', name: 'Talia Brooks', meta: 'Berkeley ’28 · same college and year' },
+  { id: 'daniel', init: 'DO', name: 'Daniel Osei', meta: 'Silliman ’27 · the Dramat' },
+  { id: 'grace', init: 'GL', name: 'Grace Liu', meta: 'Berkeley ’26 · not on NEPO yet' },
+  { id: 'omar', init: 'OH', name: 'Omar Haddad', meta: 'Morse ’28 · Dwight Hall' }
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: null, lena: null, copied: false, added: {} };
+  }
+  renderVals() {
+    const s = this.state;
+    const tab = s.tab || this.props.tab || 'friends';
+    const T = [['friends', 'Friends 6'], ['requests', 'Requests 1'], ['find', 'Find']];
+    return {
+      tabs: T.map(([id, label]) => ({ label, on: tab === id, line: tab === id ? '#D2440C' : 'transparent', fg: tab === id ? '#111111' : '#6B6B6B', pick: () => this.setState({ tab: id }) })),
+      onFriends: tab === 'friends', onRequests: tab === 'requests', onFind: tab === 'find',
+      friends: FR_FRIENDS.map(([init, name, meta]) => ({ init, name, meta, aria: `Remove ${name}` })),
+      lenaOpen: !s.lena, lenaDone: !!s.lena,
+      lenaText: s.lena === 'yes' ? 'You’re now friends.' : 'Declined.',
+      lenaColor: s.lena === 'yes' ? '#1E7A46' : '#6B6B6B',
+      acceptLena: () => this.setState({ lena: 'yes' }), declineLena: () => this.setState({ lena: 'no' }),
+      copy: () => this.setState({ copied: true }), copyLabel: s.copied ? 'Copied' : 'Copy invite link',
+      people: FR_PEOPLE.map((p) => {
+        const on = !!s.added[p.id];
+        return { ...p, added: on, label: on ? 'Added' : 'Add', aria: `${on ? 'Added' : 'Add'} ${p.name}`,
+          bg: on ? '#F5F5F2' : '#111111', fg: on ? '#111111' : '#FFFFFF', bd: on ? '#D3D3CD' : '#111111',
+          toggle: () => this.setState({ added: { ...s.added, [p.id]: !on } }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

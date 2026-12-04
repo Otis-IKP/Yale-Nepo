@@ -26,7 +26,7 @@ export function DevLoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-2 rounded-2xl border border-dashed p-4">
+    <form onSubmit={submit} className="space-y-2 rounded-2xl bg-band p-5">
       <Label htmlFor="dev-netid" className="text-xs text-muted-foreground">
         Development sign-in (skips email)
       </Label>

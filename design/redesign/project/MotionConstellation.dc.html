@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion · Campus constellation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 100%; box-sizing: border-box; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.body}}; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 20px; border-bottom: 1px solid {{t.line}}">
+<p style="margin: 0; font-family: {{t.mono}}; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: {{t.faint}}">{{headline}}</p>
+<div role="group" aria-label="Pick a club" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{clubs}}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="height: 36px; min-width: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font-family: {{t.mono}}; font-size: 13px; font-weight: 500; cursor: pointer">{{c.short}}</button>
+</sc-for>
+</div>
+</div>
+<svg viewBox="{{vb}}" width="100%" style="display: block; touch-action: pan-y" role="img" aria-label="{{aria}}" onMouseMove="{{move}}" onMouseLeave="{{leave}}">
+<rect x="0" y="0" width="{{W}}" height="{{H}}" fill="transparent"></rect>
+<path d="{{line.d}}" pathLength="1" fill="none" style="stroke: {{accent}}; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: {{line.off}}; transition: {{line.trans}}"></path>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="40">
+<g style="transform: translate({{d.x}}px, {{d.y}}px); transition: transform {{d.dur}}ms cubic-bezier(.3,.7,.2,1); opacity: {{d.op}}">
+<circle r="{{d.r}}" style="fill: {{d.fill}}; stroke: {{d.ring}}; stroke-width: {{d.rw}}; transition: fill 300ms ease"></circle>
+<text x="{{d.lx}}" y="{{d.ly}}" style="fill: {{t.text}}; font-family: {{t.body}}; font-size: {{d.fs}}px; font-weight: 600; text-anchor: {{d.anchor}}; opacity: {{d.lo}}; transition: opacity 400ms ease">{{d.label}}</text>
+</g>
+</sc-for>
+<g style="transform: translate({{node.x}}px, {{node.y}}px) scale({{node.s}}); transition: transform 600ms cubic-bezier(.3,.7,.2,1), opacity 400ms ease; opacity: {{node.op}}">
+<rect x="{{node.rx}}" y="-17" width="{{node.w}}" height="34" rx="8" style="fill: {{accent}}"></rect>
+<text y="5" style="fill: {{t.accentInk}}; font-family: {{t.mono}}; font-size: 13px; font-weight: 600; text-anchor: middle">{{node.label}}</text>
+</g>
+</svg>
+<div style="display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: flex-end; justify-content: space-between; padding: 20px 24px 24px; border-top: 1px solid {{t.line}}">
+<div style="flex: 1 1 440px; min-width: 0" aria-live="polite">
+<p style="margin: 0 0 8px; font-family: {{t.mono}}; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">{{kicker}}</p>
+<p style="margin: 0 0 8px; font-family: {{t.display}}; font-weight: {{t.dispW}}; font-size: {{chainSize}}px; line-height: 1.1; letter-spacing: -0.02em">{{chainText}}</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: {{t.muted}}">{{why}}</p>
+</div>
+<div style="flex: 0 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<sc-if value="{{hasClub}}" hint-placeholder-val="{{ true }}">
+<span style="font-family: {{t.mono}}; font-size: 12px; padding: 3px 10px; border-radius: 999px; color: {{badge.fg}}; border: 1px solid {{badge.bd}}">{{badgeLabel}}</span>
+</sc-if>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{t.faint}}">{{hint}}</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["paper","signal","quad"],"default":"paper"},"layout":{"editor":"enum","options":["wide","tall"],"default":"wide"},"accent":{"editor":"color","default":"#D2440C","options":["#D2440C","#8BD3FF","#FFD449"]},"$preview":{"width":1200,"height":760}}'>
+const NC_THEMES = {
+  signal: { bg: '#0B0D10', line: '#1D232A', text: '#ECEEEA', muted: '#A4ABB3', faint: '#868E97', accent: '#8BD3FF', accentInk: '#06141C', dot: '#3A434E', hot: '#ECEEEA', body: "'Geist', system-ui, sans-serif", mono: "'Geist Mono', ui-monospace, monospace", display: "'Instrument Serif', Georgia, serif", dispW: 400, radius: '16px', badges: { Verified: ['#7BD88F', '#2F5A3A'], Likely: ['#FFB547', '#5C4520'], 'Self-reported': ['#A4ABB3', '#2A313A'] } },
+  paper: { bg: '#FFFFFF', line: '#E7E7E3', text: '#111111', muted: '#4F4F4F', faint: '#6B6B6B', accent: '#D2440C', accentInk: '#FFFFFF', dot: '#C9C9C2', hot: '#111111', body: "'Inter', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace", display: "'Inter Tight', 'Inter', sans-serif", dispW: 600, radius: '14px', badges: { Verified: ['#1E7A46', '#BFDCCB'], Likely: ['#8A5A00', '#E8D3A6'], 'Self-reported': ['#5C5C5C', '#D3D3CD'] } },
+  quad: { bg: '#00356B', line: '#1A4C80', text: '#FFFFFF', muted: '#D3E0F0', faint: '#B4C8E3', accent: '#FFD449', accentInk: '#0B1F38', dot: '#3F6FA6', hot: '#FFFFFF', body: "'DM Sans', system-ui, sans-serif", mono: "'DM Sans', system-ui, sans-serif", display: "'Bricolage Grotesque', 'DM Sans', sans-serif", dispW: 700, radius: '28px', badges: { Verified: ['#9BE8B4', '#3F7D63'], Likely: ['#FFC978', '#8A6A3A'], 'Self-reported': ['#D3E0F0', '#3A6CA3'] } }
+};
+const NC_NAMES = ['You', 'Jordan L.', 'Priya K.', 'Ana M.', 'Sam W.', 'Theo R.'];
+const NC_HOMES = [[0.2, 0.62], [0.42, 0.24], [0.34, 0.78], [0.58, 0.84], [0.66, 0.36], [0.8, 0.7]];
+const NC_CLUBS = [
+  { short: 'YSIG', chain: [0, 1], badge: 'Verified', why: 'Jordan is your friend and a YSIG Analyst (confirmed on the club’s site).' },
+  { short: 'YPU', chain: [0, 2, 5], badge: 'Likely', why: 'Priya is your friend, and her friend Theo is a YPU member.' },
+  { short: 'YDN', chain: [0, 3], badge: 'Self-reported', why: 'You added Ana, who is on the YDN board. She hasn’t accepted your request yet.' }
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { club: -1, user: false, cx: null, cy: null, phase: 0, drawn: false, reduced: false };
+  }
+  componentDidMount() {
+    const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { this.setState({ reduced: true, club: 0, drawn: true }); return; }
+    this.t0 = setTimeout(() => this.pick(0, false), 1200);
+    this.drift = setInterval(() => this.setState({ phase: this.state.phase + 1 }), 3000);
+    this.cycle = setInterval(() => { if (!this.state.user) this.pick((this.state.club + 1) % NC_CLUBS.length, false); }, 8000);
+  }
+  componentWillUnmount() {
+    clearTimeout(this.t0); clearTimeout(this.t1); clearInterval(this.drift); clearInterval(this.cycle);
+    if (this.raf) cancelAnimationFrame(this.raf);
+  }
+  pick(i, byUser) {
+    clearTimeout(this.t1);
+    this.setState({ club: i, drawn: this.state.reduced, user: this.state.user || byUser });
+    if (!this.state.reduced) this.t1 = setTimeout(() => this.setState({ drawn: true }), 700);
+  }
+  renderVals() {
+    const s = this.state;
+    const t = NC_THEMES[this.props.theme] || NC_THEMES.paper;
+    const accent = this.props.accent || t.accent;
+    const tall = this.props.layout === 'tall';
+    const W = tall ? 360 : 1200; const H = tall ? 520 : 520;
+    const rnd = (i) => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
+    const N = tall ? 46 : 88;
+    const club = s.club >= 0 ? NC_CLUBS[s.club] : null;
+    const n = club ? club.chain.length + 1 : 0;
+    const slot = (k) => {
+      const u = n > 1 ? k / (n - 1) : 0;
+      return tall ? [180 + Math.sin(Math.PI * u) * 80, 70 + u * 380] : [170 + u * 860, 270 - Math.sin(Math.PI * u) * 90];
+    };
+    const arcOff = (x, y) => {
+      if (!club) return 0;
+      if (tall) { if (y < 50 || y > 470) return 0; const u = (y - 70) / 380; const d = x - (180 + Math.sin(Math.PI * Math.max(0, Math.min(1, u))) * 80); return Math.abs(d) < 70 ? Math.sign(d || 1) * (70 - Math.abs(d)) * 0.9 : 0; }
+      if (x < 140 || x > 1060) return 0; const u = (x - 170) / 860; const d = y - (270 - Math.sin(Math.PI * Math.max(0, Math.min(1, u))) * 90); return Math.abs(d) < 70 ? Math.sign(d || 1) * (70 - Math.abs(d)) * 0.9 : 0;
+    };
+    const dots = [];
+    for (let i = 0; i < N; i++) {
+      const named = i < 6;
+      let hx = named ? NC_HOMES[i][0] * W : 16 + rnd(i) * (W - 32);
+      let hy = named ? NC_HOMES[i][1] * H : 16 + rnd(i + 500) * (H - 32);
+      if (tall && named) { hx = NC_HOMES[i][1] * W; hy = NC_HOMES[i][0] * H; }
+      const k = club ? club.chain.indexOf(i) : -1;
+      const inChain = k >= 0;
+      let x = hx; let y = hy; let dur = 2800; let hot = false;
+      if (!s.reduced) { x += Math.sin(s.phase * 1.7 + i * 2.3) * 6; y += Math.cos(s.phase * 1.3 + i * 1.9) * 6; }
+      if (inChain) { [x, y] = slot(k); dur = 1100; }
+      else {
+        const p = arcOff(x, y);
+        if (p) { if (tall) x += p; else y += p; dur = 1300; }
+        if (s.cx !== null) {
+          const dx = s.cx - x; const dy = s.cy - y; const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 140) { const f = 1 - d / 140; x += dx * 0.4 * f; y += dy * 0.4 * f; hot = f > 0.2; dur = 450; }
+        }
+      }
+      const me = i === 0;
+      const showLabel = inChain || (me && !club) || (named && hot);
+      dots.push({
+        x: x.toFixed(1), y: y.toFixed(1), dur,
+        r: me ? 7 : (inChain ? 6 : (named ? 4.2 : (2.2 + rnd(i + 900) * 2).toFixed(2))),
+        fill: inChain && !me ? accent : (me ? t.text : (hot ? t.hot : t.dot)),
+        ring: me ? accent : 'none', rw: me ? 2.5 : 0,
+        op: club && !inChain && !hot ? 0.7 : 1,
+        label: named ? NC_NAMES[i] : '', lo: showLabel ? 1 : 0,
+        lx: tall ? 14 : 0, ly: tall ? 4.5 : -16, fs: tall ? 12 : 14, anchor: tall ? 'start' : 'middle'
+      });
+    }
+    const pts = club ? Array.from({ length: n }, (_, k) => slot(k)) : [[0, 0], [0, 0]];
+    const end = club ? pts[n - 1] : (tall ? [180, 450] : [1030, 270]);
+    const badge = club ? t.badges[club.badge] : ['', ''];
+    const chainText = club ? club.chain.map((i) => NC_NAMES[i]).join(' → ') + ' → ' + club.short : 'Every dot is a Yale student.';
+    return {
+      t, accent, W, H, dots,
+      vb: `0 0 ${W} ${H}`,
+      headline: club ? `Your way into ${club.short}` : 'The people you already know',
+      line: { d: 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'), off: club && s.drawn ? 0 : 1, trans: club && s.drawn ? 'stroke-dashoffset 900ms cubic-bezier(.4,0,.2,1) 200ms' : 'none' },
+      node: { x: end[0], y: end[1], s: club ? 1 : 0.6, op: club ? 1 : 0, label: club ? club.short : '', w: 64, rx: -32 },
+      clubs: NC_CLUBS.map((c, i) => ({ short: c.short, pressed: i === s.club, bg: i === s.club ? accent : 'transparent', fg: i === s.club ? t.accentInk : t.muted, bd: i === s.club ? accent : t.line, pick: () => this.pick(i, true) })),
+      kicker: club ? 'Best way in' : 'Pick a club',
+      chainText, chainSize: tall ? 24 : 30,
+      why: club ? club.why : 'NEPO finds the few who can get you in, and pulls them out of the crowd.',
+      hasClub: !!club, badge: { fg: badge[0], bd: badge[1] }, badgeLabel: club ? club.badge : '',
+      hint: tall ? 'Pick a club to see who gets you in.' : 'Move your cursor through the crowd. Pick a club to pull your path together.',
+      aria: club ? `A field of dots, one per student. ${chainText}. ${club.why}` : 'A field of dots, one per student.',
+      move: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        this.px = (e.clientX - r.left) / r.width * W; this.py = (e.clientY - r.top) / r.height * H;
+        if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = null; this.setState({ cx: this.px, cy: this.py }); });
+      },
+      leave: () => { if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; } this.setState({ cx: null, cy: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

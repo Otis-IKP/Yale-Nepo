@@ -114,7 +114,7 @@ export function LinkedinPanel({ initial, onChanged }: { initial: LinkedinState; 
   return (
     <div className="space-y-3">
       {reading ? (
-        <div className="flex items-center gap-3 rounded-xl bg-muted px-4 py-3" aria-live="polite">
+        <div className="flex items-center gap-3 rounded-2xl bg-band px-4 py-3" aria-live="polite">
           <LoaderCircle className="size-5 shrink-0 animate-spin text-muted-foreground" aria-hidden />
           <div>
             <div className="font-medium">Reading your profile…</div>
@@ -126,7 +126,7 @@ export function LinkedinPanel({ initial, onChanged }: { initial: LinkedinState; 
       ) : null}
 
       {state.status === "ok" ? (
-        <div className="rounded-xl bg-success-soft px-4 py-3 text-success" aria-live="polite">
+        <div className="rounded-2xl bg-success-soft px-4 py-3 text-success" aria-live="polite">
           <div className="flex items-center gap-2 font-medium">
             <CircleCheck className="size-5 shrink-0" aria-hidden />
             {clubs.length === 0
@@ -149,7 +149,7 @@ export function LinkedinPanel({ initial, onChanged }: { initial: LinkedinState; 
       ) : null}
 
       {state.needs_confirmation ? (
-        <div className="rounded-2xl border p-4" role="group" aria-label="Confirm this profile is yours">
+        <div className="rounded-2xl bg-band p-5" role="group" aria-label="Confirm this profile is yours">
           <p className="font-medium">
             This PDF looks like it belongs to {state.profile_name || "someone else"}. Is that you?
           </p>
@@ -166,18 +166,18 @@ export function LinkedinPanel({ initial, onChanged }: { initial: LinkedinState; 
       ) : null}
 
       {state.status === "needs_pdf" ? (
-        <p role="status" className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning">
+        <p role="status" className="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning">
           LinkedIn wouldn&apos;t let us read your profile. Upload the PDF instead.
         </p>
       ) : null}
       {state.status === "mismatch" && !state.needs_confirmation ? (
-        <p role="status" className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning">
+        <p role="status" className="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning">
           That profile doesn&apos;t look like yours, so nothing was saved. Check the URL, or upload the PDF of your own
           profile.
         </p>
       ) : null}
       {state.status === "failed" ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
           We couldn&apos;t finish reading your profile. Try again, or upload the PDF.
         </p>
       ) : null}
@@ -208,8 +208,8 @@ export function LinkedinPanel({ initial, onChanged }: { initial: LinkedinState; 
           </form>
 
           {wantsPdf ? (
-            <div className="rounded-2xl border p-4">
-              <p className="font-medium">Upload your profile as a PDF</p>
+            <div className="rounded-2xl bg-band p-5">
+              <p className="font-semibold">Upload your profile as a PDF</p>
               <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-sm text-muted-foreground">
                 <li>Open your own profile on LinkedIn.</li>
                 <li>Choose More, then Save to PDF.</li>

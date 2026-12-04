@@ -37,10 +37,10 @@ function when(iso: string): string {
 
 function Timeline({ events }: { events: IntroEventView[] }) {
   return (
-    <ol className="space-y-3 border-l pl-4">
+    <ol className="mt-4 space-y-3 border-l pl-4">
       {events.map((e, i) => (
         <li key={i} className="relative">
-          <span className="absolute top-1.5 -left-[21px] size-2.5 rounded-full bg-primary" aria-hidden />
+          <span className="absolute top-1.5 -left-[21px] size-2.5 rounded-full bg-brand" aria-hidden />
           <div className="text-sm font-medium">
             {EVENT_LABELS[e.type] ?? e.type}
             {e.actor === "you" ? " by you" : ""}
@@ -78,6 +78,7 @@ export default async function IntroPage({ params }: { params: Promise<{ id: stri
         </div>
       }
     >
+      <div className="max-w-2xl">
       <MessageBubble>{intro.message}</MessageBubble>
       {asRequester && intro.status === "declined" ? (
         <p className="mt-3 text-sm text-muted-foreground">
@@ -98,19 +99,20 @@ export default async function IntroPage({ params }: { params: Promise<{ id: stri
       <div className="mt-4">{asRequester ? <RequesterActions intro={intro} /> : <IntroRespond intro={intro} />}</div>
 
       <SectionTitle>People</SectionTitle>
-      <div className="divide-y rounded-2xl border px-4">
+      <div className="divide-y border-b">
         <PersonRow person={intro.requester} detail="Asking" />
         <PersonRow person={intro.connector} detail="Asked to help" />
         {intro.target ? <PersonRow person={intro.target} detail={`${intro.club.kind === "employer" ? "Was at" : "In"} ${intro.club.short_name ?? intro.club.name}`} /> : null}
       </div>
 
       <SectionTitle>{intro.club.kind === "employer" ? "Company" : "Club"}</SectionTitle>
-      <Link href={`/clubs/${intro.club.slug}`} className="flex min-h-14 items-center rounded-2xl border px-4 font-medium hover:bg-muted">
+      <Link href={`/clubs/${intro.club.slug}`} className="flex min-h-14 items-center border-b font-semibold hover:text-brand">
         {intro.club.name}
       </Link>
 
       <SectionTitle>Timeline</SectionTitle>
       {events.length === 0 ? <p className="text-sm text-muted-foreground">Nothing has happened yet.</p> : <Timeline events={events} />}
+      </div>
     </Page>
   );
 }

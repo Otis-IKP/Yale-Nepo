@@ -1,0 +1,28 @@
+---
+/** The lowercase "nepo" wordmark with the orange dot. */
+interface Props {
+  size?: number;
+}
+const { size = 22 } = Astro.props;
+---
+
+<span class="logo" style={`font-size: ${size}px`}>nepo<span class="logo-dot" aria-hidden="true"></span></span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24em;
+    font-family: var(--display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .logo-dot {
+    width: 0.32em;
+    height: 0.32em;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+</style>

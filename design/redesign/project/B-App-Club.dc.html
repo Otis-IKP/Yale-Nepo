@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO app · Club page · Paper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111;text-decoration:none}a:hover{color:#D2440C}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: #111111; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 1 1 200px; max-width: 232px; box-sizing: border-box; padding: 28px 24px; border-right: 1px solid #E7E7E3; display: flex; flex-direction: column; gap: 40px">
+<a href="B-Landing.dc.html" style="font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.03em; display: flex; align-items: center; gap: 5px">nepo<span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C; display: inline-block"></span></a>
+<nav aria-label="App" style="display: grid; gap: 2px; font-size: 16px">
+<a href="B-App-Home.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Home</a>
+<a href="B-App-Friends.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Friends</a>
+<a href="B-App-Clubs.dc.html" aria-current="page" style="height: 40px; display: flex; align-items: center; gap: 10px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C"></span>Clubs</a>
+<a href="B-App-Intros.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Intros</a>
+<a href="B-App-Me.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Me</a>
+</nav>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 4vw, 64px) 48px">
+<a href="B-App-Clubs.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; font-size: 14px; color: #4F4F4F; margin-bottom: 12px"><span aria-hidden="true">←</span> Clubs</a>
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+<div style="flex: 1 1 520px; min-width: 0">
+<p style="margin: 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #6B6B6B">YSIG · Finance</p>
+<h1 style="margin: 0 0 14px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: clamp(36px, 4vw, 52px); line-height: 0.98; letter-spacing: -0.04em">Yale Student Investment Group</h1>
+<p style="margin: 0 0 8px; max-width: 620px; font-size: 18px; line-height: 1.55; color: #4F4F4F">Student-run investment group managing a real portfolio and teaching fundamental analysis.</p>
+<a href="http://www.yalesig.org" target="_blank" rel="noopener noreferrer" style="font-size: 15px; text-decoration: underline; text-underline-offset: 3px">yalesig.org ↗</a>
+
+<div style="margin: 28px 0 36px; padding: 24px; border-radius: 20px; background: #F5F5F2">
+<p style="margin: 0 0 16px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em">1 friend is in YSIG, and 1 more knows someone who is.</p>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<a href="B-App-Paths.dc.html" style="height: 50px; padding: 0 24px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500">Find my way in <span aria-hidden="true">→</span></a>
+<button type="button" onClick="{{join}}" style="height: 50px; padding: 0 22px; border: 1px solid #D3D3CD; border-radius: 999px; background: #FFFFFF; color: #111111; font: inherit; font-size: 15px; cursor: pointer">{{joinLabel}}</button>
+</div>
+</div>
+
+<h2 style="margin: 0 0 4px; font-size: 15px; font-weight: 600">Board</h2>
+<ul style="list-style: none; margin: 8px 0 28px; padding: 0; border-top: 1px solid #111111">
+<li style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E7E7E3"><span style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #F5F5F2; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">SW</span><span style="flex: 1; min-width: 0"><strong style="display: block; font-size: 16px; font-weight: 600">Sam Wu</strong><span style="font-size: 14px; color: #6B6B6B">President · Trumbull ’26</span></span><a href="http://www.yalesig.org" target="_blank" rel="noopener noreferrer" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #1E7A46; background: #EAF5EE">Verified ↗</a></li>
+<li style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E7E7E3"><span style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #F5F5F2; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">NP</span><span style="flex: 1; min-width: 0"><strong style="display: block; font-size: 16px; font-weight: 600">Nina Patel</strong><span style="font-size: 14px; color: #6B6B6B">Vice President · Ezra Stiles ’26</span></span><a href="http://www.yalesig.org" target="_blank" rel="noopener noreferrer" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #1E7A46; background: #EAF5EE">Verified ↗</a></li>
+</ul>
+<h2 style="margin: 0 0 4px; font-size: 15px; font-weight: 600">Members</h2>
+<ul style="list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid #111111">
+<li style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E7E7E3"><span style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">JL</span><span style="flex: 1; min-width: 0"><strong style="display: block; font-size: 16px; font-weight: 600">Jordan Lee <span style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 11px; color: #D2440C">your friend</span></strong><span style="font-size: 14px; color: #6B6B6B">Analyst · Berkeley ’27</span></span><a href="http://www.yalesig.org" target="_blank" rel="noopener noreferrer" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #1E7A46; background: #EAF5EE">Verified ↗</a></li>
+<li style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E7E7E3"><span style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #F5F5F2; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">RS</span><span style="flex: 1; min-width: 0"><strong style="display: block; font-size: 16px; font-weight: 600">Ravi Shah</strong><span style="font-size: 14px; color: #6B6B6B">Analyst · Morse ’27</span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #8A5A00; background: #FBF1DE">Likely</span></li>
+<li style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E7E7E3"><span style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #F5F5F2; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">ER</span><span style="flex: 1; min-width: 0"><strong style="display: block; font-size: 16px; font-weight: 600">Elena Ruiz</strong><span style="font-size: 14px; color: #6B6B6B">Member · Pauli Murray ’28</span></span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: #5C5C5C; background: #EFEFEC">Self-reported</span></li>
+</ul>
+</div>
+
+<aside aria-label="Where members come from" style="flex: 1 1 240px; min-width: 0; max-width: 300px; padding-top: 30px">
+<p style="margin: 0 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">Where members come from</p>
+<p style="margin: 0 0 20px; padding-top: 14px; border-top: 1px solid #111111; font-size: 15px; line-height: 1.55; color: #4F4F4F">The club’s public roster, students’ LinkedIn profiles, and clubs students add themselves. Each one is checked against public sources.</p>
+<div style="display: grid; gap: 10px; font-size: 14px; line-height: 1.45; color: #4F4F4F">
+<p style="margin: 0"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1E7A46; margin-right: 8px"></span><strong style="color: #111111; font-weight: 600">Verified</strong>, with a link to the source</p>
+<p style="margin: 0"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #B07A00; margin-right: 8px"></span><strong style="color: #111111; font-weight: 600">Likely</strong>, sources point that way</p>
+<p style="margin: 0"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #9C9C95; margin-right: 8px"></span><strong style="color: #111111; font-weight: 600">Self-reported</strong>, added by the student</p>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { joined: false };
+  }
+  renderVals() {
+    return {
+      join: () => this.setState({ joined: !this.state.joined }),
+      joinLabel: this.state.joined ? 'Added to your clubs ✓' : 'I’m in this club'
+    };
+  }
+}
+</script>
+</body>
+</html>

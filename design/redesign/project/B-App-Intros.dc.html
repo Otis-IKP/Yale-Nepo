@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEPO app · Intros · Paper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111;text-decoration:none}a:hover{color:#D2440C}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: #111111; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 1 1 200px; max-width: 232px; box-sizing: border-box; padding: 28px 24px; border-right: 1px solid #E7E7E3; display: flex; flex-direction: column; gap: 40px">
+<a href="B-Landing.dc.html" style="font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.03em; display: flex; align-items: center; gap: 5px">nepo<span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C; display: inline-block"></span></a>
+<nav aria-label="App" style="display: grid; gap: 2px; font-size: 16px">
+<a href="B-App-Home.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Home</a>
+<a href="B-App-Friends.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Friends</a>
+<a href="B-App-Clubs.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Clubs</a>
+<a href="B-App-Intros.dc.html" aria-current="page" style="height: 40px; display: flex; align-items: center; gap: 10px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: #D2440C"></span>Intros</a>
+<a href="B-App-Me.dc.html" style="height: 40px; display: flex; align-items: center; padding-left: 16px; color: #4F4F4F">Me</a>
+</nav>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: clamp(28px, 4.5vw, 64px) clamp(16px, 4vw, 64px)">
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+<div style="flex: 1 1 520px; min-width: 0">
+<h1 style="margin: 0 0 28px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 52px; line-height: 0.98; letter-spacing: -0.04em">Intros</h1>
+<div role="tablist" aria-label="Intros" style="display: flex; gap: 28px; border-bottom: 1px solid #111111">
+<button type="button" role="tab" aria-selected="{{onSent}}" onClick="{{showSent}}" style="height: 44px; padding: 0; border: 0; border-bottom: 3px solid {{sentLine}}; margin-bottom: -1px; background: transparent; color: {{sentFg}}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">You asked <span style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 13px">3</span></button>
+<button type="button" role="tab" aria-selected="{{onRecv}}" onClick="{{showRecv}}" style="height: 44px; padding: 0; border: 0; border-bottom: 3px solid {{recvLine}}; margin-bottom: -1px; background: transparent; color: {{recvFg}}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Asked of you <span style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 13px; color: #D2440C">1</span></button>
+</div>
+
+<sc-if value="{{onSent}}" hint-placeholder-val="{{ true }}">
+<ul style="list-style: none; margin: 0; padding: 0">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 22px 0; border-bottom: 1px solid #E7E7E3">
+<span style="flex: 1 1 260px; min-width: 0"><strong style="display: block; font-size: 17px; font-weight: 600">Jordan Lee <span style="font-weight: 400; color: #6B6B6B">for YSIG</span></strong><span style="font-size: 15px; color: #4F4F4F">Said yes today. Jordan will make the intro.</span></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; color: #1E7A46; background: #EAF5EE">Accepted</span>
+<button type="button" onClick="{{noop}}" style="height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid #D3D3CD; background: #FFFFFF; color: #111111; font: inherit; font-size: 14px; cursor: pointer">Mark as done</button>
+</li>
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 22px 0; border-bottom: 1px solid #E7E7E3">
+<span style="flex: 1 1 260px; min-width: 0"><strong style="display: block; font-size: 17px; font-weight: 600">Priya Kapoor <span style="font-weight: 400; color: #6B6B6B">for YPU</span></strong><span style="font-size: 15px; color: #4F4F4F">In Priya’s NEPO inbox since yesterday.</span></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; color: #111111; background: #EFEFEC">Waiting</span>
+<button type="button" onClick="{{noop}}" style="height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid #D3D3CD; background: #FFFFFF; color: #111111; font: inherit; font-size: 14px; cursor: pointer">Cancel ask</button>
+</li>
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 22px 0; border-bottom: 1px solid #E7E7E3">
+<span style="flex: 1 1 260px; min-width: 0"><strong style="display: block; font-size: 17px; font-weight: 600">Ana Morales <span style="font-weight: 400; color: #6B6B6B">for YDN</span></strong><span style="font-size: 15px; color: #4F4F4F">NEPO won’t suggest Ana for YDN for 30 days.</span></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; color: #5C5C5C; background: #EFEFEC">Not right now</span>
+</li>
+</ul>
+</sc-if>
+
+<sc-if value="{{onRecv}}" hint-placeholder-val="{{ false }}">
+<div style="padding-top: 24px">
+<p style="margin: 0 0 4px; font-size: 18px; line-height: 1.4"><strong style="font-weight: 600">Ben Okafor</strong> wants an intro to the Dramat.</p>
+<p style="margin: 0 0 18px; font-size: 14px; color: #6B6B6B">Saybrook ’27 · your friend · 2 hours ago</p>
+<p style="margin: 0 0 22px; padding: 20px; background: #F5F5F2; border-radius: 16px; font-size: 16px; line-height: 1.55">Hi Maya! I’d love to audition for the Dramat this spring. Could you introduce me to someone on the board, or tell me how it works? No worries if not.</p>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><button type="button" onClick="{{accept}}" style="height: 52px; padding: 0 32px; border: 0; border-radius: 999px; background: #111111; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 500; cursor: pointer">Accept</button><button type="button" onClick="{{decline}}" style="height: 52px; padding: 0 28px; border: 1px solid #D3D3CD; border-radius: 999px; background: #FFFFFF; color: #111111; font: inherit; font-size: 16px; cursor: pointer">Not right now</button></div>
+<p style="margin: 12px 0 0; font-size: 14px; color: #6B6B6B">No reason needed. Ben only ever sees “not right now”.</p>
+</sc-if>
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 16px; font-weight: 500; color: {{answerColor}}">{{answerText}}</p>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<aside aria-label="How an ask moves" style="flex: 1 1 240px; min-width: 0; max-width: 300px; padding-top: 12px">
+<p style="margin: 0 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B">How an ask moves</p>
+<ol style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #111111">
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E7E7E3; font-size: 15px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B; padding-top: 2px">1</span><span><strong style="font-weight: 600">Drafted</strong><span style="display: block; font-size: 14px; color: #6B6B6B">Only you see it.</span></span></li>
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E7E7E3; font-size: 15px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B; padding-top: 2px">2</span><span><strong style="font-weight: 600">Sent</strong><span style="display: block; font-size: 14px; color: #6B6B6B">By you, from Messages or NEPO.</span></span></li>
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E7E7E3; font-size: 15px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #D2440C; padding-top: 2px">3</span><span><strong style="font-weight: 600">Accepted</strong><span style="display: block; font-size: 14px; color: #6B6B6B">Or “not right now”, no reason.</span></span></li>
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E7E7E3; font-size: 15px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6B6B; padding-top: 2px">4</span><span><strong style="font-weight: 600">Done</strong><span style="display: block; font-size: 14px; color: #6B6B6B">You mark it once you’ve met.</span></span></li>
+</ol>
+<p style="margin: 16px 0 0; font-size: 13px; line-height: 1.55; color: #6B6B6B">Answers appear here next time you open NEPO. Nobody gets notified.</p>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'sent', answer: null };
+  }
+  renderVals() {
+    const s = this.state;
+    const sent = s.tab === 'sent';
+    return {
+      onSent: sent, onRecv: !sent,
+      sentLine: sent ? '#D2440C' : 'transparent', sentFg: sent ? '#111111' : '#6B6B6B',
+      recvLine: !sent ? '#D2440C' : 'transparent', recvFg: !sent ? '#111111' : '#6B6B6B',
+      showSent: () => this.setState({ tab: 'sent' }), showRecv: () => this.setState({ tab: 'recv' }),
+      open: !s.answer, answered: !!s.answer,
+      answerText: s.answer === 'yes' ? 'Accepted. Ben will see it next time he opens NEPO.' : 'Declined. Ben will see “not right now”, and no reason.',
+      answerColor: s.answer === 'yes' ? '#1E7A46' : '#4F4F4F',
+      accept: () => this.setState({ answer: 'yes' }), decline: () => this.setState({ answer: 'no' }),
+      noop: () => {}
+    };
+  }
+}
+</script>
+</body>
+</html>

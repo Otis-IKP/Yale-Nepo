@@ -1,0 +1,431 @@
+---
+import { BADGE_CLASS, CLUBS, chainText, headText, nodeWidth, pathD, place, size, slot, type Layout } from "../lib/constellation";
+
+/**
+ * The welcome page's hero piece. Drawn on the server with the YSIG path already pulled together, so it
+ * reads without JavaScript; the script below brings it to life (drift, cursor, club and company chips, auto-cycle).
+ */
+const first = CLUBS[0];
+const layouts: Layout[] = ["wide", "tall"];
+const fields = layouts.map((layout) => {
+  const { w, h } = size(layout);
+  const n = first.chain.length + 1;
+  return { layout, w, h, dots: place(layout, first), d: pathD(layout, first), end: slot(layout, n - 1, n) };
+});
+const aria = (text: string) => `A field of dots, one per Yale student. ${text}`;
+---
+
+<figure class="cst" data-cst>
+  <div class="cst-bar">
+    <p class="cst-head" data-head>{headText(first)}</p>
+    <div class="cst-chips" role="group" aria-label="Pick a club or company">
+      {
+        CLUBS.map((c, i) => (
+          <button type="button" data-club={i} aria-pressed={i === 0 ? "true" : "false"}>
+            {c.short}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    fields.map((f) => (
+      <svg
+        class={`cst-svg cst-${f.layout}`}
+        data-layout={f.layout}
+        viewBox={`0 0 ${f.w} ${f.h}`}
+        role="img"
+        aria-label={aria(`${chainText(first)}. ${first.why}`)}
+      >
+        <path class="cst-line" d={f.d} pathLength="1" style="stroke-dashoffset: 0" />
+        {f.dots.map((p) => (
+          <g
+            class:list={["d", { me: p.me, on: p.inChain && !p.me, lab: p.showLabel }]}
+            style={`transform: translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`}
+          >
+            <circle r={p.r} />
+            {p.label ? (
+              <text x={f.layout === "tall" ? 14 : 0} y={f.layout === "tall" ? 4.5 : -16} text-anchor={f.layout === "tall" ? "start" : "middle"}>
+                {p.label}
+              </text>
+            ) : null}
+          </g>
+        ))}
+        <g class="cst-node" style={`transform: translate(${f.end[0]}px, ${f.end[1]}px) scale(1); opacity: 1`}>
+          <rect x={-nodeWidth(first) / 2} y="-17" width={nodeWidth(first)} height="34" rx="8" />
+          <text y="5" text-anchor="middle">{first.short}</text>
+        </g>
+      </svg>
+    ))
+  }
+
+  <figcaption class="cst-caption">
+    <div class="cst-text" data-live aria-live="off">
+      <p class="cst-kicker" data-kicker>Best way in</p>
+      <p class="cst-chain" data-chain>{chainText(first)}</p>
+      <p class="cst-why" data-why>{first.why}</p>
+    </div>
+    <div class="cst-side">
+      <span class:list={["badge", BADGE_CLASS[first.badge]]} data-badge>{first.badge}</span>
+      <p class="cst-hint">
+        <span class="hint-wide">Move your cursor through the crowd. Pick a club or company to pull your path together.</span>
+        <span class="hint-tall">Pick one to see who gets you in.</span>
+      </p>
+    </div>
+  </figcaption>
+</figure>
+
+<script>
+  import { BADGE_CLASS, CLUBS, chainText, headText, nodeWidth, pathD, place, size, slot, type Layout } from "../lib/constellation";
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-cst]")) setup(root);
+
+  function setup(root: HTMLElement) {
+    const svgs = [...root.querySelectorAll<SVGSVGElement>("svg[data-layout]")];
+    const chips = [...root.querySelectorAll<HTMLButtonElement>("button[data-club]")];
+    const head = root.querySelector<HTMLElement>("[data-head]");
+    const live = root.querySelector<HTMLElement>("[data-live]");
+    const kicker = root.querySelector<HTMLElement>("[data-kicker]");
+    const chain = root.querySelector<HTMLElement>("[data-chain]");
+    const why = root.querySelector<HTMLElement>("[data-why]");
+    const badge = root.querySelector<HTMLElement>("[data-badge]");
+    const cursor = new Map<SVGSVGElement, [number, number] | null>();
+
+    let club = 0;
+    let user = false;
+    let phase = 0;
+    let visible = false;
+    let started = false;
+    let lineTimer = 0;
+    let raf = 0;
+
+    function render() {
+      const c = club >= 0 ? CLUBS[club] : null;
+      for (const svg of svgs) {
+        const layout = svg.dataset.layout as Layout;
+        const placed = place(layout, c);
+        const groups = svg.querySelectorAll<SVGGElement>("g.d");
+        const cur = cursor.get(svg) ?? null;
+        placed.forEach((p, i) => {
+          const g = groups[i];
+          if (!g) return;
+          let { x, y } = p;
+          let dur = 2800;
+          let hot = false;
+          if (p.inChain) dur = 1100;
+          else {
+            if (!reduced) {
+              x += Math.sin(phase * 1.7 + i * 2.3) * 6;
+              y += Math.cos(phase * 1.3 + i * 1.9) * 6;
+            }
+            if (cur) {
+              const dx = cur[0] - x;
+              const dy = cur[1] - y;
+              const d = Math.hypot(dx, dy);
+              if (d < 140) {
+                const f = 1 - d / 140;
+                x += dx * 0.4 * f;
+                y += dy * 0.4 * f;
+                hot = f > 0.2;
+                dur = 450;
+              }
+            }
+          }
+          g.style.transitionDuration = `${dur}ms`;
+          g.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+          g.classList.toggle("on", p.inChain && !p.me);
+          g.classList.toggle("hot", hot);
+          g.classList.toggle("dim", !!c && !p.inChain && !hot);
+          g.classList.toggle("lab", p.showLabel || (hot && p.label !== ""));
+          g.querySelector("circle")?.setAttribute("r", String(p.r));
+        });
+        const node = svg.querySelector<SVGGElement>(".cst-node");
+        if (node) {
+          const n = c ? c.chain.length + 1 : 2;
+          const [ex, ey] = slot(layout, n - 1, n);
+          node.style.transform = `translate(${ex}px, ${ey}px) scale(${c ? 1 : 0.6})`;
+          node.style.opacity = c ? "1" : "0";
+          const label = node.querySelector("text");
+          if (label && c) label.textContent = c.short;
+          const rect = node.querySelector("rect");
+          if (rect && c) {
+            rect.setAttribute("width", String(nodeWidth(c)));
+            rect.setAttribute("x", String(-nodeWidth(c) / 2));
+          }
+        }
+        svg.setAttribute(
+          "aria-label",
+          `A field of dots, one per Yale student. ${c ? `${chainText(c)}. ${c.why}` : "Pick a club or company to see your path."}`,
+        );
+      }
+      chips.forEach((chip, i) => chip.setAttribute("aria-pressed", i === club ? "true" : "false"));
+      if (head) head.textContent = c ? headText(c) : "The people you already know";
+      if (kicker) kicker.textContent = c ? "Best way in" : "Pick a club or company";
+      if (chain) chain.textContent = c ? chainText(c) : "Every dot is a Yale student.";
+      if (why) why.textContent = c ? c.why : "NEPO finds the few who can get you in, and pulls them out of the crowd.";
+      if (badge) {
+        badge.hidden = !c;
+        badge.className = `badge ${c ? BADGE_CLASS[c.badge] : ""}`;
+        badge.textContent = c ? c.badge : "";
+      }
+    }
+
+    function drawLine() {
+      const c = club >= 0 ? CLUBS[club] : null;
+      window.clearTimeout(lineTimer);
+      for (const svg of svgs) {
+        const line = svg.querySelector<SVGPathElement>(".cst-line");
+        if (!line) continue;
+        line.style.transition = "none";
+        line.style.strokeDashoffset = "1";
+        if (c) line.setAttribute("d", pathD(svg.dataset.layout as Layout, c));
+        line.getBoundingClientRect();
+      }
+      if (!c) return;
+      const show = () => {
+        for (const svg of svgs) {
+          const line = svg.querySelector<SVGPathElement>(".cst-line");
+          if (!line) continue;
+          line.style.transition = reduced ? "none" : "stroke-dashoffset 900ms cubic-bezier(.4,0,.2,1)";
+          line.style.strokeDashoffset = "0";
+        }
+      };
+      if (reduced) show();
+      else lineTimer = window.setTimeout(show, 700);
+    }
+
+    function pick(i: number, byUser: boolean) {
+      club = i;
+      if (byUser && !user) {
+        user = true;
+        live?.setAttribute("aria-live", "polite");
+      }
+      render();
+      drawLine();
+    }
+
+    chips.forEach((chip, i) => chip.addEventListener("click", () => pick(i, true)));
+
+    if (!reduced) {
+      for (const svg of svgs) {
+        svg.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          const r = svg.getBoundingClientRect();
+          const { w, h } = size(svg.dataset.layout as Layout);
+          cursor.set(svg, [((e.clientX - r.left) / r.width) * w, ((e.clientY - r.top) / r.height) * h]);
+          if (!raf) raf = window.requestAnimationFrame(() => ((raf = 0), render()));
+        });
+        svg.addEventListener("pointerleave", () => {
+          cursor.set(svg, null);
+          render();
+        });
+      }
+
+      // Breathe out to the whole crowd, then pull the first path together, the first time it's seen.
+      new IntersectionObserver(
+        (entries) => {
+          visible = entries.some((e) => e.isIntersecting);
+          if (visible && !started) {
+            started = true;
+            club = -1;
+            render();
+            drawLine();
+            window.setTimeout(() => {
+              if (!user) pick(0, false);
+            }, 1400);
+          }
+        },
+        { threshold: 0.25 },
+      ).observe(root);
+
+      window.setInterval(() => {
+        if (!visible) return;
+        phase += 1;
+        render();
+      }, 3000);
+      window.setInterval(() => {
+        if (visible && started && !user) pick((club + 1) % CLUBS.length, false);
+      }, 8000);
+    }
+  }
+</script>
+
+<style>
+  .cst {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .cst-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cst-head {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .cst-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cst-chips button {
+    height: 36px;
+    min-width: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .cst-chips button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .cst-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: pan-y;
+  }
+  .cst-tall {
+    display: none;
+  }
+  @media (max-width: 700px) {
+    .cst-wide {
+      display: none;
+    }
+    .cst-tall {
+      display: block;
+    }
+  }
+  .cst-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 1;
+  }
+  .d {
+    transition-property: transform, opacity;
+    transition-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+    transition-duration: 2800ms;
+  }
+  .d circle {
+    fill: var(--dot);
+    transition: fill 300ms ease;
+  }
+  .d.on circle {
+    fill: var(--accent);
+  }
+  .d.hot circle {
+    fill: var(--ink);
+  }
+  .d.me circle {
+    fill: var(--ink);
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+  .d.dim {
+    opacity: 0.7;
+  }
+  .d text {
+    font: 600 14px var(--sans);
+    fill: var(--ink);
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+  .cst-tall .d text {
+    font-size: 12px;
+  }
+  .d.lab text {
+    opacity: 1;
+  }
+  .cst-node {
+    transition:
+      transform 600ms cubic-bezier(0.3, 0.7, 0.2, 1),
+      opacity 400ms ease;
+  }
+  .cst-node rect {
+    fill: var(--accent);
+  }
+  .cst-node text {
+    font: 600 13px var(--mono);
+    fill: var(--on-accent);
+  }
+  .cst-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 40px;
+    padding: 20px 24px 24px;
+    border-top: 1px solid var(--line);
+  }
+  .cst-text {
+    flex: 1 1 440px;
+    min-width: 0;
+  }
+  .cst-kicker {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .cst-chain {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(24px, 2.4vw, 30px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .cst-why {
+    font-size: 16px;
+    color: var(--muted);
+  }
+  .cst-side {
+    flex: 0 1 260px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .cst-hint {
+    font-size: 13px;
+    color: var(--faint);
+  }
+  .hint-tall {
+    display: none;
+  }
+  @media (max-width: 700px) {
+    .hint-wide {
+      display: none;
+    }
+    .hint-tall {
+      display: inline;
+    }
+  }
+</style>

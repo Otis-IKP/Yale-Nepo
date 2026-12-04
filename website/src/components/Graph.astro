@@ -56,9 +56,9 @@ const liveUrl = appUrl && graphShareToken ? `${appUrl}/api/public/graph/${encode
 <style>
   .graph {
     margin: 0;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
     padding: 20px 16px 18px;
   }
   .graph-canvas :global(.graph-svg) {
@@ -80,24 +80,24 @@ const liveUrl = appUrl && graphShareToken ? `${appUrl}/api/public/graph/${encode
   }
   .graph-canvas :global(.edge) {
     fill: none;
-    stroke: var(--yale-line);
-    stroke-width: 2.5;
+    stroke: var(--outline);
+    stroke-width: 2;
   }
   .graph-canvas :global(.edge-member) {
-    stroke: var(--yale);
+    stroke: var(--accent);
     stroke-width: 2.5;
   }
   .graph-canvas :global(.edge-board) {
-    stroke: var(--gold);
-    stroke-width: 3.5;
+    stroke: var(--ink);
+    stroke-width: 2.5;
   }
   .graph-canvas :global(.edge-tag) {
-    font: 600 11px var(--sans);
-    fill: var(--muted);
+    font: 500 11px var(--mono);
+    fill: var(--faint);
   }
   .graph-canvas :global(.node rect) {
-    fill: #fff;
-    stroke: var(--yale-line);
+    fill: var(--surface);
+    stroke: var(--outline);
     stroke-width: 1.5;
   }
   .graph-canvas :global(.node-label) {
@@ -105,35 +105,47 @@ const liveUrl = appUrl && graphShareToken ? `${appUrl}/api/public/graph/${encode
     fill: var(--ink);
   }
   .graph-canvas :global(.node-sub) {
-    font: 500 10.5px var(--sans);
-    fill: var(--muted);
-    letter-spacing: 0.02em;
+    font: 500 10.5px var(--mono);
+    fill: var(--faint);
   }
-  .graph-canvas :global(.node-requester rect),
+  .graph-canvas :global(.node-requester rect) {
+    fill: var(--ink);
+    stroke: var(--ink);
+  }
   .graph-canvas :global(.node-club rect) {
-    fill: var(--yale);
-    stroke: var(--yale);
+    fill: var(--accent);
+    stroke: var(--accent);
   }
-  .graph-canvas :global(.node-requester .node-label),
+  .graph-canvas :global(.node-requester .node-label) {
+    fill: var(--on-ink);
+  }
   .graph-canvas :global(.node-club .node-label) {
-    fill: #fff;
+    fill: var(--on-accent);
   }
-  .graph-canvas :global(.node-requester .node-sub),
+  .graph-canvas :global(.node-requester .node-sub) {
+    fill: var(--on-ink);
+    fill-opacity: 0.8;
+  }
   .graph-canvas :global(.node-club .node-sub) {
-    fill: rgba(255, 255, 255, 0.75);
+    fill: var(--on-accent);
+    fill-opacity: 0.8;
   }
   .graph-canvas :global(.node-target rect) {
-    stroke: var(--gold);
+    stroke: var(--ink);
+  }
+  .graph-canvas :global(.graph-empty) {
+    color: var(--faint);
   }
   figcaption {
     margin-top: 14px;
     font-size: 14px;
-    color: var(--muted);
+    color: var(--faint);
   }
   .graph-list {
     margin: 8px 0 0;
     padding-left: 18px;
     color: var(--ink);
+    font-size: 16px;
   }
   .graph-list li + li {
     margin-top: 4px;

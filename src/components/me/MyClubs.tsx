@@ -105,16 +105,16 @@ export function MyClubs({
   return (
     <div className="space-y-3">
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed px-4 py-5 text-sm text-muted-foreground">
+        <p className="py-4 text-sm text-muted-foreground">
           No clubs yet. Search below to add the ones you&apos;re in, so friends can find their way in through you.
         </p>
       ) : (
-        <ul className="divide-y rounded-2xl border">
+        <ul className="divide-y border-b">
           {items.map((m) => (
-            <li key={m.id} className="px-4 py-3">
+            <li key={m.id} className="py-3.5">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="font-medium">{m.club.name}</div>
+                  <div className="font-semibold">{m.club.name}</div>
                   <div className="text-sm text-muted-foreground">
                     {roleLabel(m)}
                     {compact ? "" : ` · ${SOURCE_LABEL[m.source] ?? m.source}`}
@@ -140,7 +140,7 @@ export function MyClubs({
                         href={e.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center gap-1.5 text-sm text-primary underline underline-offset-4"
+                        className="inline-flex min-h-11 items-center gap-1.5 text-sm underline underline-offset-4 hover:text-brand"
                       >
                         <ExternalLink className="size-3.5 shrink-0" aria-hidden />
                         <span className="break-all">Source: {new URL(e.url).hostname.replace(/^www\./, "")}</span>
@@ -170,7 +170,7 @@ export function MyClubs({
                       id={`role-${m.id}`}
                       value={draft.role}
                       onChange={(e) => setDraft((d) => ({ ...d, role: e.target.value as Role }))}
-                      className="mt-1 h-11 w-full rounded-lg border border-input bg-transparent px-3"
+                      className="mt-1 h-11 w-full rounded-xl border border-input bg-background px-3"
                     >
                       {ROLES.map((r) => (
                         <option key={r.value} value={r.value}>

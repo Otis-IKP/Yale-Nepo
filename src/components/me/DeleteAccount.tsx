@@ -33,8 +33,8 @@ export function DeleteAccount() {
     );
   }
   return (
-    <div className="rounded-2xl border border-destructive/40 p-4" role="group" aria-label="Confirm account deletion">
-      <p className="font-medium">Delete your NEPO account?</p>
+    <div className="rounded-2xl bg-destructive/5 p-5" role="group" aria-label="Confirm account deletion">
+      <p className="font-semibold">Delete your NEPO account?</p>
       <p className="mt-1 text-sm text-muted-foreground">
         This removes your friends, the clubs you added and every intro you sent or received. It
         can&apos;t be undone. You stay hidden from NEPO afterwards; sign in again if you ever want to come back.
@@ -45,7 +45,7 @@ export function DeleteAccount() {
         </p>
       ) : null}
       <div className="mt-3 flex gap-2">
-        <Button type="button" size="tap" variant="destructive" className="flex-1" disabled={pending} onClick={remove}>
+        <Button type="button" size="tap" variant="solidDestructive" className="flex-1" disabled={pending} onClick={remove}>
           {pending ? "Deleting…" : "Delete everything"}
         </Button>
         <Button type="button" size="tap" variant="outline" className="flex-1" disabled={pending} onClick={() => setConfirming(false)}>
