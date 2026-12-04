@@ -147,7 +147,8 @@ a Claude agent:
 | `introDrafter` | no | Writes the "can you intro me?" message in the app's Ask sheet, in a casual or polite tone. Fast, so it runs inline rather than as a job. |
 
 All agents go through one function, `src/server/claude/runAgent.ts`, which calls the Anthropic Messages
-API (`claude-opus-5-5` by default, set with `CLAUDE_MODEL`). Research agents get Claude's server-side
+API (`claude-opus-5-5` by default, set with `CLAUDE_MODEL`; `CLAUDE_MODEL_FAST` optionally sets a
+different model for extraction and drafting). Research agents get Claude's server-side
 `web_search` and `web_fetch` tools. Each agent must finish by calling a "submit" tool whose arguments are
 validated with zod. **Any evidence URL that is not a page Claude actually retrieved or cited in that run is
 removed**, and a verdict left with no evidence is downgraded. This is the main defence against invented
@@ -178,7 +179,7 @@ right after the request that queued them, and the cron `/api/internal/jobs/tick`
 counted in Postgres (`rate_limits`, `src/lib/rateLimit.ts`), so a limit holds across every server instance.
 Only a hash of each key is stored.
 
-**The club list** is `scripts/data/clubs.json`: about 185 clubs and societies with a name, short name,
+**The club list** is `scripts/data/clubs.json`: 186 clubs and societies with a name, short name,
 aliases, category, one-line description and link. Most come from the public Yale Connect directory of
 registered Yale College organisations (`yaleconnect.yale.edu/club_signup?view=all`); a few publications
 and the senior societies, which are not registered there, come from Yale's student-publications page and
@@ -323,7 +324,7 @@ They are tested in `tests/unit/privacy*.test.ts`, `jobs.test.ts` and `regression
 11. **Logs** contain no phone numbers, PDF text or tokens.
 12. **Deletion** works from `/me`.
 
-Before running this beyond a hackathon demo, check the Yalies API terms and Yale's policies on directory data.
+Before opening NEPO to students at large, check the Yalies API terms and Yale's policies on directory data.
 
 ---
 
@@ -396,17 +397,17 @@ crons. On a paid plan you can set it back to every minute.
 
 | Part | Variables |
 |---|---|
-| App | `DATABASE_URL` (Neon), `APP_URL` (the app's https origin), `RESEND_API_KEY` (set by the Vercel Resend integration), optionally `EMAIL_FROM`, `SESSION_SECRET` (32+ random characters), `CRON_SECRET`, `ADMIN_NETIDS`, `YALIES_API_KEY`, `ANTHROPIC_API_KEY`, optionally `CLAUDE_MODEL`, `MOCK_EXTERNAL=0`, `WEBSITE_ORIGIN=https://yalenepo.xyz`. Leave `DEV_LOGIN_ENABLED` unset. For a demo without CAS, set `DEMO_LOGIN_CODE` and run `pnpm db:seed` against the database (section 2.1). With `NODE_ENV=production` the app refuses to run on the example secrets from `.env.example`, on secrets that are too short, or with a non-https `APP_URL`. |
+| App | `DATABASE_URL` (Neon), `APP_URL` (the app's https origin), `RESEND_API_KEY` (set by the Vercel Resend integration), optionally `EMAIL_FROM`, `SESSION_SECRET` (32+ random characters), `CRON_SECRET`, `ADMIN_NETIDS`, `YALIES_API_KEY`, `ANTHROPIC_API_KEY`, optionally `CLAUDE_MODEL`, `MOCK_EXTERNAL=0`, `WEBSITE_ORIGIN=https://yalenepo.xyz`. Leave `DEV_LOGIN_ENABLED` unset. For a demo without a Yale mailbox, set `DEMO_LOGIN_CODE` and run `pnpm db:seed` against the database (section 2.1). With `NODE_ENV=production` the app refuses to run on the example secrets from `.env.example`, on secrets that are too short, or with a non-https `APP_URL`. |
 | Website | `PUBLIC_APP_URL` (the app's origin), optionally `PUBLIC_GRAPH_SHARE_TOKEN`. |
 
 **Production today.** One Vercel project (`website`, team `spectral6`) deploys from the `main` branch:
 the app at `app.yalenepo.xyz` and the website at `yalenepo.xyz`. The database is Neon. Migrations are never
 run by a deploy; someone runs `pnpm db:migrate` against the production `DATABASE_URL`.
 
-Migration `0002_drop_messaging` has not been applied to production yet. It drops three unused tables
-(`bot_state`, `bot_claims`, `phone_link_codes`) and two unused columns (`users.phone_e164`,
-`users.phone_verified_at`), along with the phone numbers stored in them. The app runs with or without it.
-Applying it deletes that data for good, so ask the owner first.
+Every migration in `drizzle/` up to `0005_email_signin` has been applied to production. The production
+database holds the 186 clubs, the summer 2025 peer list (about 780 companies, 686 of them with a
+description) and the directory people those rows needed. Sign-in codes are sent through Resend from
+`signin@yalenepo.xyz`; the domain is verified there, and its DNS is at Porkbun, not Vercel.
 
 ---
 
@@ -445,8 +446,13 @@ tests/                   app tests (Vitest, in-memory Postgres, no network) and 
   Solving this must not break the rule that NEPO sends no messages.
 - **Phone numbers used in an earlier demo are still in git history.** They are gone from the code; removing
   them from history needs a history rewrite and a force-push.
-- **Email sign-in depends on the sending domain.** Codes go out from `yalenepo.xyz` through Resend; until
-  that domain is verified there, real students cannot receive a code and only demo sign-in works.
+- **Email sign-in has not been tried end to end with a real Yale mailbox.** The sending domain is verified
+  and the code paths are tested, but nobody has yet received a code and signed in on production. The
+  NetID step needs a working `YALIES_API_KEY` in Vercel.
+- **The website still says "Sign in with Yale"** on its buttons, from when sign-in was Yale CAS. The link
+  goes to the email sign-in page.
+- **Some companies are a person's name.** Around 25 students typed a professor or supervisor as their
+  employer, and each became a company page. They have no description; they should probably be hidden.
 - **People outside the Yale College directory cannot sign in**, because their NetID cannot be confirmed.
 - **The cron runs once a day** on the current Vercel plan, so jobs that are not picked up right after
   their request can wait until 09:00 UTC.
