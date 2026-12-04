@@ -63,14 +63,22 @@ repo root): a white page, ink type, one orange-red accent (`#D2440C`), Inter Tig
 text and JetBrains Mono for small labels. The fonts are self-hosted through Fontsource, so the site makes no
 requests to Google Fonts.
 
-The site follows the device's light or dark setting. Dark is the same design on a warm near-black (`#121211`)
-with light ink and the accent a step brighter (`#EE5A22`) so text on it still reads. Every colour is a token
-in `src/styles/global.css`, set once for light and once inside `@media (prefers-color-scheme: dark)`;
-components use only `var(--…)`, never a hex value, so they switch with it. The favicon switches too.
+The site comes in light and dark. Dark is the same design on a warm near-black (`#121211`) with light ink and
+the accent a step brighter (`#EE5A22`) so text on it still reads. Every colour is a token in
+`src/styles/global.css`, set once for light and once under `:root[data-theme="dark"]`; components use only
+`var(--…)`, never a hex value, so they switch with it.
+
+A switch in the header (and under Menu on phones) offers Light, Dark or Match device, the default, which
+follows the device's setting. The choice is kept in the browser's `localStorage` (`nepo-theme`), separate
+from the app's own setting, which lives on the app's Me page. A small inline script in the `<head>` of
+`src/layouts/Base.astro` sets `data-theme` on `<html>` before the page paints, follows the device when the
+choice is Match device, and keeps other open tabs in step. Without JavaScript the site stays light and the
+switch is hidden. The favicon follows the device's setting.
 
 | Piece | Where |
 | --- | --- |
 | Colours (light and dark), type and shared classes | `src/styles/global.css` |
+| Light / Dark / Match device switch | `src/components/ThemeSwitch.astro`, applied by the inline script in `src/layouts/Base.astro` |
 | Header with the "nepo" wordmark, phone menu and footer | `src/layouts/Base.astro`, `src/components/Logo.astro` |
 | `/`: hero, campus constellation, How it works, Why this friend, Privacy, sign-in | `src/pages/index.astro` |
 | Campus constellation: a field of dots that pulls a path to a club or a company together | `src/components/Constellation.astro`, geometry in `src/lib/constellation.ts` |

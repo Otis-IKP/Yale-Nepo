@@ -5,6 +5,7 @@ import { normalizeClubName } from "@/server/clubs/aliases";
 import { classifySource, filterCited, isCited } from "@/server/claude/evidence";
 import { yaliesPeople } from "@/server/yalies/client";
 import { rosterIsOld } from "@/server/jobs/handlers";
+import { parseTheme, themeAttribute, themeCookie } from "@/lib/theme";
 
 describe("names (section 7.6)", () => {
   const sam = { firstName: "Samuel", preferredName: "Sam", lastName: "Wu" };
@@ -135,5 +136,28 @@ describe("Yalies client (section 6.2)", () => {
     expect(next[0].netid).not.toBe(all[0].netid);
     const empty = await yaliesPeople({ filters: { school_code: ["YC"] }, page: 99, page_size: 5 });
     expect(empty).toEqual([]);
+  });
+});
+
+describe("theme choice", () => {
+  test("only light and dark are explicit; anything else follows the device", () => {
+    expect(parseTheme("light")).toBe("light");
+    expect(parseTheme("dark")).toBe("dark");
+    expect(parseTheme(undefined)).toBe("system");
+    expect(parseTheme("")).toBe("system");
+    expect(parseTheme("Dark")).toBe("system");
+    expect(parseTheme("<script>")).toBe("system");
+  });
+
+  test("the html attribute is left off for match device", () => {
+    expect(themeAttribute("dark")).toBe("dark");
+    expect(themeAttribute("light")).toBe("light");
+    expect(themeAttribute("system")).toBeUndefined();
+  });
+
+  test("the cookie lasts a year, and match device clears it", () => {
+    expect(themeCookie("dark", true)).toBe("nepo-theme=dark; Path=/; SameSite=Lax; Secure; Max-Age=31536000");
+    expect(themeCookie("light", false)).toBe("nepo-theme=light; Path=/; SameSite=Lax; Max-Age=31536000");
+    expect(themeCookie("system", true)).toBe("nepo-theme=; Path=/; SameSite=Lax; Secure; Max-Age=0");
   });
 });

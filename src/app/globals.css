@@ -2,8 +2,21 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Paper follows the device: light by default, dark when the phone or computer is set to dark. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/*
+ * Light or dark. The student picks Light, Dark or Match device on the Me page; the choice is a cookie that the
+ * root layout turns into data-theme="light" | "dark" on <html> (no attribute for Match device). So `dark:` and
+ * the dark palette below apply when data-theme is "dark", or when there is no choice and the device is dark.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -108,8 +121,8 @@
 
 /* Direction B · Paper, dark: warm near-black, light ink, the same accent a step brighter so text on it
    still reads. Every pair here is at least 4.5:1. */
-@media (prefers-color-scheme: dark) {
-  :root {
+:root {
+  @variant dark {
     --background: #121211;
     --foreground: #f2f1ec;
     --card: #121211;
@@ -165,6 +178,12 @@
     @apply font-sans;
     color-scheme: light dark;
     -webkit-text-size-adjust: 100%;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
   }
   /* 16px inputs stop iOS Safari zooming the page on focus. */
   input,

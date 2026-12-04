@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Page, SectionTitle } from "@/components/app/Page";
@@ -7,7 +8,9 @@ import { DeleteAccount } from "@/components/me/DeleteAccount";
 import { LinkedinAndClubs } from "@/components/me/LinkedinAndClubs";
 import { ProfileForm } from "@/components/me/ProfileForm";
 import { SettingsToggles } from "@/components/me/SettingsToggles";
+import { ThemeSwitch } from "@/components/me/ThemeSwitch";
 import { Button } from "@/components/ui/button";
+import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import { pageUser } from "@/server/auth/page";
 import { linkedinStatus } from "@/server/linkedin/service";
 import { getMe } from "@/server/me/service";
@@ -23,6 +26,7 @@ export default async function MePage() {
     linkedinStatus(db, me.user),
   ]);
   const meta = personMeta(profile.user);
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
 
   return (
     <Page>
@@ -78,6 +82,12 @@ export default async function MePage() {
         <div className="min-w-0">
       <SectionTitle>Settings</SectionTitle>
       <SettingsToggles initial={profile.settings} />
+
+      <SectionTitle>Appearance</SectionTitle>
+      <p className="mt-3 mb-4 text-sm text-muted-foreground">
+        Match device follows your phone or computer&apos;s light or dark setting. Your choice is saved in this browser.
+      </p>
+      <ThemeSwitch initial={theme} />
 
       {profile.is_admin ? (
         <>

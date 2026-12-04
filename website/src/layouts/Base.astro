@@ -4,6 +4,7 @@ import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
 import Logo from "../components/Logo.astro";
+import ThemeSwitch from "../components/ThemeSwitch.astro";
 import { appPrivacyUrl, loginUrl } from "../lib/config";
 
 interface Props {
@@ -32,6 +33,38 @@ const nav = [
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121211" />
+    <script is:inline>
+      // Before the page paints: apply the visitor's Light / Dark choice (kept in localStorage by
+      // ThemeSwitch.astro), or the device's setting for Match device, as data-theme on <html>.
+      (() => {
+        const KEY = "nepo-theme";
+        const root = document.documentElement;
+        const device = window.matchMedia("(prefers-color-scheme: dark)");
+        const read = () => {
+          try {
+            const v = localStorage.getItem(KEY);
+            return v === "light" || v === "dark" ? v : "system";
+          } catch {
+            return "system";
+          }
+        };
+        const apply = (choice) => {
+          const theme = choice === "system" ? (device.matches ? "dark" : "light") : choice;
+          root.dataset.theme = theme;
+          root.dataset.themeChoice = choice;
+          for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+            meta.setAttribute("content", theme === "dark" ? "#121211" : "#FFFFFF");
+          }
+          window.dispatchEvent(new Event("nepo-theme-applied"));
+        };
+        apply(read());
+        window.addEventListener("nepo-theme", (e) => apply(e.detail === "light" || e.detail === "dark" ? e.detail : "system"));
+        device.addEventListener("change", () => apply(read()));
+        window.addEventListener("storage", (e) => {
+          if (e.key === KEY || e.key === null) apply(read());
+        });
+      })();
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Yale NEPO" />
     <meta property="og:title" content={title} />
@@ -47,6 +80,7 @@ const nav = [
       <a href="/" class="home" aria-label="NEPO home"><Logo /></a>
       <nav aria-label="Main" class="nav-wide">
         {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+        <ThemeSwitch id="wide" />
         {
           loginUrl ? (
             <a href={loginUrl} class="pill">
@@ -64,6 +98,10 @@ const nav = [
         <nav aria-label="Main" class="menu-panel">
           {nav.map((item) => <a href={item.href}>{item.label}</a>)}
           <a href="/how">How it works, in detail</a>
+          <div class="menu-theme">
+            <span>Appearance</span>
+            <ThemeSwitch id="menu" size="lg" />
+          </div>
           {
             loginUrl && (
               <a href={loginUrl} class="pill">
@@ -205,6 +243,20 @@ const nav = [
     padding: 0 8px;
     font-size: 16px;
     border-bottom: 1px solid var(--line);
+  }
+  /* Shown only once the theme script has run: without JavaScript the switch could do nothing. */
+  .menu-theme {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 0 0 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: 16px;
+  }
+  :global(:root[data-theme]) .menu-theme {
+    display: flex;
   }
   .menu-panel .pill {
     margin-top: 8px;
