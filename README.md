@@ -31,7 +31,8 @@ nobody has a map of which friend is in which club, or which friend of a friend i
 ## What NEPO does
 
 1. **You sign in with your Yale email.** Your name, college and class year come from the Yale directory.
-2. **You add your friends and your clubs.**
+2. **You add your friends and your clubs.** If your club isn't listed, you add it; it appears for everyone
+   once it has been checked.
 3. **You search for a club or a company**, for example "YSIG" or "Goldman Sachs".
 4. **NEPO shows the warm paths.** "Jordan is your friend and a YSIG analyst." "Priya is friends with Sam,
    who is on the YSIG board."
@@ -41,11 +42,12 @@ nobody has a map of which friend is in which club, or which friend of a friend i
 
 | | |
 |---|---|
-| Clubs and societies | 534, each with a description |
+| Clubs and societies | 534, every Yale College organisation on Yale Connect, each with a description |
 | Companies | About 750, built from the summer work Yale students shared with the career office |
 | Sign-in | A 6-digit code emailed to an `@yale.edu` address, then a NetID checked against the Yale directory |
 | Live demo | [A made-up campus of 6,000 students](https://app.yalenepo.xyz/demo), open to anyone, showing only invented people |
-| Tests | 201 automated tests, including one for every privacy rule |
+| Adding a club | A student can add a club that isn't listed. It shows only to its members until an admin confirms it exists, then to everyone |
+| Tests | 207 automated tests, including one for every privacy rule |
 
 ## Design decisions worth a look
 

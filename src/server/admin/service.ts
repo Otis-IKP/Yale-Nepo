@@ -179,6 +179,8 @@ export async function rejectClub(db: Db, id: string) {
   const club = await unreviewedClub(db, id);
   await db.transaction(async (tx) => {
     await tx.delete(memberships).where(eq(memberships.clubId, club.id));
+    // Free the name: if someone types it again it becomes a new club to check, found by that name.
+    await tx.delete(clubAliases).where(eq(clubAliases.clubId, club.id));
     await tx.update(clubs).set({ status: "hidden" }).where(eq(clubs.id, club.id));
   });
   return { ok: true };

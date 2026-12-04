@@ -427,9 +427,18 @@ the app at `app.yalenepo.xyz` and the website at `yalenepo.xyz`. The database is
 run by a deploy; someone runs `pnpm db:migrate` against the production `DATABASE_URL`.
 
 Every migration in `drizzle/` up to `0005_email_signin` has been applied to production. The production
-database holds the 534 clubs, the summer 2025 peer list (about 780 companies, 686 of them with a
+database holds the 534 clubs, the summer 2025 peer list (about 750 companies, 686 of them with a
 description) and the directory people those rows needed. Sign-in codes are sent through Resend from
 `signin@yalenepo.xyz`; the domain is verified there, and its DNS is at Porkbun, not Vercel.
+
+The public demo is on (`DEMO_PUBLIC=1`): the production database also holds the demo world's 6,000
+made-up students, and the website links to `app.yalenepo.xyz/demo`. To switch it off, unset `DEMO_PUBLIC`
+and redeploy; `pnpm db:seed --world --purge` removes the made-up students. After the club list changes,
+run `pnpm db:seed --world` again so the made-up students are spread over the current clubs.
+
+`DEMO_LOGIN_CODE` is not set in production, so the coded demo sign-in is off there. `ADMIN_NETIDS` holds
+the owner's NetID only; that person checks the clubs students add (section 2.3). An environment variable
+changed in Vercel takes effect on the next deployment.
 
 ---
 
@@ -473,7 +482,11 @@ tests/                   app tests (Vitest, in-memory Postgres, no network) and 
   NetID step needs a working `YALIES_API_KEY` in Vercel.
 - **Seeded demo accounts can see real students.** The three accounts behind `DEMO_LOGIN_CODE` (Maya,
   Jordan, Priya) are shown every listed person, real ones included. Only visitors to the public demo are
-  held to made-up students. Leave `DEMO_LOGIN_CODE` unset in production unless that is acceptable.
+  held to made-up students. `DEMO_LOGIN_CODE` is unset in production for that reason; keep it that way.
+- **Nothing tells the admin a club is waiting to be checked.** The count appears on their Me page when
+  they next open the app. Until then the club stays visible only to the people in it.
+- **A rejected or merged club's name can be typed again.** Typing a merged name leads to the club it was
+  merged into, but typing a rejected name creates a new club to check.
 - **People outside the Yale College directory cannot sign in**, because their NetID cannot be confirmed.
 - **The cron runs once a day** on the current Vercel plan, so jobs that are not picked up right after
   their request can wait until 09:00 UTC.

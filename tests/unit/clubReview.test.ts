@@ -65,6 +65,12 @@ describe("clubs that students add", () => {
     expect(await names("ann1", "made up")).toEqual([]);
     // Already decided: it cannot be rejected or merged again.
     await expect(rejectClub(db, m.clubId)).rejects.toMatchObject({ code: "invalid_state" });
+    // Typed again, the name becomes one new club to check (not a fresh copy for every person who types it).
+    const again = await createSelfReport(db, "ann1", { clubName: "Totally Made Up Society of Nothing" });
+    const second = await createSelfReport(db, "cy1", { clubName: "Totally Made Up Society of Nothing" });
+    expect(again.clubId).not.toBe(m.clubId);
+    expect(second.clubId).toBe(again.clubId);
+    await rejectClub(db, again.clubId);
   });
 
   test("merging moves the members to the existing club and remembers the name", async () => {
