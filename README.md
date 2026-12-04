@@ -27,10 +27,6 @@ nobody has a map of which friend is in which club, or which friend of a friend i
 4. **NEPO shows the warm paths.** "Jordan is your friend and a YSIG analyst." "Priya is friends with Sam,
    who is on the YSIG board."
 5. **NEPO drafts the ask** in your voice, casual or polite. You can edit it.
-6. **You send it yourself**, from your own phone or into your friend's NEPO inbox. They accept or decline
-   with one tap.
-
-NEPO never messages anyone on your behalf. It drafts; you send.
 
 ## What is in it today
 
@@ -41,14 +37,10 @@ NEPO never messages anyone on your behalf. It drafts; you send.
 | Sign-in | A 6-digit code emailed to an `@yale.edu` address, then a NetID checked against the Yale directory |
 | Tests | 195 automated tests, including one for every privacy rule |
 
-The app and website are deployed. NEPO has not yet been opened to students at large.
-
 ## Design decisions worth a look
 
 **Facts come from code, not from the model.** Who knows whom, who is in which club and why a path was
-chosen are computed from the database and written from templates. Claude is used for two things only:
-researching public sources, and drafting the message. So the app is never wrong about a fact because a
-model guessed.
+chosen are computed from the database and written from templates. An AI modelresearches public sources, and drafts the message.
 
 **Invented sources are stripped out.** Research agents check a membership claim against public pages.
 Any evidence link that the model did not actually retrieve in that run is removed, and a verdict left with
@@ -66,10 +58,6 @@ signed up, so the rules are strict and each is enforced by a test:
   fingerprint of their email.
 - One tap hides you from search, paths and research.
 - Declining an intro needs no reason, and the requester never sees one.
-- A build fails if any API route skips its sign-in check.
-
-**It only drafts.** A tool that messages your friends for you is one people stop trusting, so the student
-always presses send. The only email NEPO sends is the sign-in code.
 
 ## How it is built
 
