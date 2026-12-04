@@ -188,6 +188,33 @@ export const experiences = pgTable("experiences", {
   createdAt: createdAt(),
 });
 
+/**
+ * What a student did over a summer, from the Yale career office's peer list
+ * (students add themselves to it so classmates can ask them about the work).
+ * Keyed by NetID, so it covers people who have not signed in. Never holds the
+ * email or major from that list. Removed when the person hides or deletes.
+ */
+export const summerExperiences = pgTable(
+  "summer_experiences",
+  {
+    id: id(),
+    netid: text("netid")
+      .notNull()
+      .references(() => people.netid, { onDelete: "cascade" }),
+    summerYear: integer("summer_year").notNull(),
+    kind: text("kind"), // the list's "Type of Position", e.g. "Internship, paid"
+    employer: text("employer").notNull(),
+    industry: text("industry"),
+    jobFunction: text("job_function"),
+    city: text("city"),
+    state: text("state"),
+    country: text("country"),
+    source: text("source").notNull(), // e.g. ocs_peer_list_2025
+    createdAt: createdAt(),
+  },
+  (t) => [index("summer_experiences_netid").on(t.netid), index("summer_experiences_employer").on(sql`lower(${t.employer})`)],
+);
+
 export const unmatchedRosterNames = pgTable("unmatched_roster_names", {
   id: id(),
   clubId: uuid("club_id")

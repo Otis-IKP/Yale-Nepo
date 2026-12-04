@@ -1,0 +1,106 @@
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import type { Db } from "@/server/db/client";
+import { people, summerExperiences } from "@/server/db/schema";
+import { importSummerExperiences, parseCsv, peerListRows, type DirectoryByEmail } from "@/server/experiences/summer";
+import { deleteAccount, updateMe } from "@/server/me/service";
+import { createTestDb } from "../helpers/db";
+import { currentUser, makePerson, makeUser } from "../helpers/factory";
+
+let db: Db;
+let close: () => Promise<void>;
+
+const CSV = [
+  "First,Last,Email,Major,Class Year (after position),Type of Position,Field Research Project,City,State,Country (if outside U.S.),Employer,Employer: Industry,Employer: Function",
+  'Ada,Intern,ADA.INTERN@yale.edu,Economics,Junior,"Internship, paid",,New York,New York,,"Smith, Jones & Co",Finance/Insurance/Real Estate,Finance',
+  "Ada,Intern,ada.intern@yale.edu,Economics,Junior,Volunteer work,,New Haven,Connecticut,,Soup Kitchen,,",
+  "Ben,Study,ben.study@yale.edu,History,Senior,Language Study,,Paris,,France,,,",
+  "Cy,Hidden,cy.hidden@yale.edu,Physics,Senior,\"Internship, paid\",,Boston,Massachusetts,,Hidden Labs,Technology,Engineering",
+  "Dee,Unknown,dee.unknown@yale.edu,Art,Senior,\"Internship, unpaid\",,Austin,Texas,,Gallery,Fine & Visual Arts,",
+  "Eve,User,eve.user@yale.edu,English,Junior,\"Internship, paid\",,London,,United Kingdom,Publisher Ltd,Publishing/Media/Journalism,Writing/Editing",
+].join("\r\n");
+
+/** Stands in for the Yale directory: Ada is new to NEPO, Cy and Eve are already known, Dee is not at Yale College. */
+const yale = (netid: string, first: string, last: string) => ({
+  netid,
+  upi: null,
+  first_name: first,
+  preferred_name: null,
+  last_name: last,
+  email: `${first}.${last}@yale.edu`.toLowerCase(),
+  school_code: "YC",
+  school: "Yale College",
+  college: "Pierson",
+  year: 2027,
+  major: "Economics",
+  image: null,
+});
+const DIRECTORY = [yale("ai1", "Ada", "Intern"), yale("ch1", "Cy", "Hidden"), yale("eu1", "Eve", "User")];
+const directory: DirectoryByEmail = async (emails) => DIRECTORY.filter((p) => emails.includes(p.email));
+const load = () => importSummerExperiences(db, peerListRows(CSV), 2025, directory);
+
+beforeAll(async () => {
+  ({ db, close } = await createTestDb());
+  await makePerson(db, "ch1", { firstName: "Cy", lastName: "Hidden", visibility: "hidden" });
+  await makeUser(db, "eu1", { person: { firstName: "Eve", lastName: "User" } });
+});
+afterAll(() => close());
+
+describe("summer peer list", () => {
+  test("CSV parsing keeps commas and quotes inside quoted fields", () => {
+    expect(parseCsv('a,"b, ""c""",d\r\n"line\nbreak",,x\n')).toEqual([
+      ["a", 'b, "c"', "d"],
+      ["line\nbreak", "", "x"],
+    ]);
+    expect(() => peerListRows("First,Last\nA,B")).toThrow(/no "Email" column/);
+  });
+
+  test("finds each person in the directory by email, keeps rows with an employer for listed people, and never stores the email or major", async () => {
+    const stats = await load();
+    expect(stats).toEqual({
+      rows: 6,
+      imported: 3,
+      people: 2,
+      skipped_no_employer: 1, // Ben: language study, no employer
+      skipped_not_in_directory: 1, // Dee
+      skipped_hidden: 1, // Cy
+    });
+    const rows = await db.select().from(summerExperiences);
+    expect(rows.find((r) => r.employer === "Smith, Jones & Co")).toMatchObject({
+      netid: "ai1",
+      summerYear: 2025,
+      kind: "Internship, paid",
+      industry: "Finance/Insurance/Real Estate",
+      jobFunction: "Finance",
+      city: "New York",
+      state: "New York",
+      country: null,
+      source: "ocs_peer_list_2025",
+    });
+    // Ada was not in NEPO before: she is saved like any directory person, without her email or major.
+    const [ada] = await db.select().from(people).where(eq(people.netid, "ai1"));
+    expect(ada).toMatchObject({ firstName: "Ada", college: "Pierson", year: 2027, email: null, major: null, visibility: "listed" });
+    // Looking Cy up did not un-hide him.
+    expect((await db.select().from(people).where(eq(people.netid, "ch1")))[0].visibility).toBe("hidden");
+    const stored = JSON.stringify(rows);
+    for (const secret of ["@yale.edu", "Economics", "English", "Junior", "Hidden Labs", "Gallery"]) expect(stored).not.toContain(secret);
+  });
+
+  test("loading the same summer again replaces it instead of doubling it", async () => {
+    await load();
+    expect(await db.select().from(summerExperiences)).toHaveLength(3);
+  });
+
+  test("hiding yourself or deleting your account removes your rows, and a later import leaves you out", async () => {
+    const eve = await currentUser(db, "eu1");
+    await updateMe(db, eve, { visibility: "hidden" });
+    expect(await db.select().from(summerExperiences).where(eq(summerExperiences.netid, "eu1"))).toHaveLength(0);
+    expect((await load()).skipped_hidden).toBe(2);
+
+    await db.update(people).set({ visibility: "listed" }).where(eq(people.netid, "eu1"));
+    await load();
+    expect(await db.select().from(summerExperiences).where(eq(summerExperiences.netid, "eu1"))).toHaveLength(1);
+    await deleteAccount(db, await currentUser(db, "eu1"));
+    expect(await db.select().from(summerExperiences).where(eq(summerExperiences.netid, "eu1"))).toHaveLength(0);
+  });
+});

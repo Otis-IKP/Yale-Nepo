@@ -12,6 +12,7 @@ import {
   people,
   users,
 } from "@/server/db/schema";
+import { forgetSummerExperiences } from "@/server/experiences/summer";
 import { friendCounts } from "@/server/friends/service";
 import { introCounts } from "@/server/intros/service";
 import { toPersonCard } from "@/server/people/service";
@@ -58,6 +59,7 @@ export async function updateMe(db: Db, me: CurrentUser, patch: MePatch): Promise
   }
   if (Object.keys(personPatch).length > 0) {
     await db.update(people).set(personPatch).where(eq(people.netid, me.person.netid));
+    if (personPatch.visibility === "hidden") await forgetSummerExperiences(db, me.person.netid);
   }
   const userPatch: Partial<typeof users.$inferInsert> = {};
   if (patch.allow_as_connector !== undefined) userPatch.allowAsConnector = patch.allow_as_connector;
@@ -104,6 +106,7 @@ export async function deleteAccount(db: Db, me: CurrentUser): Promise<void> {
         and(eq(memberships.netid, netid), inArray(memberships.source, ["self_report", "linkedin_pdf", "linkedin_url"])),
       );
     await tx.delete(experiences).where(eq(experiences.userId, me.user.id));
+    await forgetSummerExperiences(tx, netid);
     await tx.delete(users).where(eq(users.id, me.user.id));
     await tx
       .update(people)

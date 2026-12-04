@@ -32,10 +32,15 @@ export default function PrivacyPage() {
               own roster, Yale Connect, or campus news.
             </li>
             <li>For each of those, the link to the public page and a short quote from it.</li>
+            <li>
+              Where you worked over the summer, if you added yourself to the Yale career office&apos;s summer peer
+              list: the employer, its industry, the kind of role and the city. Nothing else from that list is kept.
+            </li>
           </ul>
           <p className="mt-2 text-muted-foreground">
-            NEPO does not keep your email, phone number, major, jobs or internships, and it never logs in to LinkedIn
-            or reads anything that is not public. A club membership without a public source is not kept.
+            NEPO does not show your email, phone number or major to anyone, and it never logs in to LinkedIn. Club
+            memberships come only from public pages, and one without a public source is not kept. Hiding yourself
+            below removes your summer work as well.
           </p>
         </section>
 

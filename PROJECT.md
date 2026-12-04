@@ -174,6 +174,17 @@ and the senior societies, which are not registered there, come from Yale's stude
 the Yale Alumni Magazine. It holds organisations only, never people. `pnpm db:seed --clubs` loads it into
 whatever database `DATABASE_URL` points at and can be re-run safely.
 
+**Summer work** is in `summer_experiences`, one row per student and employer, loaded from the Yale career
+office's summer peer list (students add themselves to that list so classmates can ask about the work).
+`pnpm import:summer <file.csv> --year 2025` reads the list saved as CSV. NEPO stores no emails, so it
+looks each row's Yale email up in the Yale directory (Yalies) to find the NetID, saves the person the way
+every directory person is saved, keeps the employer, industry, kind of role and city, and drops the email,
+major and class year. Rows with no employer, for people not in the directory, or for hidden people are
+skipped; hiding or
+deleting an account removes that person's rows. The data is stored but not yet shown anywhere in the app
+or used in path finding. The list itself holds names and emails: it is gitignored and must never be
+committed, because the GitHub repository is public.
+
 ### 2.4 Path finding
 
 `src/server/paths/findPaths.ts`. Given a requester R and a club C:
@@ -256,9 +267,11 @@ They are tested in `tests/unit/privacy*.test.ts`, `jobs.test.ts` and `regression
 1. **Yale only.** Every page and API route needs a CAS session or the cron secret. The
    exceptions are sign-in and the token-gated graph endpoint. A test fails the build if a route skips its
    guard.
-2. **Minimal data on non-users:** name, college, year, photo, club memberships with evidence. Never their
-   major, email, phone or jobs.
-3. **Public sources only.** No LinkedIn login, cookies or headless browser.
+2. **Minimal data on non-users:** name, college, year, photo, club memberships with evidence, and summer
+   work from the career office's peer list (employer, industry, kind of role, city). Never shown or newly
+   stored: their major, email or phone.
+3. **Public sources for research.** No LinkedIn login, cookies or headless browser. The one source that is
+   not public is the career office's summer peer list, which the owner downloads and imports by hand.
 4. **Evidence or nothing.** A non-user's membership exists only with a cited evidence URL.
 5. **Opt-out that sticks.** "Hide me from NEPO" removes you from search, paths, graphs and research.
 6. **Friend lists stay private.** A path reveals one friendship at a time, only to that person's friends,
@@ -313,6 +326,7 @@ cd website && npm install && npm run dev    # http://localhost:4321
 | `pnpm db:migrate`, `pnpm db:seed` | Schema; clubs and demo data (`--clubs` loads only the clubs, `--purge` removes every demo person) |
 | `pnpm worker` | Job loop for agent jobs |
 | `pnpm sync:directory` | Bulk-import Yale College from Yalies |
+| `pnpm import:summer <file.csv> --year 2025` | Load the career office's summer peer list (see section 2.3) |
 | `pnpm crawl:clubs` | Queue a roster crawl for every club (`--force` ignores the 14-day TTL) |
 | `pnpm test`, `pnpm test:e2e` | Unit/integration tests; Playwright run of the demo |
 | `pnpm typecheck`, `pnpm lint`, `pnpm build` | Checks and production build |

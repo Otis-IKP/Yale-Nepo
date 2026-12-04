@@ -13,6 +13,7 @@
     "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed.ts",
     "worker": "node --env-file-if-exists=.env.local --import tsx scripts/worker.ts",
     "sync:directory": "node --env-file-if-exists=.env.local --import tsx scripts/sync-directory.ts",
+    "import:summer": "node --env-file-if-exists=.env.local --import tsx scripts/import-summer.ts",
     "crawl:clubs": "node --env-file-if-exists=.env.local --import tsx scripts/crawl-clubs.ts",
     "test": "vitest run",
     "test:watch": "vitest",

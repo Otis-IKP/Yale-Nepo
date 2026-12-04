@@ -22,6 +22,13 @@
       "when": 1796356438968,
       "tag": "0002_drop_messaging",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796360148756,
+      "tag": "0003_summer_experiences",
+      "breakpoints": true
     }
   ]
 }
