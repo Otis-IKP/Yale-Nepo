@@ -1,5 +1,7 @@
-/* Direction B · Paper. White page, ink type, one orange-red accent. Dark mode follows the device and
-   swaps the same tokens (see the media block below), so components only ever use var(--…). */
+/* Direction B · Paper. White page, ink type, one orange-red accent. Dark swaps the same tokens (see the
+   [data-theme="dark"] block below), so components only ever use var(--…). The inline script in Base.astro
+   sets data-theme on <html> before the page paints: the visitor's Light / Dark choice, or the device's
+   setting for Match device. */
 :root {
   --bg: #ffffff;
   --band: #f5f5f2;
@@ -37,44 +39,43 @@
   --mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --gutter: clamp(16px, 4vw, 48px);
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 /* Paper, dark: warm near-black, light ink, the accent a step brighter so text on it still reads. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121211;
-    --band: #1b1b19;
-    --ink: #f2f1ec;
-    --muted: #b0b0a8;
-    --faint: #8f8f88;
-    --line: #2a2a27;
-    --outline: #3b3b37;
-    --dot: #45453f;
-    --accent: #ee5a22;
-    --accent-soft: #3a1d10;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211;
+  --band: #1b1b19;
+  --ink: #f2f1ec;
+  --muted: #b0b0a8;
+  --faint: #8f8f88;
+  --line: #2a2a27;
+  --outline: #3b3b37;
+  --dot: #45453f;
+  --accent: #ee5a22;
+  --accent-soft: #3a1d10;
 
-    --surface: #151514;
-    --on-ink: #121211;
-    --ink-hover: #dcdbd5;
-    --ink-pressed: #c9c8c2;
-    --on-accent: #121211;
-    --hairline: #2f2f2c;
-    --rule: #34342f;
-    --track: #262624;
-    --bezel: #34342f;
-    --scrim: rgba(0, 0, 0, 0.6);
-    --shadow: rgba(0, 0, 0, 0.5);
+  --surface: #151514;
+  --on-ink: #121211;
+  --ink-hover: #dcdbd5;
+  --ink-pressed: #c9c8c2;
+  --on-accent: #121211;
+  --hairline: #2f2f2c;
+  --rule: #34342f;
+  --track: #262624;
+  --bezel: #34342f;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow: rgba(0, 0, 0, 0.5);
 
-    --ok: #5cc489;
-    --ok-bg: #142a1d;
-    --likely: #e2ac4f;
-    --likely-dot: #d49a2e;
-    --likely-bg: #2c2210;
-    --self: #b5b5ad;
-    --self-dot: #75756e;
-    --self-bg: #24241f;
-  }
+  --ok: #5cc489;
+  --ok-bg: #142a1d;
+  --likely: #e2ac4f;
+  --likely-dot: #d49a2e;
+  --likely-bg: #2c2210;
+  --self: #b5b5ad;
+  --self-dot: #75756e;
+  --self-bg: #24241f;
 }
 
 *,

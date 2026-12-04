@@ -43,9 +43,10 @@ Other documents:
   guides in `node_modules/next/dist/docs/` before writing Next.js code.
 - The look of the website and the app is direction "B · Paper" on the
   [NEPO redesign canvas](https://claude.ai/artifact/QTE6CFhRs2djpkxGsiXzz6): white, ink, one orange-red accent
-  (`#D2440C`), Inter Tight headings, Inter text and JetBrains Mono labels. Both follow the device's light or
-  dark setting: dark is the same design on a warm near-black (`#121211`) with light ink and the accent a step
-  brighter (`#EE5A22`). The canvas is the visual reference (light only); its source files are in
+  (`#D2440C`), Inter Tight headings, Inter text and JetBrains Mono labels. Both come in light and dark, with a
+  Light / Dark / Match device switch (Match device, the default, follows the phone's or computer's setting):
+  dark is the same design on a warm near-black (`#121211`) with light ink and the accent a step brighter
+  (`#EE5A22`). The canvas is the visual reference (light only); its source files are in
   `design/redesign/project/`.
 
 ## Contents
@@ -280,10 +281,13 @@ drafted ──► sent ──► accepted ──► completed
 Mobile-first. Phones get a bottom tab bar and wide screens (1024px and up) a sidebar, with the same five
 sections: **Home** (one search for clubs and companies, recent searches, pending requests), **Friends**,
 **Clubs** (with a separate Companies list), **Intros** (incoming and outgoing) and **Me** (LinkedIn, clubs,
-privacy toggles, delete account). There is also three-step onboarding, path results with an Ask sheet, `/i/{token}` for connectors,
+privacy toggles, appearance, delete account). There is also three-step onboarding, path results with an Ask sheet, `/i/{token}` for connectors,
 and `/admin` (job queue, agent runs, roster names to match). On wide screens the Ask sheet opens as a panel on
-the right. The app follows the device's light or dark setting (the Paper look in both; colours are tokens in
-`src/app/globals.css`, so components never hard-code a colour); fonts are self-hosted through `next/font`, so
+the right. The app is light or dark (the Paper look in both; colours are tokens in `src/app/globals.css`, so
+components never hard-code a colour). **Appearance** on the Me page offers Light, Dark or Match device, the
+default, which follows the device's setting. The choice is a `nepo-theme` cookie set in the browser (it holds
+only `light` or `dark`; no API route reads or writes it), and the root layout renders it as `data-theme` on
+`<html>`, so the page has the right colours from the first paint. Fonts are self-hosted through `next/font`, so
 browsers make no requests to Google. It can be installed as a PWA.
 
 ---
